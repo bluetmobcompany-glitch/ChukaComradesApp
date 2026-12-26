@@ -214,10 +214,12 @@ export default function LandlordRoomManagement({ user, hostel, onBack }) {
       }
       const { data, error: insertError } = await supabase.from('hostel_rooms').insert(values).select().single()
       if (insertError) throw insertError
-      setRoomsByType(current => ({ ...current, [activeType.id]: [...(current[activeType.id] ?? []), data].sort((a,b) => a.room_number.localeCompare(b.room_number, undefined, { numeric: true })) }))
-      if (data.listing_charge_id) {
-        const { data: charge } = await supabase.from('room_listing_charges').select('id,room_id,amount_kes,status,paystack_reference').eq('id', data.listing_charge_id).maybeSingle()
-        if (charge) setChargesByRoom(current => ({ ...current, [data.id]: charge }))
+      const { data: savedRoom } = await supabase.from('hostel_rooms').select('*').eq('id', data.id).single()
+      const roomRecord = savedRoom || data
+      setRoomsByType(current => ({ ...current, [activeType.id]: [...(current[activeType.id] ?? []), roomRecord].sort((a,b) => a.room_number.localeCompare(b.room_number, undefined, { numeric: true })) }))
+      if (roomRecord.listing_charge_id) {
+        const { data: charge } = await supabase.from('room_listing_charges').select('id,room_id,amount_kes,status,paystack_reference').eq('id', roomRecord.listing_charge_id).maybeSingle()
+        if (charge) setChargesByRoom(current => ({ ...current, [roomRecord.id]: charge }))
       }
       setRoomNumber(''); setRoomRent(''); setRoomDeposit(''); setRoomAvailability('available')
       setNotice(`Room ${data.room_number} has been added.`)
