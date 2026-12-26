@@ -1171,3 +1171,33 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
   .lp-profile-dropdown{left:8px;right:8px;padding:12px;border-radius:14px}
   .lp-profile-detail-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 }
+
+/* Chuka Comrades app navigation sidebar */
+.lp-sidebar-toggle{position:fixed;z-index:1102;top:18px;left:16px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #e2eae4;border-radius:12px;background:#fff;color:#174c34;box-shadow:0 4px 16px rgba(16,40,28,.1);cursor:pointer}
+.lp-header{padding-left:76px}
+.lp-sidebar-backdrop{position:fixed;inset:0;z-index:1098;border:0;background:rgba(10,24,17,.42);cursor:pointer}
+.lp-sidebar{position:fixed;z-index:1100;inset:0 auto 0 0;width:286px;max-width:calc(100vw - 48px);display:flex;flex-direction:column;padding:18px 14px 16px;background:#fff;border-right:1px solid #e5ece7;box-shadow:12px 0 40px rgba(16,40,28,.14);transform:translateX(-105%);transition:transform .24s ease;visibility:hidden}
+.lp-sidebar.is-open{transform:translateX(0);visibility:visible}
+.lp-sidebar-heading{display:flex;align-items:center;gap:10px;padding:4px 3px 20px;border-bottom:1px solid #edf1ee}
+.lp-sidebar-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#eaf2ec;color:#145b3b}
+.lp-sidebar-heading>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.lp-sidebar-heading strong{font-size:14px;color:#1c3025}
+.lp-sidebar-heading small,.lp-sidebar-footer small{font-size:11px;color:#819087}
+.lp-sidebar-heading>button{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:9px;background:#f2f6f3;color:#53645a;cursor:pointer}
+.lp-sidebar-label{padding:21px 9px 10px;color:#8a988f;font-size:10px;font-weight:800;letter-spacing:.12em}
+.lp-sidebar-links{display:grid;gap:5px}
+.lp-sidebar-links>a{display:flex;align-items:center;gap:11px;min-height:54px;padding:7px 9px;border-radius:12px;color:#263b2e;text-decoration:none;transition:background .15s ease}
+.lp-sidebar-links>a:hover,.lp-sidebar-links>a:focus-visible{background:#f0f6f1;outline:none}
+.lp-sidebar-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:10px;background:#edf4ef;color:#17613e}
+.lp-sidebar-link-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.lp-sidebar-link-copy strong{font-size:13px;font-weight:700}
+.lp-sidebar-link-copy small{font-size:10px;color:#829087}
+.lp-sidebar-arrow{color:#9aa79e;transform:rotate(-90deg)}
+.lp-sidebar-footer{margin-top:auto;padding:14px 10px 4px;border-top:1px solid #edf1ee;color:#34483a;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+.lp-sidebar-footer small{display:block;margin-top:4px;font-weight:400}
+@media(max-width:640px){
+  .lp-sidebar-toggle{top:12px;left:10px;width:40px;height:40px}
+  .lp-header{padding-left:60px}
+  .lp-sidebar{width:300px;max-width:calc(100vw - 42px);padding:14px 12px}
+}
+@media(prefers-reduced-motion:reduce){.lp-sidebar{transition:none}}
