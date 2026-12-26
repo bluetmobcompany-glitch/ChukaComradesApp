@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Banknote, Building2, CheckCircle2, CreditCard, Phone, Plus, RefreshCw, Users, XCircle } from 'lucide-react'
 import { supabase } from '../lib/supabase.js'
+import './landlord-workspace-sections.css'
 
 const emptyPayment = { mpesa_send_money_phone:'', mpesa_till_number:'', mpesa_paybill_number:'', mpesa_account_number:'', mpesa_account_name:'', bank_name:'', bank_account_name:'', bank_account_number:'', enabled_methods:[] }
 const methods = [{id:'send_money',label:'M-Pesa Send Money'},{id:'till',label:'M-Pesa Till'},{id:'paybill',label:'M-Pesa Paybill'},{id:'bank',label:'Bank transfer'}]
