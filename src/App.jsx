@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
-import { supabase } from './lib/supabase.js'
+import { supabase, supabaseReady } from './lib/supabase.js'
+import { auth, firebaseReady } from './lib/firebase.js'
+import {
+  GoogleAuthProvider, createUserWithEmailAndPassword, onAuthStateChanged,
+  sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword,
+  signInWithPopup, signOut as firebaseSignOut
+} from 'firebase/auth'
 import { CHUKA_FACULTIES, CHUKA_PROGRAMMES } from './lib/chukaProgrammes.ts'
 
 const BASE = import.meta.env.BASE_URL
@@ -36,21 +42,19 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (!supabase) return
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null))
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
-      if (!session?.user) { setProfile(null); setStudent(emptyStudent) }
+    if (!auth) return
+    return onAuthStateChanged(auth, firebaseUser => {
+      setUser(firebaseUser ?? null)
+      if (!firebaseUser) { setProfile(null); setStudent(emptyStudent) }
     })
-    return () => listener.subscription.unsubscribe()
   }, [])
 
   useEffect(() => {
-    if (!user || !supabase) { setProfile(null); return }
+    if (!user || !supabaseReady || !supabase) { setProfile(null); return }
     let active = true
     setProfileLoading(true)
     setProfileError('')
-    supabase.from('student_profiles').select('*').eq('id', user.id).maybeSingle()
+    supabase.from('student_profiles').select('*').eq('id', user.uid).maybeSingle()
       .then(({ data, error }) => {
         if (!active) return
         if (error) { setProfileError(error.message); return }
@@ -61,7 +65,7 @@ function App() {
           semester:String(data.semester ?? ''), phone:data.phone ?? '', whatsapp:data.whatsapp ?? '',
           is_class_rep:Boolean(data.is_class_rep)
         })
-        else setStudent(current => ({ ...current, full_name:user.user_metadata?.full_name ?? '' }))
+        else setStudent(current => ({ ...current, full_name:user.displayName ?? '' }))
       })
       .finally(() => { if (active) setProfileLoading(false) })
     return () => { active = false }
@@ -81,27 +85,17 @@ function App() {
   async function handleAuth(event) {
     event.preventDefault()
     if (accountRole !== 'Student') { setAuthError('This build is setting up student accounts first. Select Student to continue.'); return }
-    if (!supabase) { setAuthError('Supabase is not configured. Check the GitHub Actions environment secrets.'); return }
+    if (!firebaseReady || !auth) { setAuthError('Firebase Authentication is not configured. Check the VITE_FIREBASE GitHub secrets.'); return }
     if (authMode === 'signup' && password !== confirmPassword) { setAuthError('Your passwords do not match.'); return }
     setBusy(true); setAuthError(''); setAuthNotice('')
     try {
       if (authMode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({
-          email:email.trim(), password,
-          options:{ emailRedirectTo:window.location.origin + window.location.pathname }
-        })
-        if (error) throw error
-        setPassword(''); setConfirmPassword('')
-        if (!data.session) {
-          setAuthNotice('Your free account has been created. Check your email and verify your address, then sign in to complete your student setup.')
-          setAuthMode('signin')
-        } else {
-          setAuthOpen(false)
-          setAuthNotice('Account created. Complete your student setup below.')
-        }
+        const credential = await createUserWithEmailAndPassword(auth, email.trim(), password)
+        await sendEmailVerification(credential.user)
+        setPassword(''); setConfirmPassword(''); setAuthOpen(false)
+        setAuthNotice('Your free account has been created. A verification email has been sent. You can complete your student setup now.')
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email:email.trim(), password })
-        if (error) throw error
+        await signInWithEmailAndPassword(auth, email.trim(), password)
         setPassword(''); setConfirmPassword(''); setAuthOpen(false)
       }
     } catch (error) {
@@ -111,36 +105,37 @@ function App() {
 
   async function handleGoogle() {
     if (accountRole !== 'Student') { setAuthError('This build is setting up student accounts first. Select Student to continue.'); return }
-    if (!supabase) { setAuthError('Supabase is not configured.'); return }
+    if (!firebaseReady || !auth) { setAuthError('Firebase Authentication is not configured.'); return }
     setBusy(true); setAuthError(''); setAuthNotice('')
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider:'google',
-      options:{ redirectTo:window.location.origin + window.location.pathname }
-    })
-    if (error) { setAuthError(error.message); setBusy(false) }
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider())
+      setAuthOpen(false)
+    } catch (error) {
+      setAuthError(error?.message || 'Google sign-in could not be completed.')
+    } finally { setBusy(false) }
   }
 
   async function handleForgotPassword() {
-    if (!supabase || !email.trim()) { setAuthError('Enter your email address first.'); return }
+    if (!auth || !email.trim()) { setAuthError('Enter your email address first.'); return }
     setBusy(true); setAuthError(''); setAuthNotice('')
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo:window.location.origin + window.location.pathname
-    })
-    if (error) setAuthError(error.message)
-    else setAuthNotice('If an account exists for that email, a password reset link has been sent.')
-    setBusy(false)
+    try {
+      await sendPasswordResetEmail(auth, email.trim())
+      setAuthNotice('If an account exists for that email, a password reset link has been sent.')
+    } catch (error) {
+      setAuthError(error?.message || 'Could not send the password reset email.')
+    } finally { setBusy(false) }
   }
 
   async function saveStudentSetup(event) {
     event.preventDefault()
-    if (!supabase || !user) return
+    if (!supabaseReady || !supabase || !user) { setProfileError('Firebase or Supabase is not configured.'); return }
     if (!student.full_name.trim() || !student.registration_number.trim() || !student.faculty || !student.course) {
       setProfileError('Complete your name, registration number, faculty and course.')
       return
     }
     setProfileSaving(true); setProfileError('')
     const values = {
-      id:user.id, email:user.email, full_name:student.full_name.trim(),
+      id:user.uid, email:user.email || '', full_name:student.full_name.trim(),
       registration_number:student.registration_number.trim().toUpperCase(),
       faculty:student.faculty, course:student.course,
       year_of_study:Number(student.year_of_study), semester:Number(student.semester),
@@ -154,7 +149,7 @@ function App() {
   }
 
   async function signOut() {
-    if (supabase) await supabase.auth.signOut()
+    if (auth) await firebaseSignOut(auth)
     setAuthOpen(false); setAuthNotice('You have signed out.')
   }
 

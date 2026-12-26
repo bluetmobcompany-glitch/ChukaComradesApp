@@ -1,7 +1,10 @@
--- Chuka Comrades student setup profile table.
--- Run in the Supabase SQL Editor for project spjnrsmhqxedixgfmlkm.
+-- Chuka Comrades student setup using Firebase Authentication + Supabase database.
+-- Supabase Dashboard -> Authentication -> Third-Party Auth -> add Firebase
+-- Firebase Project ID: chuka-comrades-app
+-- Firebase ID token subject (sub) is the Firebase UID; store it as TEXT.
+
 create table if not exists public.student_profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
+  id text primary key,
   email text not null,
   full_name text not null,
   registration_number text not null unique,
@@ -16,27 +19,45 @@ create table if not exists public.student_profiles (
   updated_at timestamptz not null default now()
 );
 
+-- If the earlier UUID/Auth.users version was already created, remove its FK and
+-- convert the existing primary-key values to text before using Firebase UIDs.
+do $$
+declare constraint_row record;
+begin
+  for constraint_row in
+    select conname
+    from pg_constraint
+    where conrelid = 'public.student_profiles'::regclass
+      and contype = 'f'
+      and confrelid = 'auth.users'::regclass
+  loop
+    execute format('alter table public.student_profiles drop constraint %I', constraint_row.conname);
+  end loop;
+end $$;
+
+alter table public.student_profiles
+  alter column id type text using id::text;
+
 alter table public.student_profiles enable row level security;
-grant select, insert, update on public.student_profiles to authenticated;
+grant select, insert, update on public.student_profiles to anon, authenticated;
 
 drop policy if exists "Students can view their own setup" on public.student_profiles;
 create policy "Students can view their own setup"
-on public.student_profiles for select to authenticated
-using ((select auth.uid()) = id);
+on public.student_profiles for select to public
+using ((select auth.jwt()->>'sub') = id);
 
 drop policy if exists "Students can create their own setup" on public.student_profiles;
 create policy "Students can create their own setup"
-on public.student_profiles for insert to authenticated
-with check ((select auth.uid()) = id);
+on public.student_profiles for insert to public
+with check ((select auth.jwt()->>'sub') = id);
 
 drop policy if exists "Students can update their own setup" on public.student_profiles;
 create policy "Students can update their own setup"
-on public.student_profiles for update to authenticated
-using ((select auth.uid()) = id)
-with check ((select auth.uid()) = id);
+on public.student_profiles for update to public
+using ((select auth.jwt()->>'sub') = id)
+with check ((select auth.jwt()->>'sub') = id);
 
--- A student's class-representative choice is captured at initial setup and cannot
--- be changed later through a normal profile update.
+-- The class-representative choice is captured once during initial setup.
 create or replace function public.keep_class_rep_choice_immutable()
 returns trigger
 language plpgsql
