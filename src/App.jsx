@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound, CalendarDays, UsersRound } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
+import LandlordWelcomePage from './pages/LandlordWelcomePage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
 import {
@@ -84,6 +85,8 @@ function App() {
   const courses = useMemo(() => (CHUKA_PROGRAMMES[student.faculty] ?? []).flatMap(group =>
     group.courses.map(course => ({ course, level:group.label }))
   ), [student.faculty])
+
+  if (legalRoute === '#/landlord') return <LandlordWelcomePage />
 
   if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
     return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
@@ -245,7 +248,7 @@ function App() {
           <div className="lp-role-picker lp-role-dropdown">
             <span className="lp-role-caption">Account type</span>
             <button className="lp-role-control lp-role-trigger" type="button" aria-haspopup="true"><UserRound size={16}/><span>{accountRole}</span><ChevronDown size={15}/></button>
-            <div className="lp-role-dropdown-content" role="menu">{['Student','Landlord','Lecturer','Accommodation officer'].map(role => <button key={role} type="button" role="menuitem" className={accountRole===role?'is-selected':''} onClick={()=>setAccountRole(role)}>{role}</button>)}</div>
+            <div className="lp-role-dropdown-content" role="menu">{['Student','Landlord','Lecturer','Accommodation officer'].map(role => <button key={role} type="button" role="menuitem" className={accountRole===role?'is-selected':''} onClick={()=>{setAccountRole(role);if(role==='Landlord')window.location.hash='#/landlord'}}>{role}</button>)}</div>
           </div>}
       </header>
       <main>
