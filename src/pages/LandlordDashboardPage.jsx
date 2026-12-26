@@ -300,5 +300,3 @@ export default function LandlordDashboardPage() {
   </div>
 }
 
-.lhd-hostel-footer button{display:inline-flex;align-items:center;gap:5px;border:0;background:#fff0e3;color:#98521d;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
-@media(max-width:700px){.lhd-hostel-footer{flex-wrap:wrap}.lhd-hostel-footer button{width:100%;justify-content:center}}
