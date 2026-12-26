@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, UserRound, Download, Eye, EyeOff, LogOut, Menu, X, ShoppingBag, House, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound } from 'lucide-react'
+import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
