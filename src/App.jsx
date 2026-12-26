@@ -4,6 +4,8 @@ import LegalPages from './pages/LegalPages.jsx'
 import LandlordWelcomePage from './pages/LandlordWelcomePage.jsx'
 import LandlordAuthPage from './pages/LandlordAuthPage.jsx'
 import LandlordSetupPage from './pages/LandlordSetupPage.jsx'
+import AccommodationManagerPage from './pages/AccommodationManagerPage.jsx'
+import AccommodationManagerLoginPage from './pages/AccommodationManagerLoginPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
 import {
@@ -92,6 +94,8 @@ function App() {
   if (legalRoute === '#/landlord-auth/signup') return <LandlordAuthPage initialMode="signup" />
   if (legalRoute === '#/landlord-auth/login') return <LandlordAuthPage initialMode="signin" />
   if (legalRoute === '#/landlord-setup') return <LandlordSetupPage />
+  if (legalRoute === '#/accommodation-manager/login') return <AccommodationManagerLoginPage />
+  if (legalRoute === '#/accommodation-manager') return <AccommodationManagerPage />
 
   if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
     return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
@@ -253,7 +257,7 @@ function App() {
           <div className="lp-role-picker lp-role-dropdown">
             <span className="lp-role-caption">Account type</span>
             <button className="lp-role-control lp-role-trigger" type="button" aria-haspopup="true"><UserRound size={16}/><span>{accountRole}</span><ChevronDown size={15}/></button>
-            <div className="lp-role-dropdown-content" role="menu">{['Student','Landlord','Lecturer','Accommodation officer'].map(role => <button key={role} type="button" role="menuitem" className={accountRole===role?'is-selected':''} onClick={()=>{setAccountRole(role);if(role==='Landlord')window.location.hash='#/landlord'}}>{role}</button>)}</div>
+            <div className="lp-role-dropdown-content" role="menu">{['Student','Landlord','Lecturer','Accommodation officer'].map(role => <button key={role} type="button" role="menuitem" className={accountRole===role?'is-selected':''} onClick={()=>{setAccountRole(role);if(role==='Landlord')window.location.hash='#/landlord';if(role==='Accommodation officer')window.location.hash='#/accommodation-manager/login'}}>{role}</button>)}</div>
           </div>}
       </header>
       <main>
