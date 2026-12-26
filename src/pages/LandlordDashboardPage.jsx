@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { Building2, CheckCircle2, ChevronRight, Clock3, ImagePlus, LocateFixed, MapPin, Plus, RefreshCw, ShieldCheck, UploadCloud, X } from 'lucide-react'
+import { Building2, CheckCircle2, ChevronRight, Clock3, CreditCard, ImagePlus, LocateFixed, MapPin, Plus, RefreshCw, ShieldCheck, UploadCloud, Users, X } from 'lucide-react'
 import { auth, firebaseReady } from '../lib/firebase.js'
 import { supabase, supabaseReady } from '../lib/supabase.js'
 import './landlord-dashboard.css'
@@ -94,6 +94,24 @@ export default function LandlordDashboardPage() {
   useEffect(() => {
     if (profile?.status === 'approved' && user && supabase) loadHostels()
   }, [profile, user])
+
+  useEffect(() => {
+    if (!user || !supabase) return
+    const params = new URLSearchParams(window.location.search)
+    const reference = params.get('reference')
+    if (params.get('room_payment') !== '1' || !reference) return
+    let active = true
+    ;(async () => {
+      try {
+        const { data, error: verifyError } = await supabase.functions.invoke('hostel-room-payment', { body: { action: 'verify', reference } })
+        if (verifyError) throw verifyError
+        if (data?.error) throw new Error(data.error)
+        if (active) { setNotice(data?.message || 'Room listing payment verified.'); setActiveWorkspace('hostels') }
+      } catch (e) { if (active) setError(e.message || 'Could not verify the room listing payment.') }
+      finally { window.history.replaceState({}, document.title, window.location.pathname + window.location.hash) }
+    })()
+    return () => { active = false }
+  }, [user])
 
   useEffect(() => {
     const next = images.map(file => URL.createObjectURL(file))
