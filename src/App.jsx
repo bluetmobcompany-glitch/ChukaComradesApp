@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound, CalendarDays, UsersRound } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
 import LandlordWelcomePage from './pages/LandlordWelcomePage.jsx'
+import LandlordAuthPage from './pages/LandlordAuthPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
 import {
-  EmailAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, onAuthStateChanged,
+  EmailAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail,
   reauthenticateWithCredential, sendEmailVerification, signInWithEmailAndPassword,
   signInWithPopup, signOut as firebaseSignOut, updatePassword
 } from 'firebase/auth'
@@ -86,7 +87,9 @@ function App() {
     group.courses.map(course => ({ course, level:group.label }))
   ), [student.faculty])
 
-  if (legalRoute === '#/landlord') return <LandlordWelcomePage />
+  if (legalRoute === '#/landlord' || legalRoute === '#landlord-benefits' || legalRoute === '#landlord-process') return <LandlordWelcomePage />
+  if (legalRoute === '#/landlord-auth/signup') return <LandlordAuthPage initialMode="signup" />
+  if (legalRoute === '#/landlord-auth/login') return <LandlordAuthPage initialMode="signin" />
 
   if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
     return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
