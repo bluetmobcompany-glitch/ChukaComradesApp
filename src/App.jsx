@@ -12,9 +12,6 @@ function App() {
     window.addEventListener('hashchange', syncRoute)
     return () => window.removeEventListener('hashchange', syncRoute)
   }, [])
-  if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
-    return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
-  }
   const [accountRole, setAccountRole] = useState('Student')
   const [authOpen, setAuthOpen] = useState(false)
   const [authMode, setAuthMode] = useState('signup')
@@ -24,6 +21,10 @@ function App() {
   const [showPassword, setShowPassword] = useState(false)
   const [authNotice, setAuthNotice] = useState('')
   const [installed, setInstalled] = useState(false)
+
+  if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
+    return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
+  }
 
   const continueToAccount = () => {
     setAuthOpen(true)
