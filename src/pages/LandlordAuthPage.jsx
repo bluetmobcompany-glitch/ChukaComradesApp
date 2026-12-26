@@ -11,6 +11,7 @@ export default function LandlordAuthPage({ initialMode = 'signup' }) {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -81,7 +82,7 @@ export default function LandlordAuthPage({ initialMode = 'signup' }) {
         <form onSubmit={submit} className="landlord-auth-form">
           <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required/></label>
           <label>Password<span className="landlord-auth-password"><input type={showPassword?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters" minLength={6} autoComplete={mode==='signup'?'new-password':'current-password'} required/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></span></label>
-          {mode==='signup' && <label>Confirm password<input type="password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter password again" minLength={6} autoComplete="new-password" required/></label>}
+          {mode==='signup' && <label>Confirm password<span className="landlord-auth-password"><input type={showConfirmPassword?'text':'password'} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter password again" minLength={6} autoComplete="new-password" required/><button type="button" onClick={()=>setShowConfirmPassword(v=>!v)} aria-label={showConfirmPassword?'Hide confirm password':'Show confirm password'}>{showConfirmPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></span></label>}
           {mode==='signin' && <button type="button" className="landlord-auth-forgot" onClick={forgotPassword} disabled={busy}>Forgot password?</button>}
           {error && <div className="landlord-auth-error" role="alert">{error}</div>}
           {notice && <div className="landlord-auth-notice" role="status"><Mail size={17}/><span>{notice}</span></div>}
