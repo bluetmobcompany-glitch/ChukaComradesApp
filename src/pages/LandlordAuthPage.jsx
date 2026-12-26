@@ -23,6 +23,7 @@ export default function LandlordAuthPage({ initialMode = 'signup' }) {
     setError(''); setNotice('')
     if (!firebaseReady || !auth) { setError('Authentication is temporarily unavailable. Please try again later.'); return }
     if (mode === 'signup' && password !== confirmPassword) { setError('The passwords do not match.'); return }
+    if (mode === 'signup' && email.trim().toLowerCase() === 'naobst88@gmail.com') { setError('This email is reserved for the Accommodation Manager. Use the staff sign-in page instead.'); return }
     setBusy(true)
     try {
       if (mode === 'signup') {
