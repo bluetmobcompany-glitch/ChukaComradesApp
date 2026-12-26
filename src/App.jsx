@@ -160,7 +160,7 @@ function App() {
           <span className="lp-brand-crest"><img src={`${BASE}chukalogo.png`} alt="Chuka University crest" /></span>
           <span className="lp-brand-copy"><strong>Chuka Comrades</strong><small>Student campus app</small></span>
         </a>
-        {user ? <div className="lp-user-menu"><span className="lp-signed-in-email">{user.email}</span><button className="lp-btn lp-btn-soft" type="button" onClick={signOut}><LogOut size={15}/> Sign out</button></div> :
+        {user ? <div className="lp-user-menu"><span className="lp-account-avatar" title="Chuka Comrades profile" aria-label="Chuka Comrades profile"><img src={`${BASE}chukalogo.png`} alt="Chuka Comrades profile" /></span><button className="lp-btn lp-btn-soft" type="button" onClick={signOut}><LogOut size={15}/> Sign out</button></div> :
           <div className="lp-role-picker lp-role-dropdown">
             <span className="lp-role-caption">Account type</span>
             <button className="lp-role-control lp-role-trigger" type="button" aria-haspopup="true"><UserRound size={16}/><span>{accountRole}</span><ChevronDown size={15}/></button>
