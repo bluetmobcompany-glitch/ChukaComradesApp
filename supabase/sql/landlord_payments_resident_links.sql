@@ -5,8 +5,9 @@ create table if not exists public.landlord_payment_details (
  mpesa_account_number text, mpesa_account_name text, bank_name text,
  bank_account_name text, bank_account_number text,
  enabled_methods text[] not null default '{}',
+ mpesa_method text not null default 'send_money' check(mpesa_method in ('send_money','till','paybill')),
  updated_at timestamptz not null default now(),
- constraint landlord_payment_method_values check(enabled_methods <@ array['send_money','till','paybill','bank']::text[])
+ constraint landlord_payment_method_values check(enabled_methods <@ array['mpesa','bank']::text[])
 );
 alter table public.landlord_payment_details enable row level security;
 create policy "Landlords manage own payment details" on public.landlord_payment_details
