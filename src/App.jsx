@@ -1,86 +1,96 @@
 import { useState } from 'react'
-import {
-  ArrowUpRight, BriefcaseBusiness, CalendarDays, ChevronDown, Gamepad2,
-  House, MapPin, Menu, MessageCircle, ShieldCheck, ShoppingBag, Sparkles,
-  Trophy, Users, X
-} from 'lucide-react'
+import { ChevronDown, UserRound, Download, ArrowUpRight, BriefcaseBusiness, House, ShoppingBag, Trophy, MessageCircle, CalendarDays, Gamepad2, MapPin } from 'lucide-react'
 
-const services = [
-  { name: 'Chuka Soko', desc: 'Buy, sell and discover products, services and campus deals.', icon: ShoppingBag, tag: 'MARKETPLACE', tone: 'gold' },
-  { name: 'Hostel Connect', desc: 'Find student accommodation, compare hostels and connect with roommates.', icon: House, tag: 'ACCOMMODATION', tone: 'green' },
-  { name: 'Chuka Chat', desc: 'Connect with friends, build your crew and stay close to campus life.', icon: MessageCircle, tag: 'COMMUNITY', tone: 'blue' },
-  { name: 'Events & Clubs', desc: 'Discover campus events, join clubs and meet people with shared interests.', icon: CalendarDays, tag: 'CAMPUS LIFE', tone: 'rose' },
-  { name: 'CPL & eFootball', desc: 'Follow campus competitions, fixtures, results and league standings.', icon: Trophy, tag: 'GAMING', tone: 'purple' },
-  { name: 'Chuka O Zone', desc: 'Explore entertainment, games and things to do around campus.', icon: Gamepad2, tag: 'ENTERTAINMENT', tone: 'orange' },
-  { name: 'Attachments', desc: 'Explore attachment opportunities and take the next step in your career.', icon: BriefcaseBusiness, tag: 'OPPORTUNITIES', tone: 'teal' },
-  { name: 'Chuka City', desc: 'Discover the town and explore the Chuka City experience.', icon: MapPin, tag: 'EXPLORE', tone: 'lime' },
-]
+const BASE = import.meta.env.BASE_URL
+const CITY_IMAGE = 'https://raw.githubusercontent.com/bluetmobcompany-glitch/Chuka-Comrades-App/main/public/chuka-city.jpeg'
 
 function App() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [role, setRole] = useState('Student')
-  return <div className="site-shell" id="home">
-    <header className="site-header">
-      <a className="brand" href="#home" aria-label="Chuka Comrades home">
-        <span className="brand-mark"><img src={`${import.meta.env.BASE_URL}chukalogo.png`} alt="Chuka University crest" /></span>
-        <span className="brand-text"><strong>Chuka Comrades</strong><small>Student campus app</small></span>
-      </a>
-      <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
-        <a href="#features" onClick={() => setMenuOpen(false)}>Explore</a>
-        <a href="#community" onClick={() => setMenuOpen(false)}>Community</a>
-        <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
-      </nav>
-      <div className="header-actions">
-        <label className="role-select"><span>Access as</span><select value={role} onChange={e => setRole(e.target.value)}><option>Student</option><option>Landlord</option><option>Lecturer</option><option>Accommodation officer</option></select><ChevronDown size={14}/></label>
-        <a className="header-cta" href="#features">Explore campus <ArrowUpRight size={16}/></a>
-      </div>
-      <button className="mobile-menu" onClick={() => setMenuOpen(v => !v)} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X/> : <Menu/>}</button>
-    </header>
+  const [accountRole, setAccountRole] = useState('Student')
+  const [authOpen, setAuthOpen] = useState(false)
+  const [installed, setInstalled] = useState(false)
 
-    <main>
-      <section className="hero">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="pulse-dot"/> CHUKA COMRADES COMMUNITY</div>
-          <h1>Your campus.<br/><em>Your community.</em></h1>
-          <p className="hero-lead">Everything happening around student life, all in one place. Find your people, discover opportunities and make the most of your Chuka experience.</p>
-          <div className="hero-actions">
-            <a className="primary-btn" href="#features">Explore your campus <ArrowUpRight size={17}/></a>
-            <a className="secondary-btn" href="#about"><Users size={17}/> Discover the community</a>
+  const continueToAccount = () => {
+    setAuthOpen(true)
+  }
+
+  return (
+    <div className="landing" id="home">
+      <header className="lp-header">
+        <a className="lp-brand" href="#home" aria-label="Chuka Comrades home">
+          <span className="lp-brand-crest"><img src={`${BASE}chukalogo.png`} alt="Chuka University crest" /></span>
+          <span className="lp-brand-copy"><strong>Chuka Comrades</strong><small>Student campus app</small></span>
+        </a>
+        <label className="lp-role-picker">
+          <span className="lp-role-caption">Account type</span>
+          <span className="lp-role-control">
+            <UserRound size={16} aria-hidden="true" />
+            <select aria-label="Choose account type" value={accountRole} onChange={event => setAccountRole(event.target.value)}>
+              <option>Student</option><option>Landlord</option><option>Lecturer</option><option>Accommodation officer</option>
+            </select>
+            <ChevronDown size={15} aria-hidden="true" />
+          </span>
+        </label>
+      </header>
+
+      <main>
+        <section id="community" className="landing-chat-logo" aria-label="Chuka community apps">
+          <a href="#/chuka-city" aria-label="Open Chuka City game" title="Open Chuka City">
+            <img src={CITY_IMAGE} alt="Chuka City" />
+          </a>
+        </section>
+
+        <section className="student-section" id="campus">
+          <div className="student-helper-card">
+            <span className="student-helper-kicker">YOUR STUDENT SPACE</span>
+            <h2>Chuka Comrades {accountRole}</h2>
+            <p>Sign in to set up your {accountRole.toLowerCase()} space and get started.</p>
+            <button className="gsi-button" type="button" onClick={continueToAccount}>
+              <span className="gsi-icon" aria-hidden="true">G</span>
+              Continue with Google
+            </button>
+            <button className="student-helper-signup" type="button" onClick={continueToAccount}>
+              Sign up as {accountRole.toLowerCase()} today
+            </button>
           </div>
-          <div className="hero-proof"><span className="proof-icon"><ShieldCheck size={17}/></span><span><strong>Made for Chuka students</strong><small>A shared space for campus life</small></span></div>
-        </div>
-        <div className="hero-art" aria-label="Chuka Comrades crest and campus community">
-          <div className="orbit orbit-one"/><div className="orbit orbit-two"/>
-          <span className="orbit-label label-top">CAMPUS LIFE</span><span className="orbit-label label-right">YOUR CREW</span><span className="orbit-label label-bottom">YOUR CITY</span>
-          <div className="crest-halo"><img src={`${import.meta.env.BASE_URL}chukalogo.png`} alt="Chuka University crest"/></div>
-          <div className="floating-card float-left"><span className="float-icon"><Users size={18}/></span><span><b>Find your people</b><small>Connect on campus</small></span></div>
-          <div className="floating-card float-right"><span className="float-icon gold"><Sparkles size={18}/></span><span><b>Explore more</b><small>All in one place</small></span></div>
-          <div className="art-caption">THE CHUKA EXPERIENCE</div>
-        </div>
-      </section>
 
-      <section className="feature-section" id="features">
-        <div className="section-heading">
-          <div><span className="section-kicker">ONE CAMPUS. MANY POSSIBILITIES.</span><h2>Explore your <em>campus</em></h2></div>
-          <p>From everyday essentials to new connections, discover the spaces that make student life easier and more exciting.</p>
-        </div>
-        <div className="service-grid">{services.map(({name,desc,icon:Icon,tag,tone},i) => <a className="service-card" href="#community" key={name}>
-          <div className={'service-icon '+tone}><Icon size={22}/></div><span className="service-tag">{tag}</span><h3>{name}</h3><p>{desc}</p><span className="service-arrow"><ArrowUpRight size={17}/></span>
-        </a>)}</div>
-      </section>
+          <section className="dashboard-community" aria-labelledby="dashboard-community-title">
+            <div className="dashboard-community-heading">
+              <div>
+                <span className="dashboard-community-kicker">CHUKA COMRADES COMMUNITY</span>
+                <h2 id="dashboard-community-title">Explore your campus</h2>
+                <p>Everything happening around student life, all in one place.</p>
+              </div>
+            </div>
+            <div className="dashboard-community-grid">
+              <a className="dashboard-community-link" href="#/attachment"><span className="dashboard-community-icon"><BriefcaseBusiness size={22}/></span><span><strong>Attachment</strong><small>Find and explore attachment opportunities.</small></span><span className="dashboard-community-arrow">↗</span></a>
+              <a className="dashboard-community-link" href="#/hostel"><span className="dashboard-community-icon"><House size={22}/></span><span><strong>Hostel</strong><small>Find student accommodation and roommates.</small></span><span className="dashboard-community-arrow">↗</span></a>
+              <a className="dashboard-community-link" href="#/soko"><span className="dashboard-community-icon"><ShoppingBag size={22}/></span><span><strong>Soko</strong><small>Buy, sell and discover campus deals.</small></span><span className="dashboard-community-arrow">↗</span></a>
+              <a className="dashboard-community-link" href="#/cpl"><span className="dashboard-community-icon"><Trophy size={22}/></span><span><strong>CPL</strong><small>Explore campus competitions and leagues.</small></span><span className="dashboard-community-arrow">↗</span></a>
+              <a className="dashboard-community-link" href="#/chat"><span className="dashboard-community-icon"><MessageCircle size={22}/></span><span><strong>Chuka Chat</strong><small>Connect with your friends and campus crews.</small></span><span className="dashboard-community-arrow">↗</span></a>
+              <a className="dashboard-community-link" href="#community"><span className="dashboard-community-icon"><CalendarDays size={22}/></span><span><strong>Events &amp; Clubs</strong><small>Discover events, join clubs and meet people.</small></span><span className="dashboard-community-arrow">↗</span></a>
+              <a className="dashboard-community-link" href="#/ozone"><span className="dashboard-community-icon"><Gamepad2 size={22}/></span><span><strong>Chuka O Zone</strong><small>Explore campus entertainment and games.</small></span><span className="dashboard-community-arrow">↗</span></a>
+              <a className="dashboard-community-link" href="#/chuka-city"><span className="dashboard-community-icon"><MapPin size={22}/></span><span><strong>Chuka City</strong><small>Enter the Chuka City campus world.</small></span><span className="dashboard-community-arrow">↗</span></a>
+            </div>
+          </section>
+        </section>
+      </main>
 
-      <section className="community-banner" id="community">
-        <div className="banner-decoration"/>
-        <div className="banner-copy"><span className="section-kicker">BUILT AROUND STUDENT LIFE</span><h2>Life at Chuka is better <em>together.</em></h2><p>Meet your crew, share what is happening and find the people and opportunities that make campus feel like home.</p></div>
-        <a className="banner-link" href="#features">Discover the community <ArrowUpRight size={17}/></a>
-      </section>
-    </main>
+      <footer className="lp-footer">
+        <img src={`${BASE}chukalogo.png`} alt="Chuka University crest" />
+        <span>© {new Date().getFullYear()} Chuka Comrades · Made for student life.</span>
+        {!installed && <button className="lp-install-link" onClick={() => setInstalled(true)}><Download size={15}/> Install app</button>}
+      </footer>
 
-    <footer className="site-footer" id="about">
-      <a className="footer-brand" href="#home"><img src={`${import.meta.env.BASE_URL}chukalogo.png`} alt="Chuka crest"/><span><b>Chuka Comrades</b><small>Your campus. Your community.</small></span></a>
-      <span className="footer-note">© {new Date().getFullYear()} Chuka Comrades · Made for student life.</span>
-      <a className="back-top" href="#home">Back to top ↑</a>
-    </footer>
-  </div>
+      {authOpen && <div className="auth-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setAuthOpen(false) }}>
+        <section className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+          <button className="auth-close" type="button" onClick={() => setAuthOpen(false)} aria-label="Close sign-in">×</button>
+          <img className="auth-brand-logo" src={`${BASE}chukalogo.png`} alt="Chuka Comrades"/>
+          <h2 id="auth-title">Welcome to Chuka Comrades</h2>
+          <p>Account registration and sign-in will be connected to the new Supabase authentication system.</p>
+          <button className="lp-btn auth-submit" type="button" onClick={() => setAuthOpen(false)}>Continue exploring</button>
+        </section>
+      </div>}
+    </div>
+  )
 }
 export default App
