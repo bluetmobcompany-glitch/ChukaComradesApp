@@ -5,6 +5,7 @@ import { auth, firebaseReady } from '../lib/firebase.js'
 
 const OFFICER_EMAIL = 'naobst88@gmail.com'
 const BASE = import.meta.env.BASE_URL
+const hasVerifiedGoogleIdentity = user => Boolean(user?.providerData?.some(provider => provider.providerId === 'google.com'))
 
 export default function AccommodationManagerLoginPage() {
   const [password, setPassword] = useState('')
@@ -15,7 +16,7 @@ export default function AccommodationManagerLoginPage() {
   useEffect(() => {
     if (!auth) return
     return onAuthStateChanged(auth, user => {
-      if (user?.email?.toLowerCase() === OFFICER_EMAIL && user.emailVerified) window.location.hash = '#/accommodation-manager'
+      if (user?.email?.toLowerCase() === OFFICER_EMAIL && (user.emailVerified || hasVerifiedGoogleIdentity(user))) window.location.hash = '#/accommodation-manager'
     })
   }, [])
 
@@ -31,7 +32,7 @@ export default function AccommodationManagerLoginPage() {
         await signOut(auth)
         throw new Error(`This Google account is not authorised. Sign in with ${OFFICER_EMAIL}.`)
       }
-      if (!credential.user.emailVerified) {
+      if (!credential.user.emailVerified && !hasVerifiedGoogleIdentity(credential.user)) {
         await signOut(auth)
         throw new Error('This Google account must have a verified email address before staff access is allowed.')
       }
