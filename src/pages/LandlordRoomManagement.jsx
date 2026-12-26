@@ -46,6 +46,8 @@ function ChoiceList({ title, options, selected, onChange, placeholder }) {
 export default function LandlordRoomManagement({ user, hostel, onBack }) {
   const [roomTypes, setRoomTypes] = useState([])
   const [roomsByType, setRoomsByType] = useState({})
+  const [chargesByRoom, setChargesByRoom] = useState({})
+  const [payingRoom, setPayingRoom] = useState('')
   const [loading, setLoading] = useState(true)
   const [showTypeForm, setShowTypeForm] = useState(false)
   const [savingType, setSavingType] = useState(false)
@@ -99,7 +101,13 @@ export default function LandlordRoomManagement({ user, hostel, onBack }) {
         const grouped = {}
         for (const room of rooms ?? []) (grouped[room.room_type_id] ||= []).push(room)
         setRoomsByType(grouped)
-      } else setRoomsByType({})
+        const roomIds = (rooms ?? []).map(room => room.id)
+        if (roomIds.length) {
+          const { data: charges, error: chargeError } = await supabase.from('room_listing_charges').select('id,room_id,amount_kes,status,paystack_reference').in('room_id', roomIds)
+          if (chargeError) throw chargeError
+          setChargesByRoom(Object.fromEntries((charges ?? []).map(charge => [charge.room_id, charge])))
+        } else setChargesByRoom({})
+      } else { setRoomsByType({}); setChargesByRoom({}) }
     } catch (e) {
       setError(e.message || 'Could not load room details.')
     } finally { setLoading(false) }
@@ -173,6 +181,19 @@ export default function LandlordRoomManagement({ user, hostel, onBack }) {
     } finally { setSavingType(false) }
   }
 
+  async function startRoomPayment(room) {
+    setError(''); setNotice(''); setPayingRoom(room.id)
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke('hostel-room-payment', { body: { action: 'initialize', roomId: room.id } })
+      if (invokeError) throw invokeError
+      if (data?.error) throw new Error(data.error)
+      if (data?.alreadyPaid) { await loadData(); setNotice('This room listing is already paid or free.'); return }
+      if (!data?.authorizationUrl) throw new Error('Paystack checkout could not be opened.')
+      window.location.assign(data.authorizationUrl)
+    } catch (e) { setError(e.message || 'Could not start Paystack checkout.') }
+    finally { setPayingRoom('') }
+  }
+
   async function addRoom(event) {
     event.preventDefault()
     setError(''); setNotice('')
@@ -194,6 +215,10 @@ export default function LandlordRoomManagement({ user, hostel, onBack }) {
       const { data, error: insertError } = await supabase.from('hostel_rooms').insert(values).select().single()
       if (insertError) throw insertError
       setRoomsByType(current => ({ ...current, [activeType.id]: [...(current[activeType.id] ?? []), data].sort((a,b) => a.room_number.localeCompare(b.room_number, undefined, { numeric: true })) }))
+      if (data.listing_charge_id) {
+        const { data: charge } = await supabase.from('room_listing_charges').select('id,room_id,amount_kes,status,paystack_reference').eq('id', data.listing_charge_id).maybeSingle()
+        if (charge) setChargesByRoom(current => ({ ...current, [data.id]: charge }))
+      }
       setRoomNumber(''); setRoomRent(''); setRoomDeposit(''); setRoomAvailability('available')
       setNotice(`Room ${data.room_number} has been added.`)
     } catch (e) { setError(e.message || 'Could not add this room.') }
@@ -241,7 +266,8 @@ export default function LandlordRoomManagement({ user, hostel, onBack }) {
             <button className="lrm-primary" type="submit" disabled={savingRoom}><Plus size={16}/>{savingRoom ? 'Adding room…' : 'Add room'}</button>
           </form>
           {rooms.length === 0 ? <div className="lrm-empty-small"><BedDouble size={24}/><b>No rooms added yet</b><span>Enter the first room number above.</span></div> : <div className="lrm-room-list">{rooms.map(room => <article className="lrm-room-row" key={room.id}>
-            <div className="lrm-room-icon"><BedDouble size={19}/></div><div className="lrm-room-copy"><b>{room.room_number}</b><small>{room.rent_override != null ? `KSh ${money(room.rent_override)} override` : `KSh ${money(activeType.rent_amount)} default rent`}</small></div>
+            <div className="lrm-room-icon"><BedDouble size={19}/></div><div className="lrm-room-copy"><b>{room.room_number}</b><small>{room.rent_override != null ? `KSh ${money(room.rent_override)} override` : `KSh ${money(activeType.rent_amount)} default rent`}</small><small className={room.listing_status==='published'?'lrm-listing-live':'lrm-listing-pending'}>{room.listing_status==='published'?'Published':'Payment required to publish'}</small></div>
+            {chargesByRoom[room.id]?.status==='pending' && <button type="button" className="lrm-pay-listing" onClick={()=>startRoomPayment(room)} disabled={payingRoom===room.id}>{payingRoom===room.id?'Opening…':'Pay KSh 200'}</button>}
             <select aria-label={`Availability for room ${room.room_number}`} value={room.availability} onChange={e => changeAvailability(room, e.target.value)}>{AVAILABILITY.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
             <button type="button" className="lrm-delete" onClick={() => removeRoom(room)} aria-label={`Remove room ${room.room_number}`}><Trash2 size={16}/></button>
           </article>)}</div>}
