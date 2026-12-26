@@ -1664,3 +1664,10 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .acm-submit-review:disabled{opacity:.6;cursor:wait}
 @media(max-width:650px){.acm-list-toolbar{flex-direction:column}.acm-list-toolbar select{height:40px}.acm-table-wrap{margin-inline:-3px}.acm-app-table th,.acm-app-table td{padding:11px 9px}.acm-app-table th:nth-child(3),.acm-app-table td:nth-child(3){display:none}.acm-document-grid{grid-template-columns:1fr}.acm-review-modal{padding:17px}.acm-review-details{gap:13px}}
 @media(max-width:390px){.acm-review-details{grid-template-columns:1fr 1fr}.acm-review-modal>header h2{font-size:19px}.acm-app-table td{font-size:9px}.acm-app-table td:first-child strong{font-size:9px}}
+
+
+/* Accommodation manager Google sign-in */
+.acm-login-divider{display:flex;align-items:center;gap:12px;margin:17px 0;color:#999;font-size:9px;font-weight:800;letter-spacing:.12em}
+.acm-login-divider::before,.acm-login-divider::after{content:'';height:1px;flex:1;background:#e8e8e8}
+.acm-google-signin{width:100%;height:48px;border-radius:8px;font-weight:600}
+.acm-google-signin:disabled{opacity:.6;cursor:wait}
