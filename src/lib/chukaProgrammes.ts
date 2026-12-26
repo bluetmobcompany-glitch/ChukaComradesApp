@@ -1,5 +1,3 @@
-courses: string[] };
-
 // Programme titles are transcribed from Chuka University's official 2026-updated student handbook.
 // Upcoming programmes are omitted until the University lists them as active offerings.
 export const CHUKA_PROGRAMMES = {
