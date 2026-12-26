@@ -22,7 +22,7 @@ export default function LandlordWorkspaceSections({ section, user, hostels }) {
     setPayment({...emptyPayment,...(data||{})})
   }
   async function loadLinks(){
-    const {data,error}=await supabase.from('hostel_resident_links').select('*,student_profiles(full_name,registration_number),landlord_hostels(name),hostel_rooms(room_number)').order('created_at',{ascending:false})
+    const {data,error}=await supabase.rpc('landlord_list_resident_links')
     if(error) throw error
     setLinks(data||[])
   }
@@ -94,7 +94,7 @@ export default function LandlordWorkspaceSections({ section, user, hostels }) {
         <button className="lws-save" disabled={saving||!registration.trim()||!roomId}><Plus size={16}/> Send invitation</button>
       </form>
       <div className="lws-card"><div className="lws-card-title"><span><Users size={19}/></span><div><h2>Room link requests</h2><p>Approve requests from students who say they already live in your hostels.</p></div></div>
-        {links.length===0?<p className="lws-empty">No student link requests or invitations yet.</p>:<div className="lws-list">{links.map(link=><article key={link.id} className="lws-link-row"><div><strong>{link.student_profiles?.full_name||'Student'}</strong><small>{link.student_profiles?.registration_number||'Registration unavailable'} · {link.landlord_hostels?.name||'Hostel'} · Room {link.hostel_rooms?.room_number||'—'}</small><small>{link.initiated_by==='student'?'Student requested a link':'Landlord invitation'} · {link.status}</small></div>{link.status==='pending'&&link.initiated_by==='student'&&<div className="lws-actions"><button type="button" onClick={()=>respond(link,'active')} disabled={saving}>Approve</button><button type="button" onClick={()=>respond(link,'rejected')} disabled={saving}>Reject</button></div>}{link.status==='pending'&&link.initiated_by==='landlord'&&<span className="lws-pending">Awaiting student</span>}</article>)}</div>}
+        {links.length===0?<p className="lws-empty">No student link requests or invitations yet.</p>:<div className="lws-list">{links.map(link=><article key={link.id} className="lws-link-row"><div><strong>{link.student_name||'Student'}</strong><small>{link.registration_number||'Registration unavailable'} · {link.hostel_name||'Hostel'} · Room {link.room_number||'—'}</small><small>{link.initiated_by==='student'?'Student requested a link':'Landlord invitation'} · {link.status}</small></div>{link.status==='pending'&&link.initiated_by==='student'&&<div className="lws-actions"><button type="button" onClick={()=>respond(link,'active')} disabled={saving}>Approve</button><button type="button" onClick={()=>respond(link,'rejected')} disabled={saving}>Reject</button></div>}{link.status==='pending'&&link.initiated_by==='landlord'&&<span className="lws-pending">Awaiting student</span>}</article>)}</div>}
       </div>
     </>}
   </section>
