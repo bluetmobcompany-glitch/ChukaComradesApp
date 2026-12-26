@@ -34,9 +34,12 @@ function App() {
 
       <main>
         <section id="community" className="landing-chat-logo" aria-label="Chuka community apps">
-          <a href="#/chuka-city" aria-label="Open Chuka City game" title="Open Chuka City">
-            <img src={CITY_IMAGE} alt="Chuka City" />
-          </a>
+          <div className="chuka-city-brand">
+            <a href="#/chuka-city" aria-label="Open Chuka City game" title="Open Chuka City">
+              <img src={CITY_IMAGE} alt="Chuka City" />
+            </a>
+            <p>Enjoy the Chuka City</p>
+          </div>
         </section>
 
         <section className="student-section" id="campus">
