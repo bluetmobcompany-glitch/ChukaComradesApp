@@ -7,6 +7,7 @@ import LandlordSetupPage from './pages/LandlordSetupPage.jsx'
 import LandlordDashboardPage from './pages/LandlordDashboardPage.jsx'
 import AccommodationManagerPage from './pages/AccommodationManagerPage.jsx'
 import AccommodationManagerLoginPage from './pages/AccommodationManagerLoginPage.jsx'
+import StudentRoomLinkPage from './pages/StudentRoomLinkPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
 import {
@@ -98,6 +99,7 @@ function App() {
   if (legalRoute === '#/landlord-dashboard') return <LandlordDashboardPage />
   if (legalRoute === '#/accommodation-manager/login') return <AccommodationManagerLoginPage />
   if (legalRoute === '#/accommodation-manager') return <AccommodationManagerPage />
+  if (legalRoute === '#/my-room') return <StudentRoomLinkPage />
 
   if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
     return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
@@ -181,6 +183,7 @@ function App() {
     { label:'My Class', href:'#/my-class', Icon:BookOpen, detail:'Your academic home' },
     { label:'Chuka Soko', href:'#/soko', Icon:ShoppingBag, detail:'Campus marketplace' },
     { label:'Hostel', href:'#/hostel', Icon:House, detail:'Student accommodation' },
+    { label:'My Room', href:'#/my-room', Icon:House, detail:'Link your current accommodation' },
     { label:'Chuka City', href:'#/chuka-city', Icon:MapPinned, detail:'Explore the city' },
     { label:'Chuka Chat', href:'#/chat', Icon:MessageCircle, detail:'Connect with comrades' },
     { label:'Events', href:'#/events', Icon:CalendarDays, detail:'Campus happenings and meetups' },
