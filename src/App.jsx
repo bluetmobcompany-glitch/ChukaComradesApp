@@ -1,10 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import LegalPages from './pages/LegalPages.jsx'
 import { ChevronDown, UserRound, Download, ArrowUpRight, Eye, EyeOff } from 'lucide-react'
 
 const BASE = import.meta.env.BASE_URL
 const CITY_IMAGE = 'https://raw.githubusercontent.com/bluetmobcompany-glitch/Chuka-Comrades-App/main/public/chuka-city.jpeg'
 
 function App() {
+  const [legalRoute, setLegalRoute] = useState(() => window.location.hash)
+  useEffect(() => {
+    const syncRoute = () => setLegalRoute(window.location.hash)
+    window.addEventListener('hashchange', syncRoute)
+    return () => window.removeEventListener('hashchange', syncRoute)
+  }, [])
+  if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
+    return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
+  }
   const [accountRole, setAccountRole] = useState('Student')
   const [authOpen, setAuthOpen] = useState(false)
   const [authMode, setAuthMode] = useState('signup')
@@ -94,7 +104,7 @@ function App() {
                 </label>}
                 <button className="lp-btn auth-submit" type="submit">{authMode === 'signup' ? 'Continue' : 'Sign in'}</button>
               </form>
-              <p className="auth-legal">By continuing, you agree to our <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.</p>
+              <p className="auth-legal">By continuing, you agree to our <a href="#/terms">Terms</a> and <a href="#/privacy">Privacy Policy</a>.</p>
               {authNotice && <p className="auth-notice" role="status">{authNotice}</p>}
               <p className="auth-switch">{authMode === 'signup' ? 'Already have an account?' : "Don't have an account?"}
                 <button className="auth-mode-toggle" type="button" onClick={() => { setAuthMode(mode => mode === 'signup' ? 'signin' : 'signup'); setAuthNotice('') }}>{authMode === 'signup' ? 'Sign in' : 'Sign up'}</button>
@@ -108,6 +118,10 @@ function App() {
       <footer className="lp-footer">
         <img src={`${BASE}chukalogo.png`} alt="Chuka University crest" />
         <span>© {new Date().getFullYear()} Chuka Comrades · Made for student life.</span>
+        <nav className="lp-legal-links" aria-label="Legal">
+          <a href="#/privacy">Privacy Policy</a>
+          <a href="#/terms">Terms of Service</a>
+        </nav>
         {!installed && <button className="lp-install-link" onClick={() => setInstalled(true)}><Download size={15}/> Install app</button>}
       </footer>
 

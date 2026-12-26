@@ -1042,3 +1042,42 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .lp-role-dropdown-content button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px; background: transparent; color: #263b2d; text-align: left; font: 600 12px Manrope, sans-serif; cursor: pointer; }
 .lp-role-dropdown-content button:hover, .lp-role-dropdown-content button:focus-visible, .lp-role-dropdown-content button.is-selected { background: #e8f1e9; color: #246440; outline: none; }
 @media (max-width: 640px) { .lp-role-dropdown-content { min-width: 170px; } }
+
+
+/* Chuka Comrades privacy and terms pages */
+.lp-legal-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.lp-legal-links a { color: #66736a; font-size: 11px; text-decoration: none; }
+.lp-legal-links a:hover { color: #246440; text-decoration: underline; }
+.legal-page { min-height: 100vh; background: #f5f8f5; color: #24342a; padding: 0 22px 34px; }
+.legal-topbar { width: min(100%, 1040px); margin: 0 auto; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.legal-back { display: inline-flex; align-items: center; gap: 8px; color: #376448; font: 700 12px 'Manrope', sans-serif; text-decoration: none; }
+.legal-brand { display: inline-flex; align-items: center; gap: 9px; color: #31583c; font: 800 10px 'Manrope', sans-serif; letter-spacing: 1.1px; }
+.legal-brand img { width: 30px; height: 30px; object-fit: contain; }
+.legal-document { width: min(100%, 850px); margin: 18px auto 0; padding: clamp(25px, 5vw, 54px); background: #fff; border: 1px solid #e7eee8; border-radius: 18px; box-shadow: 0 12px 40px rgba(28, 61, 38, .06); }
+.legal-icon { width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: 20px; border-radius: 14px; background: #edf5ee; color: #2c7042; }
+.legal-eyebrow { margin: 0 0 10px; color: #4a8059; font: 800 10px 'Manrope', sans-serif; letter-spacing: 1.6px; }
+.legal-document h1 { margin: 0; color: #183c26; font: 800 clamp(30px, 5vw, 43px)/1.12 'Manrope', sans-serif; letter-spacing: -1.3px; }
+.legal-lead { max-width: 680px; margin: 16px 0 12px; color: #56645a; font: 400 15px/1.75 'DM Sans', sans-serif; }
+.legal-meta { margin: 0 0 30px; color: #89938b; font: 500 11px 'DM Sans', sans-serif; }
+.legal-document section { padding: 22px 0; border-top: 1px solid #edf1ed; }
+.legal-document section h2 { margin: 0 0 11px; color: #244b30; font: 800 17px/1.4 'Manrope', sans-serif; }
+.legal-document section p, .legal-document section li { color: #526057; font: 400 13px/1.8 'DM Sans', sans-serif; }
+.legal-document section p { margin: 0 0 10px; }
+.legal-document section p:last-child { margin-bottom: 0; }
+.legal-document section ul { margin: 8px 0 0; padding-left: 21px; }
+.legal-document section li { padding: 0 0 7px 3px; }
+.legal-document section a { color: #2b7042; text-decoration: underline; }
+.legal-bottom-links { display: flex; gap: 18px; padding-top: 22px; border-top: 1px solid #edf1ed; }
+.legal-bottom-links a { color: #347147; font: 700 12px 'Manrope', sans-serif; text-decoration: none; }
+.legal-disclaimer { margin: 22px 0 0; padding: 13px 15px; border-radius: 9px; background: #fff8e8; color: #806a37; font: 400 11px/1.65 'DM Sans', sans-serif; }
+.legal-footer { width: min(100%, 850px); margin: 20px auto 0; color: #8b968d; text-align: center; font: 400 11px 'DM Sans', sans-serif; }
+@media (max-width: 600px) {
+  .legal-page { padding: 0 12px 25px; }
+  .legal-topbar { min-height: 64px; }
+  .legal-brand { font-size: 8px; letter-spacing: .7px; }
+  .legal-brand img { width: 25px; height: 25px; }
+  .legal-document { margin-top: 8px; padding: 25px 20px; border-radius: 14px; }
+  .legal-document section { padding: 19px 0; }
+  .legal-document section h2 { font-size: 15px; }
+  .legal-document section p, .legal-document section li { font-size: 12px; line-height: 1.75; }
+}
