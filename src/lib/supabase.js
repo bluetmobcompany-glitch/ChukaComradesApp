@@ -1,0 +1,9 @@
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://spjnrsmhqxedixgfmlkm.supabase.co'
+const supabasePublishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+export const supabaseReady = Boolean(supabaseUrl && supabasePublishableKey)
+export const supabase = supabaseReady ? createClient(supabaseUrl, supabasePublishableKey, {
+  auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
+}) : null

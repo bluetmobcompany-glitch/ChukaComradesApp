@@ -1,33 +1,159 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
-import { ChevronDown, UserRound, Download, ArrowUpRight, Eye, EyeOff } from 'lucide-react'
+import { supabase } from './lib/supabase.js'
+import { CHUKA_FACULTIES, CHUKA_PROGRAMMES } from './lib/chukaProgrammes.ts'
 
 const BASE = import.meta.env.BASE_URL
 const CITY_IMAGE = 'https://raw.githubusercontent.com/bluetmobcompany-glitch/Chuka-Comrades-App/main/public/chuka-city.jpeg'
+const emptyStudent = { full_name:'', registration_number:'', faculty:'', course:'', year_of_study:'', semester:'', phone:'', whatsapp:'', is_class_rep:false }
 
 function App() {
   const [legalRoute, setLegalRoute] = useState(() => window.location.hash)
+  const [accountRole, setAccountRole] = useState('Student')
+  const [authMode, setAuthMode] = useState('signup')
+  const [authOpen, setAuthOpen] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [authNotice, setAuthNotice] = useState('')
+  const [authError, setAuthError] = useState('')
+  const [user, setUser] = useState(null)
+  const [profile, setProfile] = useState(null)
+  const [student, setStudent] = useState(emptyStudent)
+  const [profileLoading, setProfileLoading] = useState(false)
+  const [profileSaving, setProfileSaving] = useState(false)
+  const [profileError, setProfileError] = useState('')
+  const [installed, setInstalled] = useState(false)
+
   useEffect(() => {
     const syncRoute = () => setLegalRoute(window.location.hash)
     window.addEventListener('hashchange', syncRoute)
     return () => window.removeEventListener('hashchange', syncRoute)
   }, [])
-  const [accountRole, setAccountRole] = useState('Student')
-  const [authOpen, setAuthOpen] = useState(false)
-  const [authMode, setAuthMode] = useState('signup')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [authNotice, setAuthNotice] = useState('')
-  const [installed, setInstalled] = useState(false)
+
+  useEffect(() => {
+    if (!supabase) return
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null))
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+      if (!session?.user) { setProfile(null); setStudent(emptyStudent) }
+    })
+    return () => listener.subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    if (!user || !supabase) { setProfile(null); return }
+    let active = true
+    setProfileLoading(true)
+    setProfileError('')
+    supabase.from('student_profiles').select('*').eq('id', user.id).maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) { setProfileError(error.message); return }
+        setProfile(data)
+        if (data) setStudent({
+          full_name:data.full_name ?? '', registration_number:data.registration_number ?? '',
+          faculty:data.faculty ?? '', course:data.course ?? '', year_of_study:String(data.year_of_study ?? ''),
+          semester:String(data.semester ?? ''), phone:data.phone ?? '', whatsapp:data.whatsapp ?? '',
+          is_class_rep:Boolean(data.is_class_rep)
+        })
+        else setStudent(current => ({ ...current, full_name:user.user_metadata?.full_name ?? '' }))
+      })
+      .finally(() => { if (active) setProfileLoading(false) })
+    return () => { active = false }
+  }, [user])
+
+  const courses = useMemo(() => (CHUKA_PROGRAMMES[student.faculty] ?? []).flatMap(group =>
+    group.courses.map(course => ({ course, level:group.label }))
+  ), [student.faculty])
 
   if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
     return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
   }
 
-  const continueToAccount = () => {
-    setAuthOpen(true)
+  const updateStudent = (field, value) => setStudent(current => ({ ...current, [field]:value }))
+  const chooseFaculty = value => setStudent(current => ({ ...current, faculty:value, course:'' }))
+
+  async function handleAuth(event) {
+    event.preventDefault()
+    if (!supabase) { setAuthError('Supabase is not configured. Check the GitHub Actions environment secrets.'); return }
+    if (authMode === 'signup' && password !== confirmPassword) { setAuthError('Your passwords do not match.'); return }
+    setBusy(true); setAuthError(''); setAuthNotice('')
+    try {
+      if (authMode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email:email.trim(), password,
+          options:{ emailRedirectTo:window.location.origin + window.location.pathname }
+        })
+        if (error) throw error
+        setPassword(''); setConfirmPassword('')
+        if (!data.session) {
+          setAuthNotice('Your free account has been created. Check your email and verify your address, then sign in to complete your student setup.')
+          setAuthMode('signin')
+        } else {
+          setAuthOpen(false)
+          setAuthNotice('Account created. Complete your student setup below.')
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email:email.trim(), password })
+        if (error) throw error
+        setPassword(''); setConfirmPassword(''); setAuthOpen(false)
+      }
+    } catch (error) {
+      setAuthError(error?.message || 'Could not complete authentication. Please try again.')
+    } finally { setBusy(false) }
+  }
+
+  async function handleGoogle() {
+    if (!supabase) { setAuthError('Supabase is not configured.'); return }
+    setBusy(true); setAuthError(''); setAuthNotice('')
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider:'google',
+      options:{ redirectTo:window.location.origin + window.location.pathname }
+    })
+    if (error) { setAuthError(error.message); setBusy(false) }
+  }
+
+  async function handleForgotPassword() {
+    if (!supabase || !email.trim()) { setAuthError('Enter your email address first.'); return }
+    setBusy(true); setAuthError(''); setAuthNotice('')
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo:window.location.origin + window.location.pathname
+    })
+    if (error) setAuthError(error.message)
+    else setAuthNotice('If an account exists for that email, a password reset link has been sent.')
+    setBusy(false)
+  }
+
+  async function saveStudentSetup(event) {
+    event.preventDefault()
+    if (!supabase || !user) return
+    if (!student.full_name.trim() || !student.registration_number.trim() || !student.faculty || !student.course) {
+      setProfileError('Complete your name, registration number, faculty and course.')
+      return
+    }
+    setProfileSaving(true); setProfileError('')
+    const values = {
+      id:user.id, email:user.email, full_name:student.full_name.trim(),
+      registration_number:student.registration_number.trim().toUpperCase(),
+      faculty:student.faculty, course:student.course,
+      year_of_study:Number(student.year_of_study), semester:Number(student.semester),
+      phone:student.phone.trim() || null, whatsapp:student.whatsapp.trim() || null,
+      is_class_rep:Boolean(student.is_class_rep), updated_at:new Date().toISOString()
+    }
+    const { data, error } = await supabase.from('student_profiles').upsert(values, { onConflict:'id' }).select().single()
+    if (error) setProfileError(error.message)
+    else setProfile(data)
+    setProfileSaving(false)
+  }
+
+  async function signOut() {
+    if (supabase) await supabase.auth.signOut()
+    setAuthOpen(false); setAuthNotice('You have signed out.')
   }
 
   return (
@@ -37,96 +163,76 @@ function App() {
           <span className="lp-brand-crest"><img src={`${BASE}chukalogo.png`} alt="Chuka University crest" /></span>
           <span className="lp-brand-copy"><strong>Chuka Comrades</strong><small>Student campus app</small></span>
         </a>
-        <div className="lp-role-picker lp-role-dropdown">
-          <span className="lp-role-caption">Account type</span>
-          <button className="lp-role-control lp-role-trigger" type="button" aria-haspopup="true" aria-label="Choose account type">
-            <UserRound size={16} aria-hidden="true" />
-            <span>{accountRole}</span>
-            <ChevronDown size={15} aria-hidden="true" />
-          </button>
-          <div className="lp-role-dropdown-content" role="menu" aria-label="Choose account type">
-            {["Student", "Landlord", "Lecturer", "Accommodation officer"].map(role => <button key={role} type="button" role="menuitem" className={accountRole === role ? "is-selected" : ""} onClick={() => setAccountRole(role)}>{role}</button>)}
-          </div>
-        </div>
+        {user ? <div className="lp-user-menu"><span className="lp-signed-in-email">{user.email}</span><button className="lp-btn lp-btn-soft" type="button" onClick={signOut}><LogOut size={15}/> Sign out</button></div> :
+          <div className="lp-role-picker lp-role-dropdown">
+            <span className="lp-role-caption">Account type</span>
+            <button className="lp-role-control lp-role-trigger" type="button" aria-haspopup="true"><UserRound size={16}/><span>{accountRole}</span><ChevronDown size={15}/></button>
+            <div className="lp-role-dropdown-content" role="menu">{['Student','Landlord','Lecturer','Accommodation officer'].map(role => <button key={role} type="button" role="menuitem" className={accountRole===role?'is-selected':''} onClick={()=>setAccountRole(role)}>{role}</button>)}</div>
+          </div>}
       </header>
-
       <main>
-        <section id="community" className="landing-chat-logo" aria-label="Chuka community apps">
+        {!user && <section id="community" className="landing-chat-logo" aria-label="Chuka community apps">
           <div className="chuka-city-brand">
-            <a href="#/chuka-city" aria-label="Open Chuka City game" title="Open Chuka City">
-              <img src={CITY_IMAGE} alt="Chuka City" />
-            </a>
-            <div className="chuka-city-intro">
-              <p>ENJOY THE <span>CHUKA CITY</span></p>
-              <small>Your city. Your adventure.</small>
-            </div>
-            <a className="chuka-city-play" href="#/chuka-city" aria-label="Play Chuka City">
-              <span>PLAY</span>
-            </a>
+            <a href="#/chuka-city" aria-label="Open Chuka City game"><img src={CITY_IMAGE} alt="Chuka City"/></a>
+            <div className="chuka-city-intro"><p>ENJOY THE <span>CHUKA CITY</span></p><small>Your city. Your adventure.</small></div>
+            <a className="chuka-city-play" href="#/chuka-city" aria-label="Play Chuka City"><span>PLAY</span></a>
           </div>
-        </section>
-
+        </section>}
         <section className="student-section" id="campus">
           <div className="student-helper-card">
-            <span className="student-helper-kicker">YOUR STUDENT SPACE</span>
-            <h2>Chuka Comrades {accountRole}</h2>
-            <p>Sign in to set up your {accountRole.toLowerCase()} space and get started.</p>
-            <button className="gsi-button" type="button" onClick={continueToAccount}>
-              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
-              Continue with Google
-            </button>
-            {!authOpen && <button className="student-helper-signup" type="button" onClick={() => { setAuthMode('signup'); setAuthNotice(''); setAuthOpen(true) }}>
-              Sign up as {accountRole.toLowerCase()} today
-            </button>}
-            {authOpen && <div className="auth-inline" id="email-auth">
-              <h3>{authMode === 'signup' ? 'Create your account' : 'Welcome back'}</h3>
-              <form className="auth-form" onSubmit={event => {
-                event.preventDefault()
-                if (authMode === 'signup' && password !== confirmPassword) {
-                  setAuthNotice('Your passwords do not match. Please confirm your password.')
-                  return
-                }
-                setAuthNotice('Email and password authentication will be activated when the Supabase connection is completed.')
-              }}>
-                <label>Email address
-                  <input type="email" autoComplete="email" placeholder="Enter email address" value={email} onChange={event => setEmail(event.target.value)} required/>
-                </label>
-                <label>Password
-                  <span className="auth-password-wrap">
-                    <input type={showPassword ? 'text' : 'password'} autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} placeholder="Enter password" value={password} onChange={event => setPassword(event.target.value)} minLength="6" required/>
-                    <button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
-                  </span>
-                </label>
-                {authMode === 'signup' && <label>Confirm password
-                  <span className="auth-password-wrap">
-                    <input type={showPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="Confirm your password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} minLength="6" required/>
-                    <button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide passwords' : 'Show passwords'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
-                  </span>
-                </label>}
-                <button className="lp-btn auth-submit" type="submit">{authMode === 'signup' ? 'Continue' : 'Sign in'}</button>
+            <span className="student-helper-kicker">{user ? 'STUDENT ACCOUNT' : 'YOUR STUDENT SPACE'}</span>
+            <h2>{user ? `Welcome to Chuka Comrades` : `Chuka Comrades ${accountRole}`}</h2>
+            <p>{user ? 'Your student account is free. Complete your student details to finish setting up your account.' : `Sign in or create your free ${accountRole.toLowerCase()} account to get started.`}</p>
+            {!user && <>
+              <button className="gsi-button" type="button" onClick={handleGoogle} disabled={busy}>
+                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+                Continue with Google
+              </button>
+              <button className="student-helper-signup" type="button" onClick={()=>{setAuthMode('signup');setAuthOpen(true);setAuthError('');setAuthNotice('')}}>Sign up as {accountRole.toLowerCase()} today</button>
+              {authOpen && <div className="auth-inline" id="email-auth">
+                <h3>{authMode==='signup'?'Create your free account':'Welcome back'}</h3>
+                <form className="auth-form" onSubmit={handleAuth}>
+                  <label>Email address<input type="email" autoComplete="email" placeholder="Enter email address" value={email} onChange={e=>setEmail(e.target.value)} required/></label>
+                  <label>Password<span className="auth-password-wrap"><input type={showPassword?'text':'password'} autoComplete={authMode==='signup'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} minLength="8" required/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></span></label>
+                  {authMode==='signup' && <label>Confirm password<span className="auth-password-wrap"><input type={showConfirmPassword?'text':'password'} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} minLength="8" required/><button type="button" onClick={()=>setShowConfirmPassword(v=>!v)} aria-label={showConfirmPassword?'Hide confirm password':'Show confirm password'}>{showConfirmPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></span></label>}
+                  {authMode==='signin' && <button className="auth-forgot" type="button" onClick={handleForgotPassword} disabled={busy}>Forgot password?</button>}
+                  <button className="lp-btn auth-submit" type="submit" disabled={busy}>{busy?'Please wait…':authMode==='signup'?'Create free account':'Sign in'}</button>
+                </form>
+                {authError && <p className="lp-error" role="alert">{authError}</p>}
+                {authNotice && <p className="auth-notice" role="status">{authNotice}</p>}
+                <p className="auth-switch">{authMode==='signup'?'Already have an account?':"New to Chuka Comrades?"}<button className="auth-mode-toggle" type="button" onClick={()=>{setAuthMode(v=>v==='signup'?'signin':'signup');setAuthError('');setAuthNotice('')}}>{authMode==='signup'?'Sign in':'Create account'}</button></p>
+              </div>}
+            </>}
+            {user && profileLoading && <p className="auth-notice">Loading your student profile…</p>}
+            {user && !profileLoading && !profile && <div className="student-setup-panel">
+              <div className="student-setup-heading"><GraduationCap size={22}/><div><h3>Student setup</h3><p>One-time setup · Free access · No subscription</p></div></div>
+              <form className="student-setup-form" onSubmit={saveStudentSetup}>
+                <label>Full name<input value={student.full_name} onChange={e=>updateStudent('full_name',e.target.value)} autoComplete="name" required/></label>
+                <label>Registration number<input value={student.registration_number} onChange={e=>updateStudent('registration_number',e.target.value.toUpperCase())} placeholder="e.g. EEE/00000/..." required/></label>
+                <label>Faculty<select value={student.faculty} onChange={e=>chooseFaculty(e.target.value)} required><option value="">Choose your faculty</option>{CHUKA_FACULTIES.map(f=><option key={f} value={f}>{f}</option>)}</select></label>
+                <label>Course<select value={student.course} onChange={e=>updateStudent('course',e.target.value)} disabled={!student.faculty} required><option value="">Choose your course</option>{courses.map(({course,level})=><option key={course+'-'+level} value={course}>{course} · {level}</option>)}</select></label>
+                <div className="student-setup-row">
+                  <label>Year of study<select value={student.year_of_study} onChange={e=>updateStudent('year_of_study',e.target.value)} required><option value="">Select year</option>{[1,2,3,4,5,6].map(y=><option key={y} value={y}>Year {y}</option>)}</select></label>
+                  <label>Semester<select value={student.semester} onChange={e=>updateStudent('semester',e.target.value)} required><option value="">Select semester</option>{[1,2].map(s=><option key={s} value={s}>Semester {s}</option>)}</select></label>
+                </div>
+                <label>Phone number (optional)<input type="tel" value={student.phone} onChange={e=>updateStudent('phone',e.target.value)} placeholder="07…"/></label>
+                <label>WhatsApp number (optional)<input type="tel" value={student.whatsapp} onChange={e=>updateStudent('whatsapp',e.target.value)} placeholder="07…"/></label>
+                <label className="student-setup-rep"><input type="checkbox" checked={student.is_class_rep} onChange={e=>updateStudent('is_class_rep',e.target.checked)}/><span><strong>Are you a class representative?</strong><small>Select Yes to activate your class-representative account during setup. No additional faculty, course, year or semester details will be requested.</small></span></label>
+                {profileError && <p className="lp-error" role="alert">{profileError}</p>}
+                <button className="lp-btn auth-submit" type="submit" disabled={profileSaving}>{profileSaving?'Saving your details…':'Finish free student setup'}</button>
               </form>
-              <p className="auth-legal">By continuing, you agree to our <a href="#/terms">Terms</a> and <a href="#/privacy">Privacy Policy</a>.</p>
-              {authNotice && <p className="auth-notice" role="status">{authNotice}</p>}
-              <p className="auth-switch">{authMode === 'signup' ? 'Already have an account?' : "Don't have an account?"}
-                <button className="auth-mode-toggle" type="button" onClick={() => { setAuthMode(mode => mode === 'signup' ? 'signin' : 'signup'); setAuthNotice('') }}>{authMode === 'signup' ? 'Sign in' : 'Sign up'}</button>
-              </p>
             </div>}
+            {user && profile && <div className="student-setup-complete"><GraduationCap size={26}/><h3>Your student account is ready</h3><p>{profile.full_name} · {profile.course}</p><p>Year {profile.year_of_study}, Semester {profile.semester}{profile.is_class_rep?' · Class representative':''}</p><p className="auth-notice">Your account and student access are free. Your dashboard will be added in the next build.</p></div>}
+            {user && profileError && !profile && !profileLoading && <p className="lp-error" role="alert">Could not load student setup: {profileError}</p>}
           </div>
-
         </section>
       </main>
-
       <footer className="lp-footer">
-        <img src={`${BASE}chukalogo.png`} alt="Chuka University crest" />
+        <img src={`${BASE}chukalogo.png`} alt="Chuka University crest"/>
         <span>© {new Date().getFullYear()} Chuka Comrades · Made for student life.</span>
-        <nav className="lp-legal-links" aria-label="Legal">
-          <a href="#/privacy">Privacy Policy</a>
-          <a href="#/terms">Terms of Service</a>
-        </nav>
-        {!installed && <button className="lp-install-link" onClick={() => setInstalled(true)}><Download size={15}/> Install app</button>}
+        <nav className="lp-legal-links" aria-label="Legal"><a href="#/privacy">Privacy Policy</a><a href="#/terms">Terms of Service</a></nav>
+        {!installed && <button className="lp-install-link" onClick={()=>setInstalled(true)}><Download size={15}/> Install app</button>}
       </footer>
-
-
     </div>
   )
 }
