@@ -38,7 +38,15 @@ function App() {
             <a href="#/chuka-city" aria-label="Open Chuka City game" title="Open Chuka City">
               <img src={CITY_IMAGE} alt="Chuka City" />
             </a>
-            <p>Enjoy the Chuka City</p>
+            <div className="chuka-city-intro">
+              <p>ENJOY THE <span>CHUKA CITY</span></p>
+              <small>Your city. Your adventure.</small>
+            </div>
+            <a className="chuka-city-play" href="#/chuka-city" aria-label="Play Chuka City">
+              <Gamepad2 size={19} strokeWidth={2.5} aria-hidden="true" />
+              <span>PLAY NOW</span>
+              <ArrowUpRight size={17} strokeWidth={2.5} aria-hidden="true" />
+            </a>
           </div>
         </section>
 

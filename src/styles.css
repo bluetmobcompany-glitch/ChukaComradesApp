@@ -718,3 +718,62 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
   .lp-brand { flex: 0 0 auto; }
   .lp-role-picker { width: 132px; }
 }
+
+
+/* Chuka City GTA-inspired title and play action */
+.chuka-city-intro { display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; }
+.chuka-city-intro p {
+  margin: 0;
+  color: #183c29;
+  font: 900 clamp(18px, 2.7vw, 27px)/1.12 'Manrope', sans-serif;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 #ffffff, 0 2px 0 #d9e2d8;
+}
+.chuka-city-intro p span { color: #b17b22; }
+.chuka-city-intro small {
+  color: #627466;
+  font: 700 clamp(10px, 1.3vw, 12px)/1.4 'DM Sans', sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.chuka-city-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-width: 176px;
+  min-height: 49px;
+  margin-top: 5px;
+  padding: 0 22px;
+  border: 1px solid #e6c77b;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #174d32 0%, #0d3523 58%, #092719 100%);
+  color: #fff4d4;
+  font: 900 13px/1 'Manrope', sans-serif;
+  letter-spacing: .16em;
+  text-decoration: none;
+  box-shadow: 0 7px 0 #b17b22, 0 12px 24px #143d292e, inset 0 1px 0 #ffffff30;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+.chuka-city-play svg:first-child { color: #f1ce79; }
+.chuka-city-play svg:last-child { color: #f1ce79; transition: transform .18s ease; }
+.chuka-city-play:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 9px 0 #a66f1c, 0 16px 28px #143d2938, inset 0 1px 0 #ffffff38;
+}
+.chuka-city-play:hover svg:last-child { transform: translate(2px, -2px); }
+.chuka-city-play:active { transform: translateY(3px); box-shadow: 0 4px 0 #a66f1c, 0 7px 14px #143d2928; }
+.chuka-city-play:focus-visible { outline: 3px solid #c7963c; outline-offset: 5px; }
+@media (max-width: 640px) {
+  .chuka-city-intro { gap: 4px; }
+  .chuka-city-intro p { font-size: clamp(17px, 5.1vw, 22px); letter-spacing: .055em; }
+  .chuka-city-intro small { font-size: 9px; letter-spacing: .1em; }
+  .chuka-city-play { min-width: 164px; min-height: 46px; gap: 9px; margin-top: 4px; font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .chuka-city-intro p { font-size: 16px; }
+  .chuka-city-intro small { font-size: 8px; }
+  .chuka-city-play { min-width: 152px; min-height: 44px; }
+}
