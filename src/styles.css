@@ -1224,3 +1224,21 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
  .lp-sidebar-brand strong{font-size:14px}
  .lp-sidebar-settings{padding-top:10px}
 }
+
+/* Place the single navigation control immediately before the sidebar logo */
+.lp-sidebar-heading{gap:10px}
+.lp-sidebar-heading .lp-sidebar-toggle{position:static;z-index:auto;width:38px;height:38px;flex:0 0 38px;border:1px solid #e0eae2;border-radius:11px;background:#f3f8f4;color:#175a39;box-shadow:none}
+.lp-sidebar-heading .lp-sidebar-toggle:hover{background:#e6f1e8;border-color:#cfe1d2}
+.lp-sidebar-brand{gap:9px}
+.lp-sidebar-settings-trigger{width:100%;min-height:58px;display:flex;align-items:center;gap:11px;padding:8px 10px;border:1px solid #e3ece5;border-radius:13px;background:linear-gradient(135deg,#f7faf7,#eef5ef);color:#244332;text-align:left;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.lp-sidebar-settings-trigger:hover,.lp-sidebar-settings-trigger:focus-visible{background:#e9f3eb;border-color:#c9dfce;outline:none}
+.lp-sidebar-settings-trigger .lp-sidebar-icon{background:#dcecdf;color:#155b38}
+.lp-sidebar-settings-trigger .lp-sidebar-link-copy strong{font-size:13px;color:#20432e}
+.lp-sidebar-settings-trigger .lp-sidebar-link-copy small{font-size:10px;color:#718477}
+.lp-sidebar-settings-trigger .lp-sidebar-arrow{transition:transform .2s ease}
+.lp-sidebar-settings-trigger .lp-sidebar-arrow.is-expanded{transform:rotate(0deg)}
+.lp-sidebar-security{margin:9px 0 0;padding:13px 11px;border:1px solid #e3ece5;border-radius:13px;background:#fbfdfb}
+.lp-sidebar-reset-button{width:100%;min-height:40px;border:0;border-radius:10px;background:#17613e;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.lp-sidebar-reset-button:hover{background:#104d30}
+.lp-sidebar-reset-button:disabled{opacity:.6;cursor:wait}
+@media(max-width:640px){.lp-sidebar-heading .lp-sidebar-toggle{width:36px;height:36px;flex-basis:36px}}
