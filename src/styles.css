@@ -1111,9 +1111,12 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .lp-account-avatar{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;padding:3px;border-radius:50%;overflow:hidden;background:#fff;border:1px solid #dce8df;box-shadow:0 3px 12px #163b2418}
 .lp-account-avatar img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
 
-/* Signed-in user avatar and header right spacing */
-.lp-user-menu{margin-right:20px}
+/* Keep the account controls comfortably inside the right edge of the header */
+.lp-user-menu{margin-right:32px;flex:0 0 auto}
+.lp-header{box-sizing:border-box}
+.lp-user-menu .lp-btn{white-space:nowrap}
 .lp-account-avatar{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;padding:0;border-radius:50%;overflow:hidden;background:#e8f0eb;color:#155c39;border:1px solid #dce8df;box-shadow:0 3px 12px #163b2418;font-weight:800;font-size:16px}
 .lp-account-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .lp-account-avatar span{display:grid;place-items:center;width:100%;height:100%}
-@media(max-width:640px){.lp-user-menu{margin-right:8px}}
+@media(max-width:640px){.lp-user-menu{margin-right:18px;flex:0 0 auto}.lp-header{padding-right:18px}}
+@media(max-width:380px){.lp-user-menu{margin-right:12px}.lp-header{padding-right:14px}}
