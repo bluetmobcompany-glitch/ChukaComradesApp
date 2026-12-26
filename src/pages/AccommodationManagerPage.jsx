@@ -6,6 +6,7 @@ import { Activity, AlertCircle, BadgeCheck, Building2, ChevronRight, ClipboardCh
 
 const OFFICER_EMAIL = 'naobst88@gmail.com'
 const BASE = import.meta.env.BASE_URL
+const hasVerifiedGoogleIdentity = user => Boolean(user?.providerData?.some(provider => provider.providerId === 'google.com'))
 const sections = [
   { id:'overview', label:'Overview', Icon:LayoutDashboard },
   { id:'applications', label:'Landlord applications', Icon:ClipboardCheck },
@@ -71,7 +72,7 @@ export default function AccommodationManagerPage() {
   useEffect(() => {
     if (!auth) { setChecking(false); return }
     return onAuthStateChanged(auth, current => {
-      if (!current || current.email?.toLowerCase() !== OFFICER_EMAIL || !current.emailVerified) {
+      if (!current || current.email?.toLowerCase() !== OFFICER_EMAIL || !(current.emailVerified || hasVerifiedGoogleIdentity(current))) {
         setUser(null); setChecking(false)
         window.location.hash = '#/accommodation-manager/login'
         return
