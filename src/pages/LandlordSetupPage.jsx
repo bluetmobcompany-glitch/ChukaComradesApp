@@ -113,7 +113,7 @@ export default function LandlordSetupPage() {
   return <div className="landlord-setup-page">
     <header className="landlord-setup-header">
       <a href="#/landlord" className="landlord-setup-brand"><img src={import.meta.env.BASE_URL + 'hostel-logo.png'} alt="Chuka House Connect"/><span><strong>CHUKA HOUSE CONNECT</strong><small>LANDLORD PORTAL</small></span></a>
-      <a href="#/landlord" className="landlord-setup-back"><ArrowLeft size={15}/> Back</a>
+      <div className="landlord-setup-header-actions">{existing?.status === 'approved' && <a href="#/landlord-dashboard" className="landlord-setup-dashboard-link">Open landlord dashboard</a>}<a href="#/landlord" className="landlord-setup-back"><ArrowLeft size={15}/> Back</a></div>
     </header>
     <main className="landlord-setup-main">
       <section className="landlord-setup-card">
