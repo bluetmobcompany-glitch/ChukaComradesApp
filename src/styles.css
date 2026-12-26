@@ -1249,3 +1249,19 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .lp-sidebar-heading{padding-left:52px!important;min-height:48px}
 .lp-sidebar-heading .lp-sidebar-toggle{display:none!important}
 @media(max-width:640px){.lp-sidebar-toggle{top:12px!important;left:10px!important;width:40px!important;height:40px!important}.lp-sidebar-heading{padding-left:48px!important}}
+
+
+/* Let the entire sidebar scroll so System settings stays reachable on short screens */
+.lp-sidebar{
+  height:100vh!important;
+  height:100dvh!important;
+  box-sizing:border-box!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#b9cbbd transparent;
+}
+.lp-sidebar>*{flex-shrink:0}
+.lp-sidebar-footer{margin-top:12px!important}
