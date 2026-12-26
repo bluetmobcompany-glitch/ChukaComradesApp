@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { onAuthStateChanged, signOut } from 'firebase/auth'
+import { EmailAuthProvider, GoogleAuthProvider, linkWithCredential, onAuthStateChanged, reauthenticateWithCredential, reauthenticateWithPopup, sendPasswordResetEmail, signOut, updatePassword } from 'firebase/auth'
 import { auth, firebaseReady } from '../lib/firebase.js'
 import { supabase, supabaseReady } from '../lib/supabase.js'
-import { Activity, AlertCircle, BadgeCheck, Building2, ChevronRight, ClipboardCheck, FileCheck2, House, LayoutDashboard, LogOut, Menu, MessageSquareWarning, ShieldCheck, Users, X, ExternalLink, Search, RefreshCw, Clock3, CheckCircle2 } from 'lucide-react'
+import { Activity, AlertCircle, BadgeCheck, Building2, ChevronRight, ClipboardCheck, FileCheck2, House, LayoutDashboard, LogOut, Menu, MessageSquareWarning, ShieldCheck, Users, X, ExternalLink, Search, RefreshCw, Clock3, UserRound, KeyRound, Mail, CheckCircle2 } from 'lucide-react'
 
 const OFFICER_EMAIL = 'naobst88@gmail.com'
 const BASE = import.meta.env.BASE_URL
@@ -11,7 +11,8 @@ const sections = [
   { id:'applications', label:'Landlord applications', Icon:ClipboardCheck },
   { id:'properties', label:'Hostel approvals', Icon:House },
   { id:'complaints', label:'Student complaints', Icon:MessageSquareWarning },
-  { id:'activity', label:'Activity history', Icon:Activity }
+  { id:'activity', label:'Activity history', Icon:Activity },
+  { id:'profile', label:'Profile & security', Icon:KeyRound }
 ]
 const sectionCopy = {
   properties: { title:'Hostel approvals', subtitle:'Review hostel details, room information, location and supporting evidence before listings go live.' },
@@ -40,13 +41,24 @@ export default function AccommodationManagerPage() {
   const [savingReview, setSavingReview] = useState(false)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [passwordBusy, setPasswordBusy] = useState(false)
+  const [passwordNotice, setPasswordNotice] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [resetBusy, setResetBusy] = useState(false)
 
   const loadData = useCallback(async () => {
     if (!supabaseReady || !supabase) { setDataError('Supabase is not configured. Check the app environment variables.'); return }
     setLoadingData(true); setDataError('')
     try {
       const { data, error } = await supabase.functions.invoke('accommodation-manager', { method:'GET' })
-      if (error) throw error
+      if (error) {
+        let detail = error.message
+        if (error.context instanceof Response) { try { const body = await error.context.clone().json(); detail = body.error || body.message || detail } catch {} }
+        throw new Error(detail)
+      }
       if (data?.error) throw new Error(data.error)
       setApplications(data.applications || [])
       setActivity(data.activity || [])
@@ -88,13 +100,65 @@ export default function AccommodationManagerPage() {
         method:'POST',
         body:{action:'review',applicationId:selected.id,status:reviewStatus,note:reviewNote}
       })
-      if (error) throw error
+      if (error) {
+        let detail = error.message
+        if (error.context instanceof Response) { try { const body = await error.context.clone().json(); detail = body.error || body.message || detail } catch {} }
+        throw new Error(detail)
+      }
       if (data?.error) throw new Error(data.error)
       setSelected(null)
       await loadData()
     } catch (e) {
       setDataError(e?.context?.message || e?.message || 'Could not save this review.')
     } finally { setSavingReview(false) }
+  }
+
+  const hasPasswordProvider = Boolean(user?.providerData?.some(provider => provider.providerId === 'password'));
+  const signInMethods = user?.providerData?.map(provider => provider.providerId === 'google.com' ? 'Google' : provider.providerId === 'password' ? 'Email and password' : provider.providerId) || [];
+
+  async function savePassword(event) {
+    event.preventDefault();
+    setPasswordError(''); setPasswordNotice('');
+    if (newPassword.length < 8) { setPasswordError('Use at least 8 characters for your new password.'); return; }
+    if (newPassword !== confirmPassword) { setPasswordError('The new passwords do not match.'); return; }
+    setPasswordBusy(true);
+    try {
+      if (hasPasswordProvider) {
+        const credential = EmailAuthProvider.credential(user.email, currentPassword);
+        await reauthenticateWithCredential(user, credential);
+        await updatePassword(user, newPassword);
+        setPasswordNotice('Your account password has been updated.');
+      } else {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt:'select_account', login_hint:OFFICER_EMAIL });
+        await reauthenticateWithPopup(user, provider);
+        const credential = EmailAuthProvider.credential(OFFICER_EMAIL, newPassword);
+        await linkWithCredential(user, credential);
+        await user.reload();
+        setUser(auth.currentUser);
+        setPasswordNotice('A password has been added to your staff account. You can now sign in with Google or email and password.');
+      }
+      setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
+    } catch (error) {
+      const messages = {
+        'auth/wrong-password':'The current password is incorrect.',
+        'auth/invalid-credential':'The current password is incorrect.',
+        'auth/requires-recent-login':'Please sign in again and retry this security change.',
+        'auth/provider-already-linked':'This account already has an email/password sign-in method. Use Change password instead.',
+        'auth/credential-already-in-use':'That email/password credential is already linked to another account.'
+      };
+      setPasswordError(messages[error?.code] || error?.message || 'Could not update the password.');
+    } finally { setPasswordBusy(false); }
+  }
+
+  async function sendResetLink() {
+    setPasswordError(''); setPasswordNotice(''); setResetBusy(true);
+    try {
+      await sendPasswordResetEmail(auth, OFFICER_EMAIL);
+      setPasswordNotice(`A password reset link has been sent to ${OFFICER_EMAIL}. Check the inbox and spam folder.`);
+    } catch (error) {
+      setPasswordError(error?.code === 'auth/too-many-requests' ? 'Too many reset requests. Please wait and try again.' : error?.message || 'Could not send the reset email.');
+    } finally { setResetBusy(false); }
   }
 
   if (!firebaseReady || checking) return <div className="acm-loading"><div><ShieldCheck size={25}/><strong>{!firebaseReady ? 'Staff access unavailable' : 'Checking staff access…'}</strong><small>{!firebaseReady ? 'Authentication is not configured.' : 'Verifying your account.'}</small></div></div>
@@ -151,6 +215,29 @@ export default function AccommodationManagerPage() {
             {!filtered.length && <tr><td colSpan="5" className="acm-table-empty">{loadingData?'Loading applications…':'No applications match this search.'}</td></tr>}
           </tbody></table></div>
           <small className="acm-list-foot">Showing {filtered.length} of {applications.length} most recent applications.</small>
+        </section>}
+        {active==='profile' && <section className="acm-section-page acm-profile-page">
+          <div className="acm-page-heading"><div><span className="acm-kicker">ACCOUNT SETTINGS</span><h1>Profile & security</h1><p>Manage your staff account details and sign-in credentials.</p></div></div>
+          <section className="acm-panel acm-profile-card">
+            <div className="acm-profile-avatar"><UserRound size={25}/></div>
+            <div className="acm-profile-identity"><span className="acm-kicker">ACCOMMODATION STAFF</span><h2>Accommodation Manager</h2><p>{user.email}</p></div>
+            <span className="acm-profile-verified"><ShieldCheck size={14}/> Verified account</span>
+            <div className="acm-profile-meta"><div><small>Account email</small><strong>{user.email}</strong></div><div><small>Access role</small><strong>Accommodation Manager</strong></div><div><small>Email verification</small><strong>{user.emailVerified ? 'Verified' : 'Not verified'}</strong></div><div><small>Sign-in methods</small><strong>{signInMethods.join(' · ') || 'Not available'}</strong></div></div>
+          </section>
+          <section className="acm-panel acm-security-card">
+            <div className="acm-panel-heading"><div><h2><KeyRound size={18}/> {hasPasswordProvider ? 'Change password' : 'Set an account password'}</h2><p>{hasPasswordProvider ? 'Confirm your current password before choosing a new one.' : 'Your account currently uses Google. Verify with Google once to add email/password sign-in as a backup.'}</p></div></div>
+            <form className="acm-manager-password-form" onSubmit={savePassword}>
+              {hasPasswordProvider && <label>Current password<input type="password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} autoComplete="current-password" required/></label>}
+              <label>New password<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength="8" autoComplete="new-password" placeholder="At least 8 characters" required/></label>
+              <label>Confirm new password<input type="password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} minLength="8" autoComplete="new-password" required/></label>
+              {passwordNotice && <p className="acm-password-success" role="status">{passwordNotice}</p>}
+              {passwordError && <p className="acm-password-error" role="alert">{passwordError}</p>}
+              <div className="acm-password-actions"><button type="submit" className="acm-submit-review" disabled={passwordBusy}>{passwordBusy ? 'Saving password…' : hasPasswordProvider ? 'Update password' : 'Set password'}</button>
+                {hasPasswordProvider && <button type="button" className="acm-reset-password" onClick={sendResetLink} disabled={resetBusy}><Mail size={15}/>{resetBusy ? 'Sending link…' : 'Email me a reset link'}</button>}
+              </div>
+            </form>
+          </section>
+          <div className="acm-security-footnote"><ShieldCheck size={16}/><span>Password changes are handled directly by Firebase Authentication. Chuka House Connect never stores or displays your password.</span></div>
         </section>}
         {active==='activity' && <section className="acm-section-page"><div className="acm-page-heading"><div><span className="acm-kicker">AUDIT TRAIL</span><h1>Activity history</h1><p>Review decisions and changes made by accommodation staff.</p></div><button className="acm-refresh" onClick={loadData} disabled={loadingData}><RefreshCw size={15}/> Refresh</button></div><div className="acm-activity-list">{activity.map(item=><article key={item.id}><span><Activity size={17}/></span><div><strong>{(item.action||'update').replaceAll('_',' ')} · {item.details?.landlord_name || item.entity_type}</strong><p>{item.staff_email} · {dateLabel(item.created_at)}</p>{item.details?.note && <small>{item.details.note}</small>}</div></article>)}{!activity.length && <div className="acm-empty-state"><span><Activity size={25}/></span><h2>No activity records yet</h2><p>Review decisions will be recorded here automatically.</p></div>}</div></section>}
         {(active==='properties'||active==='complaints') && <section className="acm-section-page"><div className="acm-page-heading"><div><span className="acm-kicker">MANAGEMENT WORKSPACE</span><h1>{sectionCopy[active].title}</h1><p>{sectionCopy[active].subtitle}</p></div><span className="acm-section-pill"><ShieldCheck size={14}/> Staff only</span></div><div className="acm-empty-state"><span>{active==='properties'?<House size={25}/>:<MessageSquareWarning size={25}/>}</span><h2>{active==='properties'?'Hostel submission records are not connected yet':'No complaint records are connected yet'}</h2><p>{active==='properties'?'This section will populate when the landlord hostel listing submission workflow and its review table are added.':'This section will populate when student accommodation reports are added to the platform.'}</p></div></section>}
