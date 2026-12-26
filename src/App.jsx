@@ -22,7 +22,7 @@ const CITY_IMAGE = 'https://raw.githubusercontent.com/bluetmobcompany-glitch/Chu
 const emptyStudent = { full_name:'', registration_number:'', faculty:'', course:'', year_of_study:'', semester:'', phone:'', whatsapp:'', is_class_rep:false }
 
 function App() {
-  const [legalRoute, setLegalRoute] = useState(() => window.location.hash)
+  const [legalRoute, setLegalRoute] = useState(() => window.location.hash || (new URLSearchParams(window.location.search).get('room_payment') === '1' ? '#/landlord-dashboard' : ''))
   const [accountRole, setAccountRole] = useState('Student')
   const [authMode, setAuthMode] = useState('signup')
   const [authOpen, setAuthOpen] = useState(false)
@@ -53,7 +53,7 @@ function App() {
   const [installed, setInstalled] = useState(false)
 
   useEffect(() => {
-    const syncRoute = () => setLegalRoute(window.location.hash)
+    const syncRoute = () => setLegalRoute(window.location.hash || (new URLSearchParams(window.location.search).get('room_payment') === '1' ? '#/landlord-dashboard' : ''))
     window.addEventListener('hashchange', syncRoute)
     return () => window.removeEventListener('hashchange', syncRoute)
   }, [])
