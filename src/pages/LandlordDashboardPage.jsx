@@ -4,6 +4,7 @@ import { ArrowLeft, Building2, CheckCircle2, Clock3, ImagePlus, LocateFixed, Map
 import { auth, firebaseReady } from '../lib/firebase.js'
 import { supabase, supabaseReady } from '../lib/supabase.js'
 import './landlord-dashboard.css'
+import LandlordRoomManagement from './LandlordRoomManagement.jsx'
 
 const BUCKET = 'hostel-images'
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024
@@ -19,6 +20,7 @@ export default function LandlordDashboardPage() {
   const [profile, setProfile] = useState(null)
   const [profileLoading, setProfileLoading] = useState(true)
   const [hostels, setHostels] = useState([])
+  const [roomHostel, setRoomHostel] = useState(null)
   const [hostelsLoading, setHostelsLoading] = useState(false)
   const [signedImages, setSignedImages] = useState({})
   const [showForm, setShowForm] = useState(false)
@@ -232,6 +234,8 @@ export default function LandlordDashboardPage() {
   if (!profile) return <main className="lhd-page"><section className="lhd-panel"><ShieldCheck size={28}/><h1>Complete landlord verification</h1><p>Submit your landlord identity and ownership documents before adding hostels.</p><a className="lhd-primary" href="#/landlord-setup">Continue verification</a></section></main>
   if (profile.status !== 'approved') return <main className="lhd-page"><header className="lhd-header"><a className="lhd-brand" href="#/landlord"><img src={import.meta.env.BASE_URL + 'hostel-logo.png'} alt=""/><span><b>CHUKA HOUSE CONNECT</b><small>LANDLORD PORTAL</small></span></a><a href="#/landlord-setup">My verification</a></header><section className="lhd-panel lhd-status-panel"><span className="lhd-status-icon"><Clock3 size={25}/></span><span className="lhd-eyebrow">LANDLORD VERIFICATION</span><h1>Your account is under review</h1><p>Your landlord profile status is <strong>{formatStatus(profile.status)}</strong>. Once approved, you can register multiple hostels and manage their room details here.</p><a className="lhd-secondary" href="#/landlord-setup">View verification status</a></section></main>
 
+  if (roomHostel) return <LandlordRoomManagement user={user} hostel={roomHostel} onBack={() => { setRoomHostel(null); loadHostels() }}/>
+
   return <div className="lhd-page">
     <header className="lhd-header">
       <a className="lhd-brand" href="#/landlord"><img src={import.meta.env.BASE_URL + 'hostel-logo.png'} alt=""/><span><b>CHUKA HOUSE CONNECT</b><small>LANDLORD WORKSPACE</small></span></a>
@@ -287,10 +291,10 @@ export default function LandlordDashboardPage() {
       {hostels.length > 0 && <section className="lhd-hostel-grid" aria-label="Your hostels">
         {hostels.map(hostel => <article className="lhd-hostel-card" key={hostel.id}>
           {hostel.image_paths?.[0] && signedImages[hostel.image_paths[0]] ? <img className="lhd-hostel-cover" src={signedImages[hostel.image_paths[0]]} alt={hostel.name}/> : <div className="lhd-hostel-cover lhd-hostel-placeholder"><Building2 size={30}/></div>}
-          <div className="lhd-hostel-content"><div className="lhd-hostel-top"><span className={'lhd-pill lhd-pill-' + hostel.status}>{formatStatus(hostel.status)}</span><small>{new Date(hostel.submitted_at).toLocaleDateString()}</small></div><h2>{hostel.name}</h2><p><MapPin size={15}/>{hostel.area} · {hostel.landmark}</p><div className="lhd-hostel-footer"><a href={`https://www.openstreetmap.org/?mlat=${hostel.latitude}&mlon=${hostel.longitude}#map=18/${hostel.latitude}/${hostel.longitude}`} target="_blank" rel="noreferrer">View location ↗</a><span>{hostel.image_paths?.length ?? 0} / 2 photos</span></div></div>
+          <div className="lhd-hostel-content"><div className="lhd-hostel-top"><span className={'lhd-pill lhd-pill-' + hostel.status}>{formatStatus(hostel.status)}</span><small>{new Date(hostel.submitted_at).toLocaleDateString()}</small></div><h2>{hostel.name}</h2><p><MapPin size={15}/>{hostel.area} · {hostel.landmark}</p><div className="lhd-hostel-footer"><a href={`https://www.openstreetmap.org/?mlat=${hostel.latitude}&mlon=${hostel.longitude}#map=18/${hostel.latitude}/${hostel.longitude}`} target="_blank" rel="noreferrer">View location ↗</a><span>{hostel.image_paths?.length ?? 0} / 2 photos</span><button type="button" onClick={() => setRoomHostel(hostel)}>Manage rooms <ArrowLeft size={13}/></button></div></div>
         </article>)}
       </section>}
-      <div className="lhd-next-step"><ShieldCheck size={18}/><span><b>Next: room setup</b><small>After adding your hostel, we will set up room types and enter each room number individually.</small></span></div>
+      <div className="lhd-next-step"><ShieldCheck size={18}/><span><b>Room management is ready</b><small>Open any hostel above to add room types, media, pricing and individually numbered rooms.</small></span></div>
     </main>
     <footer className="lhd-footer">© {new Date().getFullYear()} Chuka House Connect · A Chuka Comrades service</footer>
   </div>
