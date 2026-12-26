@@ -204,7 +204,7 @@ export default function LandlordDashboardPage() {
         area,
         landmark: landmark.trim(),
         image_paths: uploadedPaths,
-        status: 'pending_review'
+        status: 'approved'
       }
       const { data, error: insertError } = await supabase.from('landlord_hostels').insert(values).select().single()
       if (insertError) throw insertError
@@ -218,7 +218,7 @@ export default function LandlordDashboardPage() {
       }
       resetForm()
       setShowForm(false)
-      setNotice('Hostel details submitted. It will remain pending until the Accommodation Manager reviews it. You can add room types and individual room numbers in the next step.')
+      setNotice('Your hostel is now published and publicly visible. You can add room types and individual room numbers in the next step.')
     } catch (e) {
       if (uploadedPaths.length) await supabase.storage.from(BUCKET).remove(uploadedPaths)
       setError(e.message || 'We could not save this hostel. Please try again.')
@@ -247,7 +247,7 @@ export default function LandlordDashboardPage() {
 
       <div className="lhd-stats">
         <div><Building2 size={19}/><span><b>{hostels.length}</b><small>Total hostels</small></span></div>
-        <div><Clock3 size={19}/><span><b>{pendingCount}</b><small>Awaiting review</small></span></div>
+        <div><CheckCircle2 size={19}/><span><b>{hostels.filter(item => item.status === 'approved').length}</b><small>Published</small></span></div>
       </div>
 
       {notice && <div className="lhd-notice" role="status"><CheckCircle2 size={18}/>{notice}</div>}
@@ -275,7 +275,7 @@ export default function LandlordDashboardPage() {
               {previews.map((url, index) => <div className="lhd-image-preview" key={url}><img src={url} alt={index === 0 ? 'Hostel cover preview' : 'Hostel environment preview'}/><span>{index === 0 ? 'Cover image' : 'Environment image'}</span><button type="button" onClick={() => removeImage(index)} aria-label="Remove image"><X size={15}/></button></div>)}
               {images.length < 2 && <label className="lhd-upload-tile"><UploadCloud size={23}/><b>Add photo</b><small>{images.length}/2 selected · JPG, PNG or WebP</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={chooseImages}/></label>}
             </div>
-            <small className="lhd-upload-note">Maximum 2 images · 10 MB each. Photos are stored privately until the hostel is approved.</small>
+            <small className="lhd-upload-note">Maximum 2 images · 10 MB each. These are public listing photos.</small>
           </div>
 
           {error && <div className="lhd-error lhd-full" role="alert">{error}</div>}
