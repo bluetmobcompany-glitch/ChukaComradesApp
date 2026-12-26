@@ -4,6 +4,7 @@ import LegalPages from './pages/LegalPages.jsx'
 import LandlordWelcomePage from './pages/LandlordWelcomePage.jsx'
 import LandlordAuthPage from './pages/LandlordAuthPage.jsx'
 import LandlordSetupPage from './pages/LandlordSetupPage.jsx'
+import LandlordDashboardPage from './pages/LandlordDashboardPage.jsx'
 import AccommodationManagerPage from './pages/AccommodationManagerPage.jsx'
 import AccommodationManagerLoginPage from './pages/AccommodationManagerLoginPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
@@ -94,6 +95,7 @@ function App() {
   if (legalRoute === '#/landlord-auth/signup') return <LandlordAuthPage initialMode="signup" />
   if (legalRoute === '#/landlord-auth/login') return <LandlordAuthPage initialMode="signin" />
   if (legalRoute === '#/landlord-setup') return <LandlordSetupPage />
+  if (legalRoute === '#/landlord-dashboard') return <LandlordDashboardPage />
   if (legalRoute === '#/accommodation-manager/login') return <AccommodationManagerLoginPage />
   if (legalRoute === '#/accommodation-manager') return <AccommodationManagerPage />
 
