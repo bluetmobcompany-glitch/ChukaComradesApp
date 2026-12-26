@@ -743,7 +743,7 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
   appearance: none;
   background-color: #fff;
   border: 1px solid #e3e6e8;
-  border-radius: 24px;
+  border-radius: 8px;
   box-shadow: rgba(0, 0, 0, .2) 0 3px 5px -1px, rgba(0, 0, 0, .14) 0 6px 10px 0, rgba(0, 0, 0, .12) 0 1px 18px 0;
   box-sizing: border-box;
   color: #3c4043;

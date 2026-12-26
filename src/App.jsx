@@ -43,9 +43,7 @@ function App() {
               <small>Your city. Your adventure.</small>
             </div>
             <a className="chuka-city-play" href="#/chuka-city" aria-label="Play Chuka City">
-              <Gamepad2 size={19} strokeWidth={2.5} aria-hidden="true" />
-              <span>PLAY NOW</span>
-              <ArrowUpRight size={17} strokeWidth={2.5} aria-hidden="true" />
+              <span>PLAY</span>
             </a>
           </div>
         </section>
