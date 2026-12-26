@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, CheckCircle2, FileImage, FileText, ShieldCheck, UploadCloud } from 'lucide-react'
-import { onAuthStateChanged, reload, sendEmailVerification } from 'firebase/auth'
+import { onAuthStateChanged } from 'firebase/auth'
 import { auth, firebaseReady } from '../lib/firebase.js'
 import { supabase, supabaseReady } from '../lib/supabase.js'
 
@@ -24,7 +24,6 @@ export default function LandlordSetupPage() {
   const [user, setUser] = useState(auth?.currentUser ?? null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [resending, setResending] = useState(false)
   const [fullName, setFullName] = useState('')
   const [idNumber, setIdNumber] = useState('')
   const [phone, setPhone] = useState('')
@@ -58,27 +57,6 @@ export default function LandlordSetupPage() {
     })
   }, [])
 
-  async function refreshVerification() {
-    if (!user) return
-    setNotice(''); setError('')
-    try {
-      await reload(user)
-      setUser(auth.currentUser)
-      if (auth.currentUser?.emailVerified) setNotice('Email verified. You can now submit your landlord profile.')
-      else setError('Your email is not verified yet. Open the verification email, then try again.')
-    } catch (e) { setError(e.message || 'Could not refresh verification status.') }
-  }
-
-  async function resendVerification() {
-    if (!user) return
-    setResending(true); setError(''); setNotice('')
-    try {
-      await sendEmailVerification(user)
-      setNotice('A new verification email has been sent.')
-    } catch (e) { setError(e.message || 'Could not resend the verification email.') }
-    finally { setResending(false) }
-  }
-
   async function uploadDocument(file, kind) {
     const path = user.uid + '/' + kind + '-' + Date.now() + '.' + extension(file)
     const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false })
@@ -91,7 +69,6 @@ export default function LandlordSetupPage() {
     setError(''); setNotice('')
     if (!user) { setError('Sign in to your landlord account to continue.'); return }
     if (!supabaseReady || !supabase) { setError('The profile service is not configured. Please try again later.'); return }
-    if (!user.emailVerified) { setError('Please verify your email before submitting your landlord profile.'); return }
     if (!fullName.trim() || !idNumber.trim() || !phone.trim()) { setError('Complete your full name, ID number and phone number.'); return }
     const idFileError = validateFile(idFront, 'National ID front image')
     const proofFileError = validateFile(ownershipProof, 'Proof of ownership')
@@ -145,7 +122,6 @@ export default function LandlordSetupPage() {
         <h1>Complete your profile</h1>
         <p className="landlord-setup-intro">Provide your identity and property ownership documents. Your details will be reviewed before you can publish hostel listings.</p>
         {existing?.status && <div className="landlord-setup-status"><span>Profile status</span><strong>{existing.status.replaceAll('_',' ')}</strong></div>}
-        {!user.emailVerified && <div className="landlord-setup-verify"><strong>Verify your email first</strong><p>We sent a verification link to {user.email}. Verify it before submitting your documents.</p><div><button type="button" onClick={resendVerification} disabled={resending}>{resending?'Sending…':'Resend email'}</button><button type="button" onClick={refreshVerification}>I have verified</button></div></div>}
         <form className="landlord-setup-form" onSubmit={submit}>
           <label>Full name <span>As shown on your national ID</span><input value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Enter your full name" autoComplete="name" required/></label>
           <label>National ID number<input value={idNumber} onChange={e=>setIdNumber(e.target.value)} placeholder="Enter your ID number" inputMode="numeric" required/></label>
@@ -157,7 +133,7 @@ export default function LandlordSetupPage() {
           </div>
           {error && <div className="landlord-setup-error" role="alert">{error}</div>}
           {notice && <div className="landlord-setup-notice" role="status"><CheckCircle2 size={17}/>{notice}</div>}
-          <button className="landlord-setup-submit" type="submit" disabled={saving || !user.emailVerified}>{saving?'Submitting securely…':existing?'Update and submit for review':'Submit landlord profile'}</button>
+          <button className="landlord-setup-submit" type="submit" disabled={saving}>{saving?'Submitting securely…':existing?'Update and submit for review':'Submit landlord profile'}</button>
           <small className="landlord-setup-privacy"><ShieldCheck size={14}/> Your ID and ownership documents are kept in private storage and are not publicly accessible.</small>
         </form>
       </section>
