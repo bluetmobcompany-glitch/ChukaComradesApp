@@ -1032,3 +1032,13 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 @media (max-width: 640px) {
   .auth-inline { width: 100%; margin-top: 15px; }
 }
+
+
+.lp-role-dropdown { position: relative; z-index: 20; }
+.lp-role-dropdown .lp-role-trigger { width: 100%; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left; }
+.lp-role-dropdown .lp-role-trigger > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-role-dropdown-content { display: none; position: absolute; top: calc(100% + 5px); right: 0; min-width: 180px; padding: 8px; background: #f9f9f9; box-shadow: 0 8px 16px rgba(0,0,0,.2); border: 1px solid #e8ece8; border-radius: 9px; }
+.lp-role-dropdown:hover .lp-role-dropdown-content, .lp-role-dropdown:focus-within .lp-role-dropdown-content { display: block; }
+.lp-role-dropdown-content button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px; background: transparent; color: #263b2d; text-align: left; font: 600 12px Manrope, sans-serif; cursor: pointer; }
+.lp-role-dropdown-content button:hover, .lp-role-dropdown-content button:focus-visible, .lp-role-dropdown-content button.is-selected { background: #e8f1e9; color: #246440; outline: none; }
+@media (max-width: 640px) { .lp-role-dropdown-content { min-width: 170px; } }

@@ -26,16 +26,17 @@ function App() {
           <span className="lp-brand-crest"><img src={`${BASE}chukalogo.png`} alt="Chuka University crest" /></span>
           <span className="lp-brand-copy"><strong>Chuka Comrades</strong><small>Student campus app</small></span>
         </a>
-        <label className="lp-role-picker">
+        <div className="lp-role-picker lp-role-dropdown">
           <span className="lp-role-caption">Account type</span>
-          <span className="lp-role-control">
+          <button className="lp-role-control lp-role-trigger" type="button" aria-haspopup="true" aria-label="Choose account type">
             <UserRound size={16} aria-hidden="true" />
-            <select aria-label="Choose account type" value={accountRole} onChange={event => setAccountRole(event.target.value)}>
-              <option>Student</option><option>Landlord</option><option>Lecturer</option><option>Accommodation officer</option>
-            </select>
+            <span>{accountRole}</span>
             <ChevronDown size={15} aria-hidden="true" />
-          </span>
-        </label>
+          </button>
+          <div className="lp-role-dropdown-content" role="menu" aria-label="Choose account type">
+            {["Student", "Landlord", "Lecturer", "Accommodation officer"].map(role => <button key={role} type="button" role="menuitem" className={accountRole === role ? "is-selected" : ""} onClick={() => setAccountRole(role)}>{role}</button>)}
+          </div>
+        </div>
       </header>
 
       <main>
