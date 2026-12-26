@@ -4,6 +4,7 @@ import { ArrowLeft, BedDouble, CheckCircle2, House, RefreshCw } from 'lucide-rea
 import { auth } from '../lib/firebase.js'
 import { supabase } from '../lib/supabase.js'
 import './student-room-link.css'
+import StudentRentPayments from './StudentRentPayments.jsx'
 
 const money = n => Number(n||0).toLocaleString('en-KE')
 export default function StudentRoomLinkPage(){
@@ -64,6 +65,7 @@ export default function StudentRoomLinkPage(){
       <button className="srl-submit" disabled={!selectedRoom||loading} onClick={requestLink}>{loading?'Please wait…':'Request to link this room'}</button>
     </section>
     <section className="srl-panel"><div className="srl-title"><div><h2>Your room link activity</h2><p>Track requests and invitations connected to your account.</p></div></div>{requests.length===0?<p className="srl-empty">You do not have any room link requests yet.</p>:requests.map(item=><div className="srl-request" key={item.id}><div><b>{item.landlord_hostels?.name||'Hostel'} · Room {item.hostel_rooms?.room_number||'—'}</b><small>{item.initiated_by==='student'?'You requested this link':'Landlord invited you'}</small></div>{item.status==='pending'&&item.initiated_by==='landlord'?<div className="srl-invite-actions"><button onClick={()=>respondInvite(item,'active')} disabled={loading}>Accept</button><button onClick={()=>respondInvite(item,'rejected')} disabled={loading}>Decline</button></div>:<span className={'srl-status '+item.status}>{item.status.replace('_',' ')}</span>}</div>)}</section>
+    {requests.some(item=>item.status==='active')&&<StudentRentPayments user={user}/>}
     {paymentInfo&&<section className="srl-panel"><div className="srl-title"><div><h2>Rent & deposit payment details</h2><p>Use the landlord's saved payment instructions. Pay the landlord directly.</p></div></div>
       {paymentInfo.enabled_methods?.includes('send_money')&&<div className="srl-payment-row"><b>M-Pesa Send Money</b><strong>{paymentInfo.mpesa_send_money_phone||'Not provided'}</strong></div>}
       {paymentInfo.enabled_methods?.includes('till')&&<div className="srl-payment-row"><b>M-Pesa Till</b><strong>{paymentInfo.mpesa_till_number||'Not provided'}</strong></div>}
