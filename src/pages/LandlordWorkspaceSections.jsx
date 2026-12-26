@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Banknote, Building2, CheckCircle2, CreditCard, Phone, Plus, RefreshCw, Users, XCircle } from 'lucide-react'
 import { supabase } from '../lib/supabase.js'
 import './landlord-workspace-sections.css'
+import LandlordRentCollection from './LandlordRentCollection.jsx'
 
 const emptyPayment = { mpesa_send_money_phone:'', mpesa_till_number:'', mpesa_paybill_number:'', mpesa_account_number:'', mpesa_account_name:'', bank_name:'', bank_account_name:'', bank_account_number:'', enabled_methods:[] }
 const methods = [{id:'send_money',label:'M-Pesa Send Money'},{id:'till',label:'M-Pesa Till'},{id:'paybill',label:'M-Pesa Paybill'},{id:'bank',label:'Bank transfer'}]
@@ -97,6 +98,7 @@ export default function LandlordWorkspaceSections({ section, user, hostels }) {
       <div className="lws-card"><div className="lws-card-title"><span><Users size={19}/></span><div><h2>Room link requests</h2><p>Approve requests from students who say they already live in your hostels.</p></div></div>
         {links.length===0?<p className="lws-empty">No student link requests or invitations yet.</p>:<div className="lws-list">{links.map(link=><article key={link.id} className="lws-link-row"><div><strong>{link.student_name||'Student'}</strong><small>{link.registration_number||'Registration unavailable'} · {link.hostel_name||'Hostel'} · Room {link.room_number||'—'}</small><small>{link.initiated_by==='student'?'Student requested a link':'Landlord invitation'} · {link.status}</small></div>{link.status==='pending'&&link.initiated_by==='student'&&<div className="lws-actions"><button type="button" onClick={()=>respond(link,'active')} disabled={saving}>Approve</button><button type="button" onClick={()=>respond(link,'rejected')} disabled={saving}>Reject</button></div>}{link.status==='pending'&&link.initiated_by==='landlord'&&<span className="lws-pending">Awaiting student</span>}</article>)}</div>}
       </div>
+      <LandlordRentCollection />
     </>}
   </section>
 }
