@@ -11,6 +11,7 @@ export default function StudentRoomLinkPage(){
   const [checking,setChecking]=useState(true)
   const [hostels,setHostels]=useState([])
   const [requests,setRequests]=useState([])
+  const [paymentInfo,setPaymentInfo]=useState(null)
   const [selectedRoom,setSelectedRoom]=useState('')
   const [loading,setLoading]=useState(false)
   const [error,setError]=useState('')
@@ -26,9 +27,11 @@ export default function StudentRoomLinkPage(){
       const {data:properties,error:hostelError}=await supabase.from('landlord_hostels').select('id,name,area,landmark,hostel_room_types(id,name,rent_amount,rent_period,deposit_amount,hostel_rooms(id,room_number,availability,listing_status))').eq('status','approved').order('name')
       if(hostelError)throw hostelError
       setHostels(properties||[])
-      const {data:links,error:linkError}=await supabase.from('hostel_resident_links').select('id,status,initiated_by,created_at,landlord_hostels(name),hostel_rooms(room_number)').order('created_at',{ascending:false})
+      const {data:links,error:linkError}=await supabase.from('hostel_resident_links').select('id,room_id,status,initiated_by,created_at,landlord_hostels(name),hostel_rooms(room_number)').order('created_at',{ascending:false})
       if(linkError)throw linkError
       setRequests(links||[])
+      const activeLink=(links||[]).find(item=>item.status==='active')
+      if(activeLink){const {data:details}=await supabase.rpc('student_get_room_payment_details',{p_room_id:activeLink.room_id});setPaymentInfo(details||null)}else setPaymentInfo(null)
     }catch(e){setError(e.message||'Could not load hostel information.')}finally{setLoading(false)}
   }
   useEffect(()=>{if(user)load()},[user])
@@ -56,5 +59,12 @@ export default function StudentRoomLinkPage(){
       <button className="srl-submit" disabled={!selectedRoom||loading} onClick={requestLink}>{loading?'Please wait…':'Request to link this room'}</button>
     </section>
     <section className="srl-panel"><div className="srl-title"><div><h2>Your room link activity</h2><p>Track requests and invitations connected to your account.</p></div></div>{requests.length===0?<p className="srl-empty">You do not have any room link requests yet.</p>:requests.map(item=><div className="srl-request" key={item.id}><div><b>{item.landlord_hostels?.name||'Hostel'} · Room {item.hostel_rooms?.room_number||'—'}</b><small>{item.initiated_by==='student'?'You requested this link':'Landlord invited you'}</small></div><span className={'srl-status '+item.status}>{item.status.replace('_',' ')}</span></div>)}</section>
+    {paymentInfo&&<section className="srl-panel"><div className="srl-title"><div><h2>Rent & deposit payment details</h2><p>Use the landlord's saved payment instructions. Pay the landlord directly.</p></div></div>
+      {paymentInfo.enabled_methods?.includes('send_money')&&<div className="srl-payment-row"><b>M-Pesa Send Money</b><strong>{paymentInfo.mpesa_send_money_phone||'Not provided'}</strong></div>}
+      {paymentInfo.enabled_methods?.includes('till')&&<div className="srl-payment-row"><b>M-Pesa Till</b><strong>{paymentInfo.mpesa_till_number||'Not provided'}</strong></div>}
+      {paymentInfo.enabled_methods?.includes('paybill')&&<div className="srl-payment-row"><b>M-Pesa Paybill</b><strong>{paymentInfo.mpesa_paybill_number||'—'} · Account {paymentInfo.mpesa_account_number||'—'} · {paymentInfo.mpesa_account_name||''}</strong></div>}
+      {paymentInfo.enabled_methods?.includes('bank')&&<div className="srl-payment-row"><b>Bank transfer</b><strong>{paymentInfo.bank_name||'—'} · {paymentInfo.bank_account_name||'—'} · {paymentInfo.bank_account_number||'—'}</strong></div>}
+      {!paymentInfo.enabled_methods?.length&&<p className="srl-empty">Your landlord has not added payment details yet.</p>}
+    </section>}
   </main>
 }
