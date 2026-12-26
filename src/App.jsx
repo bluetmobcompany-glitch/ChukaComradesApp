@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut } from 'lucide-react'
+import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BookOpen, MapPinned, MessageCircle, Trophy } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
@@ -34,6 +34,7 @@ function App() {
   const [profileSaving, setProfileSaving] = useState(false)
   const [profileError, setProfileError] = useState('')
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [editingProfile, setEditingProfile] = useState(false)
   const [installed, setInstalled] = useState(false)
 
@@ -155,8 +156,29 @@ function App() {
     setAuthOpen(false); setAuthNotice('You have signed out.')
   }
 
+  const appLinks = [
+    { label:'Chuka Soko', href:'#/soko', Icon:ShoppingBag, detail:'Campus marketplace' },
+    { label:'Hostel', href:'#/hostel', Icon:House, detail:'Student accommodation' },
+    { label:'My Class', href:'#/my-class', Icon:BookOpen, detail:'Your academic class' },
+    { label:'Chuka City', href:'#/chuka-city', Icon:MapPinned, detail:'Explore the city' },
+    { label:'Chuka Chat', href:'#/chat', Icon:MessageCircle, detail:'Connect with comrades' },
+    { label:'CPL', href:'#/cpl', Icon:Trophy, detail:'Campus league' }
+  ]
+
   return (
     <div className="landing" id="home">
+      <button className="lp-sidebar-toggle" type="button" aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={sidebarOpen} onClick={()=>setSidebarOpen(open=>!open)}>
+        {sidebarOpen ? <X size={21}/> : <Menu size={21}/>}
+      </button>
+      {sidebarOpen && <button className="lp-sidebar-backdrop" type="button" aria-label="Close navigation menu" onClick={()=>setSidebarOpen(false)}/>}
+      <aside className={`lp-sidebar${sidebarOpen?' is-open':''}`} aria-label="Main navigation" aria-hidden={!sidebarOpen}>
+        <div className="lp-sidebar-heading"><span className="lp-sidebar-mark"><GraduationCap size={20}/></span><div><strong>Chuka Comrades</strong><small>Your campus space</small></div><button type="button" aria-label="Close navigation" onClick={()=>setSidebarOpen(false)}><X size={18}/></button></div>
+        <div className="lp-sidebar-label">YOUR APPS</div>
+        <nav className="lp-sidebar-links">
+          {appLinks.map(({label,href,Icon,detail})=><a key={href} href={href} onClick={()=>setSidebarOpen(false)}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
+        </nav>
+        <div className="lp-sidebar-footer">{user ? (profile?.full_name || user.displayName || 'Student') : 'Welcome to Chuka Comrades'}<small>{user ? 'Student account' : 'Explore campus services'}</small></div>
+      </aside>
       <header className="lp-header">
         <a className="lp-brand" href="#home" aria-label="Chuka Comrades home">
           <span className="lp-brand-crest"><img src={`${BASE}chukalogo.png`} alt="Chuka University crest" /></span>
