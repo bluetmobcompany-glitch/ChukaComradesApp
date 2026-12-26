@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound } from 'lucide-react'
+import { ChevronDown, UserRound, Download, Eye, EyeOff, LogOut, Menu, X, ShoppingBag, House, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
@@ -175,10 +175,20 @@ function App() {
       </button>
       {sidebarOpen && <button className="lp-sidebar-backdrop" type="button" aria-label="Close navigation menu" onClick={()=>setSidebarOpen(false)}/>}
       <aside className={`lp-sidebar${sidebarOpen?' is-open':''}`} aria-label="Main navigation" aria-hidden={!sidebarOpen}>
-        <div className="lp-sidebar-heading"><span className="lp-sidebar-mark"><GraduationCap size={20}/></span><div><strong>Chuka Comrades</strong><small>Your campus space</small></div><button type="button" aria-label="Close navigation" onClick={()=>setSidebarOpen(false)}><X size={18}/></button></div>
-        <div className="lp-sidebar-label">YOUR APPS</div>
+        <div className="lp-sidebar-heading">
+          <a className="lp-sidebar-brand" href="#home" onClick={()=>setSidebarOpen(false)} aria-label="Chuka Comrades home">
+            <img src={`${BASE}chukalogo.png`} alt="Chuka University logo"/>
+            <span><strong>Chuka Comrades</strong><small>Your campus space</small></span>
+          </a>
+          <button type="button" aria-label="Close navigation" onClick={()=>setSidebarOpen(false)}><X size={18}/></button>
+        </div>
+        <div className="lp-sidebar-label">HOME</div>
         <nav className="lp-sidebar-links">
-          {appLinks.map(({label,href,Icon,detail})=><a key={href} href={href} onClick={()=>setSidebarOpen(false)}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
+          {appLinks.slice(0,1).map(({label,href,Icon,detail})=><a className="lp-sidebar-home-link" key={href} href={href} onClick={()=>setSidebarOpen(false)} aria-current="page"><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><span className="lp-sidebar-home-tag">HOME</span></a>)}
+        </nav>
+        <div className="lp-sidebar-label lp-sidebar-campus-label">CAMPUS</div>
+        <nav className="lp-sidebar-links">
+          {appLinks.slice(1).map(({label,href,Icon,detail})=><a key={href} href={href} onClick={()=>setSidebarOpen(false)}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
         </nav>
         <div className="lp-sidebar-settings">
           <div className="lp-sidebar-label">SYSTEM</div>
