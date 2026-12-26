@@ -74,7 +74,7 @@ export default function LandlordWorkspaceSections({ section, user, hostels }) {
       const {error}=await supabase.from('hostel_resident_links').update({status,updated_at:new Date().toISOString()}).eq('id',link.id)
       if(error) throw error
       setNotice(status==='active'?'Student link request approved.':'Student link request rejected.')
-      await loadLinks()
+      await loadLinks(); window.dispatchEvent(new Event('hostel-resident-links-updated'))
     } catch(e){setError(e.message||'Could not update request.')} finally{setSaving(false)}
   }
 
