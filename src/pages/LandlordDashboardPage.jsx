@@ -5,6 +5,7 @@ import { auth, firebaseReady } from '../lib/firebase.js'
 import { supabase, supabaseReady } from '../lib/supabase.js'
 import './landlord-dashboard.css'
 import LandlordRoomManagement from './LandlordRoomManagement.jsx'
+import LandlordWorkspaceSections from './LandlordWorkspaceSections.jsx'
 
 const BUCKET = 'hostel-images'
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024
@@ -21,6 +22,7 @@ export default function LandlordDashboardPage() {
   const [profileLoading, setProfileLoading] = useState(true)
   const [hostels, setHostels] = useState([])
   const [roomHostel, setRoomHostel] = useState(null)
+  const [activeWorkspace, setActiveWorkspace] = useState('hostels')
   const [hostelsLoading, setHostelsLoading] = useState(false)
   const [signedImages, setSignedImages] = useState({})
   const [showForm, setShowForm] = useState(false)
@@ -236,12 +238,26 @@ export default function LandlordDashboardPage() {
 
   if (roomHostel) return <LandlordRoomManagement user={user} hostel={roomHostel} onBack={() => { setRoomHostel(null); loadHostels() }}/>
 
-  return <div className="lhd-page">
+  return <div className="lhd-page lhd-workspace-page">
+    <aside className="lhd-sidebar">
+      <a className="lhd-sidebar-brand" href="#/landlord-dashboard"><img src={import.meta.env.BASE_URL + 'hostel-logo.png'} alt=""/><span><b>CHUKA HOUSE CONNECT</b><small>LANDLORD PORTAL</small></span></a>
+      <div className="lhd-sidebar-caption">LANDLORD WORKSPACE</div>
+      <nav className="lhd-sidebar-nav" aria-label="Landlord navigation">
+        <button className={activeWorkspace==='overview'?'active':''} onClick={()=>setActiveWorkspace('overview')}><Building2 size={18}/> Overview</button>
+        <button className={activeWorkspace==='hostels'?'active':''} onClick={()=>setActiveWorkspace('hostels')}><Building2 size={18}/> My hostels</button>
+        <button className={activeWorkspace==='payments'?'active':''} onClick={()=>setActiveWorkspace('payments')}><CreditCard size={18}/> Payment details</button>
+        <button className={activeWorkspace==='tenants'?'active':''} onClick={()=>setActiveWorkspace('tenants')}><Users size={18}/> Students & tenants</button>
+        <a href="#/landlord-setup"><ShieldCheck size={18}/> Profile & verification</a>
+      </nav>
+      <div className="lhd-sidebar-footer"><ShieldCheck size={17}/><span><b>Verified landlord</b><small>Manage your properties and residents.</small></span></div>
+    </aside>
+    <div className="lhd-workspace-content">
     <header className="lhd-header">
       <a className="lhd-brand" href="#/landlord"><img src={import.meta.env.BASE_URL + 'hostel-logo.png'} alt=""/><span><b>CHUKA HOUSE CONNECT</b><small>LANDLORD WORKSPACE</small></span></a>
       <div className="lhd-account"><span>{profile.full_name || user.email}</span><a href="#/landlord-setup">Profile & verification</a></div>
     </header>
     <main className="lhd-main">
+      {activeWorkspace === 'payments' || activeWorkspace === 'tenants' ? <LandlordWorkspaceSections section={activeWorkspace} user={user} hostels={hostels}/> : activeWorkspace === 'overview' ? <div className="lhd-overview-shortcut"><h1>Welcome, {profile.full_name || 'Landlord'}</h1><p>Manage your hostels, room listings, payment instructions and student residents.</p><div className="lhd-overview-actions"><button onClick={()=>setActiveWorkspace('hostels')}>Manage hostels</button><button onClick={()=>setActiveWorkspace('payments')}>Set up payment details</button><button onClick={()=>setActiveWorkspace('tenants')}>Manage students</button></div></div> : <>
       <div className="lhd-page-heading">
         <div><span className="lhd-eyebrow">PROPERTY MANAGEMENT</span><h1>My hostels</h1><p>Manage all your hostels from one landlord account.</p></div>
         <button className="lhd-primary" type="button" onClick={() => { setShowForm(true); setNotice(''); setError('') }}><Plus size={18}/> Add hostel</button>
