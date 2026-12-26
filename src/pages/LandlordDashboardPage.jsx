@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { ArrowLeft, Building2, CheckCircle2, Clock3, ImagePlus, LocateFixed, MapPin, Plus, RefreshCw, ShieldCheck, UploadCloud, X } from 'lucide-react'
+import { Building2, CheckCircle2, ChevronRight, Clock3, ImagePlus, LocateFixed, MapPin, Plus, RefreshCw, ShieldCheck, UploadCloud, X } from 'lucide-react'
 import { auth, firebaseReady } from '../lib/firebase.js'
 import { supabase, supabaseReady } from '../lib/supabase.js'
 import './landlord-dashboard.css'
@@ -291,7 +291,7 @@ export default function LandlordDashboardPage() {
       {hostels.length > 0 && <section className="lhd-hostel-grid" aria-label="Your hostels">
         {hostels.map(hostel => <article className="lhd-hostel-card" key={hostel.id}>
           {hostel.image_paths?.[0] && signedImages[hostel.image_paths[0]] ? <img className="lhd-hostel-cover" src={signedImages[hostel.image_paths[0]]} alt={hostel.name}/> : <div className="lhd-hostel-cover lhd-hostel-placeholder"><Building2 size={30}/></div>}
-          <div className="lhd-hostel-content"><div className="lhd-hostel-top"><span className={'lhd-pill lhd-pill-' + hostel.status}>{formatStatus(hostel.status)}</span><small>{new Date(hostel.submitted_at).toLocaleDateString()}</small></div><h2>{hostel.name}</h2><p><MapPin size={15}/>{hostel.area} · {hostel.landmark}</p><div className="lhd-hostel-footer"><a href={`https://www.openstreetmap.org/?mlat=${hostel.latitude}&mlon=${hostel.longitude}#map=18/${hostel.latitude}/${hostel.longitude}`} target="_blank" rel="noreferrer">View location ↗</a><span>{hostel.image_paths?.length ?? 0} / 2 photos</span><button type="button" onClick={() => setRoomHostel(hostel)}>Manage rooms <ArrowLeft size={13}/></button></div></div>
+          <div className="lhd-hostel-content"><div className="lhd-hostel-top"><span className={'lhd-pill lhd-pill-' + hostel.status}>{formatStatus(hostel.status)}</span><small>{new Date(hostel.submitted_at).toLocaleDateString()}</small></div><h2>{hostel.name}</h2><p><MapPin size={15}/>{hostel.area} · {hostel.landmark}</p><div className="lhd-hostel-footer"><a href={`https://www.openstreetmap.org/?mlat=${hostel.latitude}&mlon=${hostel.longitude}#map=18/${hostel.latitude}/${hostel.longitude}`} target="_blank" rel="noreferrer">View location ↗</a><span>{hostel.image_paths?.length ?? 0} / 2 photos</span><button type="button" onClick={() => setRoomHostel(hostel)}>Manage rooms <ChevronRight size={13}/></button></div></div>
         </article>)}
       </section>}
       <div className="lhd-next-step"><ShieldCheck size={18}/><span><b>Room management is ready</b><small>Open any hostel above to add room types, media, pricing and individually numbered rooms.</small></span></div>
@@ -299,3 +299,6 @@ export default function LandlordDashboardPage() {
     <footer className="lhd-footer">© {new Date().getFullYear()} Chuka House Connect · A Chuka Comrades service</footer>
   </div>
 }
+
+.lhd-hostel-footer button{display:inline-flex;align-items:center;gap:5px;border:0;background:#fff0e3;color:#98521d;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+@media(max-width:700px){.lhd-hostel-footer{flex-wrap:wrap}.lhd-hostel-footer button{width:100%;justify-content:center}}
