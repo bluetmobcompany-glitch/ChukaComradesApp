@@ -7,10 +7,7 @@ export default function LandlordWelcomePage() {
   const [nextAction, setNextAction] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
 
-  const start = mode => {
-    setNextAction(mode)
-    document.getElementById('landlord-start')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }
+  const start = mode => { window.location.hash = mode === 'signup' ? '#/landlord-auth/signup' : '#/landlord-auth/login' }
 
   return (
     <div className="landlord-page">
