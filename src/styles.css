@@ -945,3 +945,20 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .landing-chat-logo .chuka-city-brand > .chuka-city-play {
   border-radius: 0 !important;
 }
+
+
+/* Keep the PLAY link compact; the logo's square image sizing must not affect it. */
+.landing-chat-logo .chuka-city-brand > .chuka-city-play {
+  width: auto !important;
+  height: 36px !important;
+  min-height: 36px;
+  padding: 0 20px;
+  border-radius: 0 !important;
+}
+@media (max-width: 640px) {
+  .landing-chat-logo .chuka-city-brand > .chuka-city-play {
+    height: 34px !important;
+    min-height: 34px;
+    padding: 0 18px;
+  }
+}
