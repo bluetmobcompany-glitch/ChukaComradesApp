@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, BedDouble, CheckCircle2, ChevronRight, CirclePlus, Film, ImagePlus, LoaderCircle, MapPin, Plus, Trash2, UploadCloud, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowLeft, BedDouble, CheckCircle2, ChevronRight, Film, ImagePlus, LoaderCircle, MapPin, Plus, Trash2, UploadCloud, X } from 'lucide-react'
 import { supabase } from '../lib/supabase.js'
 import './landlord-room-management.css'
 
@@ -106,8 +106,6 @@ export default function LandlordRoomManagement({ user, hostel, onBack }) {
   }
 
   useEffect(() => { loadData() }, [hostel.id])
-
-  const typeNameOptions = useMemo(() => PRESET_TYPES.filter(name => !roomTypes.some(item => item.name.toLowerCase() === name.toLowerCase())), [roomTypes])
 
   function resetTypeForm() {
     setTypeName(''); setCustomTypeName(''); setDescription(''); setRent(''); setPeriod('month')
