@@ -1265,3 +1265,11 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 }
 .lp-sidebar>*{flex-shrink:0}
 .lp-sidebar-footer{margin-top:12px!important}
+
+
+/* Direct account password update form */
+.lp-password-change-form{display:grid;gap:10px;margin-top:10px}
+.lp-password-change-form label{display:grid;gap:5px;color:#52645a;font-size:11px;font-weight:700}
+.lp-password-change-form input{width:100%;min-width:0;box-sizing:border-box;min-height:39px;padding:9px 10px;border:1px solid #dce7df;border-radius:9px;background:#fff;color:#1d3025;font:inherit;font-size:12px;outline:none}
+.lp-password-change-form input:focus{border-color:#4c9a6b;box-shadow:0 0 0 3px rgba(45,125,76,.12)}
+.lp-password-change-form .lp-sidebar-security-success,.lp-password-change-form .lp-sidebar-security-error{margin:0;font-size:11px;overflow-wrap:anywhere}
