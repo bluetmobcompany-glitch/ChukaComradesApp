@@ -19,7 +19,7 @@ export default function LandlordRentCollection(){
    }else setCharges({})
   }catch(e){setError(e.message||'Could not load rent and deposit records.')}finally{setLoading(false)}
  }
- useEffect(()=>{load()},[])
+ useEffect(()=>{load();const refresh=()=>load();window.addEventListener('hostel-resident-links-updated',refresh);return()=>window.removeEventListener('hostel-resident-links-updated',refresh)},[])
  async function addCharge(e,person){
   e.preventDefault();const key=person.room_id+':'+person.student_id;setBusy(key);setError('');setNotice('')
   try{const {error}=await supabase.rpc('landlord_create_room_charge',{p_room_id:person.room_id,p_student_id:person.student_id,p_charge_type:chargeType,p_period_label:period.trim(),p_due_date:dueDate});if(error)throw error
