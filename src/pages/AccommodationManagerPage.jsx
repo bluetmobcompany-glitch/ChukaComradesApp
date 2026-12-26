@@ -1,24 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth, firebaseReady } from '../lib/firebase.js'
-import { Activity, AlertCircle, BadgeCheck, Building2, ChevronRight, ClipboardCheck, FileCheck2, House, LayoutDashboard, LogOut, Menu, MessageSquareWarning, ShieldCheck, Users, X } from 'lucide-react'
+import { supabase, supabaseReady } from '../lib/supabase.js'
+import { Activity, AlertCircle, BadgeCheck, Building2, ChevronRight, ClipboardCheck, FileCheck2, House, LayoutDashboard, LogOut, Menu, MessageSquareWarning, ShieldCheck, Users, X, ExternalLink, Search, RefreshCw, Clock3, CheckCircle2 } from 'lucide-react'
 
 const OFFICER_EMAIL = 'naobst88@gmail.com'
 const BASE = import.meta.env.BASE_URL
-
 const sections = [
   { id:'overview', label:'Overview', Icon:LayoutDashboard },
-  { id:'applications', label:'Landlord applications', Icon:ClipboardCheck, count:'—' },
-  { id:'properties', label:'Hostel approvals', Icon:House, count:'—' },
-  { id:'complaints', label:'Student complaints', Icon:MessageSquareWarning, count:'—' },
+  { id:'applications', label:'Landlord applications', Icon:ClipboardCheck },
+  { id:'properties', label:'Hostel approvals', Icon:House },
+  { id:'complaints', label:'Student complaints', Icon:MessageSquareWarning },
   { id:'activity', label:'Activity history', Icon:Activity }
 ]
-
 const sectionCopy = {
-  applications: { title:'Landlord applications', subtitle:'Review identity and property ownership submissions before a landlord can publish listings.', empty:'No landlord applications are connected yet.' },
-  properties: { title:'Hostel approvals', subtitle:'Review hostel details, room information, location and supporting evidence before listings go live.', empty:'No hostel submissions are connected yet.' },
-  complaints: { title:'Student complaints', subtitle:'Track accommodation reports and follow up on issues raised by students.', empty:'No student complaints are connected yet.' },
-  activity: { title:'Activity history', subtitle:'A record of staff decisions and important changes made in the accommodation portal.', empty:'No staff activity records are available yet.' }
+  properties: { title:'Hostel approvals', subtitle:'Review hostel details, room information, location and supporting evidence before listings go live.' },
+  complaints: { title:'Student complaints', subtitle:'Track accommodation reports and follow up on issues raised by students.' }
+}
+const statusLabels = { pending_review:'Pending review', approved:'Approved', rejected:'Rejected', needs_changes:'Changes requested' }
+
+function dateLabel(value) {
+  if (!value) return '—'
+  return new Date(value).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})
 }
 
 export default function AccommodationManagerPage() {
@@ -26,33 +29,84 @@ export default function AccommodationManagerPage() {
   const [checking, setChecking] = useState(true)
   const [active, setActive] = useState('overview')
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [applications, setApplications] = useState([])
+  const [activity, setActivity] = useState([])
+  const [counts, setCounts] = useState({total:0,pending:0,approved:0,rejected:0,needs_changes:0})
+  const [loadingData, setLoadingData] = useState(false)
+  const [dataError, setDataError] = useState('')
+  const [selected, setSelected] = useState(null)
+  const [reviewStatus, setReviewStatus] = useState('approved')
+  const [reviewNote, setReviewNote] = useState('')
+  const [savingReview, setSavingReview] = useState(false)
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('all')
+
+  const loadData = useCallback(async () => {
+    if (!supabaseReady || !supabase) { setDataError('Supabase is not configured. Check the app environment variables.'); return }
+    setLoadingData(true); setDataError('')
+    try {
+      const { data, error } = await supabase.functions.invoke('accommodation-manager', { method:'GET' })
+      if (error) throw error
+      if (data?.error) throw new Error(data.error)
+      setApplications(data.applications || [])
+      setActivity(data.activity || [])
+      setCounts(data.counts || {total:0,pending:0,approved:0,rejected:0,needs_changes:0})
+    } catch (e) {
+      setDataError(e?.context?.message || e?.message || 'Could not load accommodation records. Please refresh.')
+    } finally { setLoadingData(false) }
+  }, [])
 
   useEffect(() => {
     if (!auth) { setChecking(false); return }
     return onAuthStateChanged(auth, current => {
-      if (!current || current.email?.toLowerCase() !== OFFICER_EMAIL) {
-        setUser(null)
-        setChecking(false)
+      if (!current || current.email?.toLowerCase() !== OFFICER_EMAIL || !current.emailVerified) {
+        setUser(null); setChecking(false)
         window.location.hash = '#/accommodation-manager/login'
         return
       }
-      setUser(current)
-      setChecking(false)
+      setUser(current); setChecking(false)
     })
   }, [])
+
+  useEffect(() => {
+    if (user?.email?.toLowerCase() === OFFICER_EMAIL) loadData()
+  }, [user, loadData])
 
   async function logout() {
     if (auth) await signOut(auth)
     window.location.hash = '#/accommodation-manager/login'
   }
-
-  function navigate(id) { setActive(id); setMobileOpen(false) }
+  function navigate(id) { setActive(id); setMobileOpen(false); setSelected(null) }
+  function openReview(application) { setSelected(application); setReviewStatus('approved'); setReviewNote('') }
+  async function submitReview(event) {
+    event.preventDefault()
+    if (!selected || !supabase) return
+    if (reviewStatus !== 'approved' && !reviewNote.trim()) { setDataError('Add a note when rejecting an application or requesting changes.'); return }
+    setSavingReview(true); setDataError('')
+    try {
+      const { data, error } = await supabase.functions.invoke('accommodation-manager', {
+        method:'POST',
+        body:{action:'review',applicationId:selected.id,status:reviewStatus,note:reviewNote}
+      })
+      if (error) throw error
+      if (data?.error) throw new Error(data.error)
+      setSelected(null)
+      await loadData()
+    } catch (e) {
+      setDataError(e?.context?.message || e?.message || 'Could not save this review.')
+    } finally { setSavingReview(false) }
+  }
 
   if (!firebaseReady || checking) return <div className="acm-loading"><div><ShieldCheck size={25}/><strong>{!firebaseReady ? 'Staff access unavailable' : 'Checking staff access…'}</strong><small>{!firebaseReady ? 'Authentication is not configured.' : 'Verifying your account.'}</small></div></div>
   if (!user) return null
 
-  const activeSection = sections.find(item => item.id === active)
-  const page = sectionCopy[active]
+  const activeSection = sections.find(item => item.id === active) || sections[0]
+  const filtered = applications.filter(item => {
+    const matchesStatus = filter === 'all' || item.status === filter
+    const q = search.trim().toLowerCase()
+    const matchesSearch = !q || [item.full_name,item.email,item.phone,item.id_number].some(v=>String(v||'').toLowerCase().includes(q))
+    return matchesStatus && matchesSearch
+  })
 
   return <div className="acm-dashboard">
     {mobileOpen && <button className="acm-backdrop" aria-label="Close navigation" onClick={()=>setMobileOpen(false)}/>}
@@ -61,7 +115,7 @@ export default function AccommodationManagerPage() {
       <div className="acm-workspace"><span className="acm-workspace-mark"><Building2 size={17}/></span><span><strong>Accommodation</strong><small>Chuka University · Main campus</small></span></div>
       <div className="acm-nav-label">WORKSPACE</div>
       <nav className="acm-nav" aria-label="Accommodation management">
-        {sections.map(({id,label,Icon,count})=><button key={id} className={active===id?'active':''} onClick={()=>navigate(id)}><Icon size={18}/><span>{label}</span>{count && <small>{count}</small>}</button>)}
+        {sections.map(({id,label,Icon})=><button key={id} className={active===id?'active':''} onClick={()=>navigate(id)}><Icon size={18}/><span>{label}</span>{id==='applications' && counts.pending>0 && <small>{counts.pending}</small>}</button>)}
       </nav>
       <div className="acm-sidebar-note"><ShieldCheck size={17}/><span><strong>Staff-only workspace</strong><small>Access is limited to authorised accommodation staff.</small></span></div>
       <div className="acm-sidebar-bottom"><span className="acm-staff-avatar">AM</span><span><strong>Accommodation Manager</strong><small>{user.email}</small></span><button onClick={logout} title="Sign out" aria-label="Sign out"><LogOut size={17}/></button></div>
@@ -69,31 +123,45 @@ export default function AccommodationManagerPage() {
     <main className="acm-main">
       <header className="acm-topbar"><button className="acm-menu-button" onClick={()=>setMobileOpen(true)} aria-label="Open navigation"><Menu size={20}/></button><div><span>CHUKA HOUSE CONNECT</span><ChevronRight size={13}/><strong>{activeSection.label}</strong></div><button className="acm-top-signout" onClick={logout}><LogOut size={15}/> Sign out</button></header>
       <div className="acm-content">
-        {active==='overview' ? <>
-          <div className="acm-page-heading"><div><span className="acm-kicker">ACCOMMODATION OPERATIONS</span><h1>Good day, Manager</h1><p>Manage landlord verification, hostel approvals and student accommodation reports.</p></div><div className="acm-date-chip"><ShieldCheck size={15}/> Staff workspace</div></div>
-          <div className="acm-not-connected"><AlertCircle size={18}/><span><strong>Dashboard interface is ready</strong><small>Live application records and document review will appear here once the secure staff data service is connected. No private landlord documents are exposed in this dashboard yet.</small></span></div>
+        {dataError && <div className="acm-data-error" role="alert"><AlertCircle size={17}/><span>{dataError}</span><button onClick={()=>setDataError('')} aria-label="Dismiss"><X size={15}/></button></div>}
+        {active==='overview' && <>
+          <div className="acm-page-heading"><div><span className="acm-kicker">ACCOMMODATION OPERATIONS</span><h1>Good day, Manager</h1><p>Manage landlord verification, hostel approvals and student accommodation reports.</p></div><button className="acm-refresh" onClick={loadData} disabled={loadingData}><RefreshCw size={15} className={loadingData?'acm-spin':''}/> {loadingData?'Refreshing':'Refresh data'}</button></div>
           <div className="acm-stat-grid">
-            <article><span className="acm-stat-icon"><Users size={19}/></span><small>Landlord applications</small><strong>—</strong><em>Awaiting secure data connection</em></article>
-            <article><span className="acm-stat-icon"><FileCheck2 size={19}/></span><small>Pending hostel approvals</small><strong>—</strong><em>Awaiting secure data connection</em></article>
-            <article><span className="acm-stat-icon"><MessageSquareWarning size={19}/></span><small>Open complaints</small><strong>—</strong><em>Awaiting secure data connection</em></article>
-            <article><span className="acm-stat-icon"><BadgeCheck size={19}/></span><small>Verified landlords</small><strong>—</strong><em>Awaiting secure data connection</em></article>
+            <article><span className="acm-stat-icon"><Users size={19}/></span><small>Landlord applications</small><strong>{counts.total}</strong><em>Applications received</em></article>
+            <article><span className="acm-stat-icon"><Clock3 size={19}/></span><small>Awaiting review</small><strong>{counts.pending}</strong><em>Require officer attention</em></article>
+            <article><span className="acm-stat-icon"><BadgeCheck size={19}/></span><small>Approved landlords</small><strong>{counts.approved}</strong><em>Verified profiles</em></article>
+            <article><span className="acm-stat-icon"><FileCheck2 size={19}/></span><small>Needs changes / rejected</small><strong>{counts.needs_changes + counts.rejected}</strong><em>Review outcomes</em></article>
           </div>
           <div className="acm-overview-grid">
             <section className="acm-panel acm-quick-panel"><div className="acm-panel-heading"><div><h2>Management areas</h2><p>Choose an area to continue.</p></div></div>
-              {sections.slice(1).map(({id,label,Icon})=><button className="acm-quick-link" key={id} onClick={()=>navigate(id)}><span><Icon size={18}/></span><strong>{label}</strong><ChevronRight size={17}/></button>)}
+              <button className="acm-quick-link" onClick={()=>navigate('applications')}><span><ClipboardCheck size={18}/></span><strong>Landlord applications</strong><small className="acm-quick-count">{counts.pending} pending</small><ChevronRight size={17}/></button>
+              <button className="acm-quick-link" onClick={()=>navigate('properties')}><span><House size={18}/></span><strong>Hostel approvals</strong><ChevronRight size={17}/></button>
+              <button className="acm-quick-link" onClick={()=>navigate('complaints')}><span><MessageSquareWarning size={18}/></span><strong>Student complaints</strong><ChevronRight size={17}/></button>
             </section>
-            <section className="acm-panel acm-principles"><div className="acm-panel-heading"><div><h2>Review principles</h2><p>Keep every decision accountable.</p></div></div>
-              <div><ShieldCheck size={18}/><span><strong>Verify before approval</strong><small>Check submitted identity and property evidence through authorised review access.</small></span></div>
-              <div><FileCheck2 size={18}/><span><strong>Record every decision</strong><small>Approvals, rejections and requests for changes should be traceable.</small></span></div>
-              <div><Users size={18}/><span><strong>Protect student trust</strong><small>Only verified accommodation should be presented as approved.</small></span></div>
+            <section className="acm-panel acm-principles"><div className="acm-panel-heading"><div><h2>Recent staff activity</h2><p>Latest accommodation review decisions.</p></div></div>
+              {activity.length ? activity.slice(0,5).map(item=><div key={item.id}><Activity size={17}/><span><strong>{(item.action||'update').replaceAll('_',' ')} · {item.details?.landlord_name || 'Landlord application'}</strong><small>{item.staff_email} · {dateLabel(item.created_at)}</small></span></div>) : <div><Activity size={17}/><span><strong>No activity recorded yet</strong><small>Officer review decisions will appear here.</small></span></div>}
             </section>
           </div>
-        </> : <section className="acm-section-page">
-          <div className="acm-page-heading"><div><span className="acm-kicker">MANAGEMENT WORKSPACE</span><h1>{page.title}</h1><p>{page.subtitle}</p></div><span className="acm-section-pill"><ShieldCheck size={14}/> Staff only</span></div>
-          <div className="acm-empty-state"><span><ClipboardCheck size={25}/></span><h2>{page.empty}</h2><p>The secure staff data service and review actions have not been connected yet. This section will populate from approved records when that integration is in place.</p></div>
+        </>}
+        {active==='applications' && <section className="acm-section-page">
+          <div className="acm-page-heading"><div><span className="acm-kicker">LANDLORD VERIFICATION</span><h1>Landlord applications</h1><p>Review submitted identity and property ownership evidence. Document links are private and expire after five minutes.</p></div><button className="acm-refresh" onClick={loadData} disabled={loadingData}><RefreshCw size={15} className={loadingData?'acm-spin':''}/> Refresh</button></div>
+          <div className="acm-list-toolbar"><label className="acm-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, email, phone or ID number"/></label><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All applications</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="needs_changes">Changes requested</option><option value="rejected">Rejected</option></select></div>
+          <div className="acm-table-wrap"><table className="acm-app-table"><thead><tr><th>LANDLORD</th><th>CONTACT</th><th>SUBMITTED</th><th>STATUS</th><th></th></tr></thead><tbody>
+            {filtered.map(item=><tr key={item.id}><td><strong>{item.full_name}</strong><small>{item.email}</small></td><td>{item.phone}<small>{item.whatsapp ? 'WhatsApp: '+item.whatsapp : 'No separate WhatsApp'}</small></td><td>{dateLabel(item.submitted_at)}</td><td><span className={'acm-status acm-status-'+item.status}>{statusLabels[item.status]||item.status}</span></td><td><button className="acm-review-open" onClick={()=>openReview(item)}>Review <ChevronRight size={14}/></button></td></tr>)}
+            {!filtered.length && <tr><td colSpan="5" className="acm-table-empty">{loadingData?'Loading applications…':'No applications match this search.'}</td></tr>}
+          </tbody></table></div>
+          <small className="acm-list-foot">Showing {filtered.length} of {applications.length} most recent applications.</small>
         </section>}
+        {active==='activity' && <section className="acm-section-page"><div className="acm-page-heading"><div><span className="acm-kicker">AUDIT TRAIL</span><h1>Activity history</h1><p>Review decisions and changes made by accommodation staff.</p></div><button className="acm-refresh" onClick={loadData} disabled={loadingData}><RefreshCw size={15}/> Refresh</button></div><div className="acm-activity-list">{activity.map(item=><article key={item.id}><span><Activity size={17}/></span><div><strong>{(item.action||'update').replaceAll('_',' ')} · {item.details?.landlord_name || item.entity_type}</strong><p>{item.staff_email} · {dateLabel(item.created_at)}</p>{item.details?.note && <small>{item.details.note}</small>}</div></article>)}{!activity.length && <div className="acm-empty-state"><span><Activity size={25}/></span><h2>No activity records yet</h2><p>Review decisions will be recorded here automatically.</p></div>}</div></section>}
+        {(active==='properties'||active==='complaints') && <section className="acm-section-page"><div className="acm-page-heading"><div><span className="acm-kicker">MANAGEMENT WORKSPACE</span><h1>{sectionCopy[active].title}</h1><p>{sectionCopy[active].subtitle}</p></div><span className="acm-section-pill"><ShieldCheck size={14}/> Staff only</span></div><div className="acm-empty-state"><span>{active==='properties'?<House size={25}/>:<MessageSquareWarning size={25}/>}</span><h2>{active==='properties'?'Hostel submission records are not connected yet':'No complaint records are connected yet'}</h2><p>{active==='properties'?'This section will populate when the landlord hostel listing submission workflow and its review table are added.':'This section will populate when student accommodation reports are added to the platform.'}</p></div></section>}
         <footer className="acm-footer">Chuka House Connect <span>·</span> Accommodation management <span>·</span> Staff access only</footer>
       </div>
     </main>
+    {selected && <div className="acm-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null)}}><section className="acm-review-modal" role="dialog" aria-modal="true" aria-labelledby="acm-review-title"><header><div><span className="acm-kicker">APPLICATION REVIEW</span><h2 id="acm-review-title">{selected.full_name}</h2><p>{selected.email}</p></div><button onClick={()=>setSelected(null)} aria-label="Close review"><X size={19}/></button></header>
+      <div className="acm-review-details"><div><small>NATIONAL ID NUMBER</small><strong>{selected.id_number}</strong></div><div><small>PHONE</small><strong>{selected.phone}</strong></div><div><small>WHATSAPP</small><strong>{selected.whatsapp||'Not provided'}</strong></div><div><small>SUBMITTED</small><strong>{dateLabel(selected.submitted_at)}</strong></div></div>
+      <div className="acm-document-grid"><a href={selected.id_front_url||undefined} target="_blank" rel="noreferrer" className={!selected.id_front_url?'disabled':''}><span><FileCheck2 size={20}/></span><strong>National ID — front</strong><small>{selected.id_front_url?'Open private document':'Document unavailable'}</small><ExternalLink size={15}/></a><a href={selected.ownership_proof_url||undefined} target="_blank" rel="noreferrer" className={!selected.ownership_proof_url?'disabled':''}><span><FileCheck2 size={20}/></span><strong>Proof of ownership</strong><small>{selected.ownership_proof_url?'Open private document':'Document unavailable'}</small><ExternalLink size={15}/></a></div>
+      {selected.review_note && <div className="acm-previous-note"><strong>Previous review note</strong><p>{selected.review_note}</p></div>}
+      <form className="acm-review-form" onSubmit={submitReview}><label>Review decision<select value={reviewStatus} onChange={e=>setReviewStatus(e.target.value)}><option value="approved">Approve landlord</option><option value="needs_changes">Request changes</option><option value="rejected">Reject application</option></select></label><label>Review note {reviewStatus==='approved'?'(optional)':'(required)'}<textarea value={reviewNote} onChange={e=>setReviewNote(e.target.value)} rows="3" placeholder="Explain the decision or what the landlord needs to correct…"/></label><div><button type="button" className="acm-cancel-review" onClick={()=>setSelected(null)}>Cancel</button><button type="submit" className="acm-submit-review" disabled={savingReview}>{savingReview?'Saving…':'Save decision'}</button></div></form>
+    </section></div>}
   </div>
 }
