@@ -33,6 +33,8 @@ function App() {
   const [profileLoading, setProfileLoading] = useState(false)
   const [profileSaving, setProfileSaving] = useState(false)
   const [profileError, setProfileError] = useState('')
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [editingProfile, setEditingProfile] = useState(false)
   const [installed, setInstalled] = useState(false)
 
   useEffect(() => {
@@ -144,7 +146,7 @@ function App() {
     }
     const { data, error } = await supabase.from('student_profiles').upsert(values, { onConflict:'id' }).select().single()
     if (error) setProfileError(error.message)
-    else setProfile(data)
+    else { setProfile(data); setEditingProfile(false); setProfileMenuOpen(false) }
     setProfileSaving(false)
   }
 
@@ -160,7 +162,7 @@ function App() {
           <span className="lp-brand-crest"><img src={`${BASE}chukalogo.png`} alt="Chuka University crest" /></span>
           <span className="lp-brand-copy"><strong>Chuka Comrades</strong><small>Student campus app</small></span>
         </a>
-        {user ? <div className="lp-user-menu"><span className="lp-account-avatar" title={user.email || "Your profile"} aria-label={user.email || "Your profile"}>{user.photoURL ? <img src={user.photoURL} alt="Your profile" referrerPolicy="no-referrer" /> : <span>{(user.email || "U").trim().charAt(0).toUpperCase()}</span>}</span><button className="lp-btn lp-btn-soft" type="button" onClick={signOut}><LogOut size={15}/> Sign out</button></div> :
+        {user ? <div className="lp-user-menu"><div className="lp-profile-anchor"><button className="lp-account-avatar" type="button" title="Open your profile" aria-label="Open your profile" aria-haspopup="dialog" aria-expanded={profileMenuOpen} onClick={()=>setProfileMenuOpen(open=>!open)}>{user.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : <span>{(user.email || "U").trim().charAt(0).toUpperCase()}</span>}</button>{profileMenuOpen && <div className="lp-profile-dropdown" role="dialog" aria-label="Your student profile"><div className="lp-profile-dropdown-head"><strong>My profile</strong><button type="button" onClick={()=>setProfileMenuOpen(false)} aria-label="Close profile">×</button></div><div className="lp-profile-identity"><span className="lp-profile-large-avatar">{user.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer"/> : (user.email || "U").trim().charAt(0).toUpperCase()}</span><div><strong>{profile?.full_name || user.displayName || "Student"}</strong><small>{user.email}</small></div></div>{profileLoading ? <p className="lp-profile-muted">Loading profile details…</p> : profile ? <div className="lp-profile-details"><div><small>Registration number</small><strong>{profile.registration_number || "—"}</strong></div><div><small>Faculty</small><strong>{profile.faculty || "—"}</strong></div><div><small>Course</small><strong>{profile.course || "—"}</strong></div><div className="lp-profile-detail-row"><span><small>Year / Semester</small><strong>Year {profile.year_of_study || "—"} · Semester {profile.semester || "—"}</strong></span><span><small>Class representative</small><strong>{profile.is_class_rep ? "Yes" : "No"}</strong></span></div><div><small>Phone</small><strong>{profile.phone || "Not added"}</strong></div><div><small>WhatsApp</small><strong>{profile.whatsapp || "Not added"}</strong></div></div> : <p className="lp-profile-muted">Complete your student setup to add your profile details.</p>}<button className="lp-profile-edit" type="button" onClick={()=>{setProfileMenuOpen(false);setEditingProfile(true);setProfileError("")}}><UserRound size={15}/> Edit profile</button></div>}</div><button className="lp-btn lp-btn-soft" type="button" onClick={signOut}><LogOut size={15}/> Sign out</button></div> :
           <div className="lp-role-picker lp-role-dropdown">
             <span className="lp-role-caption">Account type</span>
             <button className="lp-role-control lp-role-trigger" type="button" aria-haspopup="true"><UserRound size={16}/><span>{accountRole}</span><ChevronDown size={15}/></button>
@@ -201,8 +203,8 @@ function App() {
               </div>}
             </>}
             {user && profileLoading && <p className="auth-notice">Loading your student profile…</p>}
-            {user && !profileLoading && !profile && <div className="student-setup-panel">
-              <div className="student-setup-heading"><GraduationCap size={22}/><div><h3>Student setup</h3><p>One-time setup · Free access · No subscription</p></div></div>
+            {user && !profileLoading && (!profile || editingProfile) && <div className="student-setup-panel">
+              <div className="student-setup-heading"><GraduationCap size={22}/><div><h3>{editingProfile ? 'Edit your profile' : 'Student setup'}</h3><p>{editingProfile ? 'Update your student information below.' : 'One-time setup · Free access · No subscription'}</p></div></div>
               <form className="student-setup-form" onSubmit={saveStudentSetup}>
                 <label>Full name<input value={student.full_name} onChange={e=>updateStudent('full_name',e.target.value)} autoComplete="name" required/></label>
                 <label>Registration number<input value={student.registration_number} onChange={e=>updateStudent('registration_number',e.target.value.toUpperCase())} placeholder="e.g. EEE/00000/..." required/></label>
@@ -216,10 +218,10 @@ function App() {
                 <label>WhatsApp number (optional)<input type="tel" value={student.whatsapp} onChange={e=>updateStudent('whatsapp',e.target.value)} placeholder="07…"/></label>
                 <label className="student-setup-rep"><input type="checkbox" checked={student.is_class_rep} onChange={e=>updateStudent('is_class_rep',e.target.checked)}/><span><strong>Are you a class representative?</strong><small>Select Yes to activate your class-representative account during setup. No additional faculty, course, year or semester details will be requested.</small></span></label>
                 {profileError && <p className="lp-error" role="alert">{profileError}</p>}
-                <button className="lp-btn auth-submit" type="submit" disabled={profileSaving}>{profileSaving?'Saving your details…':'Finish free student setup'}</button>
+                <button className="lp-btn auth-submit" type="submit" disabled={profileSaving}>{profileSaving?'Saving your details…':editingProfile?'Save profile changes':'Finish free student setup'}</button>{editingProfile && <button className="lp-profile-cancel" type="button" onClick={()=>{setEditingProfile(false);setProfileError('');if(profile)setStudent({full_name:profile.full_name??'',registration_number:profile.registration_number??'',faculty:profile.faculty??'',course:profile.course??'',year_of_study:String(profile.year_of_study??''),semester:String(profile.semester??''),phone:profile.phone??'',whatsapp:profile.whatsapp??'',is_class_rep:Boolean(profile.is_class_rep)})}}>Cancel</button>}
               </form>
             </div>}
-            {user && profile && <div className="student-setup-complete"><GraduationCap size={26}/><h3>Your student account is ready</h3><p>{profile.full_name} · {profile.course}</p><p>Year {profile.year_of_study}, Semester {profile.semester}{profile.is_class_rep?' · Class representative':''}</p><p className="auth-notice">Your account and student access are free. Your dashboard will be added in the next build.</p></div>}
+            {user && profile && !editingProfile && <div className="student-setup-complete"><GraduationCap size={26}/><h3>Your student account is ready</h3><p>{profile.full_name} · {profile.course}</p><p>Year {profile.year_of_study}, Semester {profile.semester}{profile.is_class_rep?' · Class representative':''}</p><p className="auth-notice">Your account and student access are free. Your dashboard will be added in the next build.</p></div>}
             {user && profileError && !profile && !profileLoading && <p className="lp-error" role="alert">Could not load student setup: {profileError}</p>}
           </div>
         </section>
