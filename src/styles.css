@@ -962,3 +962,29 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
     padding: 0 18px;
   }
 }
+
+
+/* Email and password sign-up/sign-in screen inspired by the supplied reference */
+.auth-dialog { width: min(100%, 410px); padding: 30px 28px 25px; }
+.auth-dialog .auth-brand-logo { width: 54px; height: 54px; margin-bottom: 4px; }
+.auth-dialog h2 { margin-top: 8px; font-size: clamp(22px, 5vw, 26px); }
+.auth-dialog > p:not(.auth-legal):not(.auth-notice):not(.auth-switch) { margin: 0 0 18px; line-height: 1.5; }
+.auth-dialog .auth-google { min-height: 46px; border-radius: 24px; }
+.auth-dialog .auth-divider { margin: 19px 0; }
+.auth-dialog .auth-form { gap: 13px; }
+.auth-dialog .auth-form label { gap: 7px; color: #34383d; font-size: 12px; font-weight: 600; }
+.auth-dialog .auth-form label > input,
+.auth-dialog .auth-password-wrap input { min-height: 48px; border-color: #dedfe3; border-radius: 9px; font: 400 14px 'DM Sans', sans-serif; }
+.auth-dialog .auth-form label > input::placeholder,
+.auth-dialog .auth-password-wrap input::placeholder { color: #9a9ba3; }
+.auth-dialog .auth-submit { min-height: 49px; margin-top: 9px; border: 0; border-radius: 28px; background: #111025; color: #fff; font-weight: 750; }
+.auth-dialog .auth-submit:hover { background: #24213f; }
+.auth-legal { margin: 22px 0 0 !important; color: #85858e !important; font-size: 11px !important; line-height: 1.5; }
+.auth-legal a { color: #666675; text-decoration: underline; }
+.auth-notice { margin: 12px 0 0 !important; padding: 9px 11px; border-radius: 9px; background: #f4f7f4; color: #45634d !important; font-size: 11px !important; line-height: 1.45; }
+.auth-switch { margin: 18px 0 0 !important; color: #777782 !important; font-size: 12px !important; }
+.auth-mode-toggle { margin: 0 0 0 5px; padding: 0; text-decoration: underline; }
+@media (max-width: 480px) {
+  .auth-backdrop { align-items: center; padding: 12px; }
+  .auth-dialog { padding: 25px 20px 22px; border-radius: 18px; }
+}
