@@ -1671,3 +1671,38 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .acm-login-divider::before,.acm-login-divider::after{content:'';height:1px;flex:1;background:#e8e8e8}
 .acm-google-signin{width:100%;height:48px;border-radius:8px;font-weight:600}
 .acm-google-signin:disabled{opacity:.6;cursor:wait}
+
+
+/* Accommodation manager profile and security settings */
+.acm-profile-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;margin-bottom:18px;padding:22px}
+.acm-profile-avatar{width:54px;height:54px;border-radius:15px;background:#f1f1f1;display:grid;place-items:center;color:#292929}
+.acm-profile-identity h2{font-size:18px;margin:5px 0 3px;color:#171717}
+.acm-profile-identity p{font-size:13px;color:#777;margin:0}
+.acm-profile-verified{display:inline-flex;align-items:center;gap:6px;border:1px solid #dce9df;background:#f5faf6;color:#27613a;border-radius:30px;padding:7px 10px;font-size:11px;font-weight:700}
+.acm-profile-meta{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid #eee;padding-top:17px;margin-top:5px}
+.acm-profile-meta>div{min-width:0;display:grid;gap:5px}
+.acm-profile-meta small{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.06em}
+.acm-profile-meta strong{font-size:12px;color:#242424;overflow-wrap:anywhere}
+.acm-security-card{padding:22px}
+.acm-security-card .acm-panel-heading h2{display:flex;align-items:center;gap:9px}
+.acm-manager-password-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:720px}
+.acm-manager-password-form label{display:grid;gap:7px;font-size:12px;font-weight:700;color:#444}
+.acm-manager-password-form label input{width:100%;height:43px;border:1px solid #dedede;border-radius:8px;padding:0 12px;background:#fff;color:#171717;font:inherit;outline:none}
+.acm-manager-password-form label input:focus{border-color:#777;box-shadow:0 0 0 3px #0000000b}
+.acm-password-actions{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:3px}
+.acm-reset-password{height:40px;padding:0 13px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#333;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer}
+.acm-reset-password:disabled{opacity:.55;cursor:wait}
+.acm-password-success,.acm-password-error{grid-column:1/-1;margin:0;padding:10px 12px;border-radius:8px;font-size:12px;line-height:1.5}
+.acm-password-success{background:#f1f8f2;color:#27613a}
+.acm-password-error{background:#fff3f2;color:#a12c24}
+.acm-security-footnote{display:flex;align-items:flex-start;gap:9px;margin:14px 2px;color:#777;font-size:11px;line-height:1.55}
+.acm-security-footnote svg{flex:none;color:#555}
+@media(max-width:700px){
+ .acm-profile-card{grid-template-columns:auto minmax(0,1fr);padding:17px;gap:12px}
+ .acm-profile-verified{grid-column:1/-1;justify-self:start}
+ .acm-profile-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .acm-security-card{padding:17px}
+ .acm-manager-password-form{grid-template-columns:1fr}
+ .acm-password-actions{grid-column:1}
+ .acm-password-success,.acm-password-error{grid-column:1}
+}
