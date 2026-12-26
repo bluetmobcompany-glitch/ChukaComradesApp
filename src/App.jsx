@@ -10,6 +10,7 @@ function App() {
   const [authMode, setAuthMode] = useState('signup')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [authNotice, setAuthNotice] = useState('')
   const [installed, setInstalled] = useState(false)
@@ -67,7 +68,14 @@ function App() {
             </button>}
             {authOpen && <div className="auth-inline" id="email-auth">
               <h3>{authMode === 'signup' ? 'Create your account' : 'Welcome back'}</h3>
-              <form className="auth-form" onSubmit={event => { event.preventDefault(); setAuthNotice('Email and password authentication will be activated when the Supabase connection is completed.') }}>
+              <form className="auth-form" onSubmit={event => {
+                event.preventDefault()
+                if (authMode === 'signup' && password !== confirmPassword) {
+                  setAuthNotice('Your passwords do not match. Please confirm your password.')
+                  return
+                }
+                setAuthNotice('Email and password authentication will be activated when the Supabase connection is completed.')
+              }}>
                 <label>Email address
                   <input type="email" autoComplete="email" placeholder="Enter email address" value={email} onChange={event => setEmail(event.target.value)} required/>
                 </label>
@@ -77,6 +85,12 @@ function App() {
                     <button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
                   </span>
                 </label>
+                {authMode === 'signup' && <label>Confirm password
+                  <span className="auth-password-wrap">
+                    <input type={showPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="Confirm your password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} minLength="6" required/>
+                    <button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide passwords' : 'Show passwords'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
+                  </span>
+                </label>}
                 <button className="lp-btn auth-submit" type="submit">{authMode === 'signup' ? 'Continue' : 'Sign in'}</button>
               </form>
               <p className="auth-legal">By continuing, you agree to our <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.</p>
