@@ -171,11 +171,11 @@ function App() {
   return (
     <div className="landing" id="home">
       {sidebarOpen && <button className="lp-sidebar-backdrop" type="button" aria-label="Close navigation menu" onClick={()=>setSidebarOpen(false)}/>}
-      <aside className={`lp-sidebar${sidebarOpen?' is-open':''}`} aria-label="Main navigation" aria-hidden={!sidebarOpen}>
-        <div className="lp-sidebar-heading">
       <button className="lp-sidebar-toggle" type="button" aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={sidebarOpen} onClick={()=>setSidebarOpen(open=>!open)}>
         {sidebarOpen ? <X size={19}/> : <Menu size={19}/>}
       </button>
+      <aside className={`lp-sidebar${sidebarOpen?' is-open':''}`} aria-label="Main navigation" aria-hidden={!sidebarOpen}>
+        <div className="lp-sidebar-heading">
           <a className="lp-sidebar-brand" href="#home" onClick={()=>setSidebarOpen(false)} aria-label="Chuka Comrades home">
             <img src={`${BASE}chukalogo.png`} alt="Chuka University logo"/>
             <span><strong>Chuka Comrades</strong><small>Your campus space</small></span>
