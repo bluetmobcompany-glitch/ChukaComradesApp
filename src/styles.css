@@ -939,3 +939,9 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
   .lp-brand-crest img { max-width: 26px; max-height: 26px; }
   .landing-chat-logo .chuka-city-brand > a { width: 96px; height: 96px; }
 }
+
+
+/* Ensure the Chuka City PLAY control is square-cornered; override the logo-link circle rule. */
+.landing-chat-logo .chuka-city-brand > .chuka-city-play {
+  border-radius: 0 !important;
+}
