@@ -331,6 +331,7 @@ export default function LandlordDashboardPage() {
       <div className="lhd-next-step"><ShieldCheck size={18}/><span><b>Room management is ready</b><small>Open any hostel above to add room types, media, pricing and individually numbered rooms.</small></span></div>
     </main>
     <footer className="lhd-footer">© {new Date().getFullYear()} Chuka House Connect · A Chuka Comrades service</footer>
+    </div>
   </div>
 }
 
