@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound } from 'lucide-react'
+import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound, CalendarDays, UsersRound } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
@@ -169,6 +169,8 @@ function App() {
     { label:'Hostel', href:'#/hostel', Icon:House, detail:'Student accommodation' },
     { label:'Chuka City', href:'#/chuka-city', Icon:MapPinned, detail:'Explore the city' },
     { label:'Chuka Chat', href:'#/chat', Icon:MessageCircle, detail:'Connect with comrades' },
+    { label:'Events', href:'#/events', Icon:CalendarDays, detail:'Campus happenings and meetups' },
+    { label:'Clubs', href:'#/clubs', Icon:UsersRound, detail:'Student clubs and societies' },
     { label:'CPL', href:'#/cpl', Icon:Trophy, detail:'Campus league' }
   ]
 
