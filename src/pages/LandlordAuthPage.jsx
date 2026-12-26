@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Eye, EyeOff, Mail, ShieldCheck } from 'lucide-react'
 import { auth, firebaseReady } from '../lib/firebase.js'
-import { GoogleAuthProvider, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth'
+import { GoogleAuthProvider, createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -28,7 +28,6 @@ export default function LandlordAuthPage({ initialMode = 'signup' }) {
     try {
       if (mode === 'signup') {
         const result = await createUserWithEmailAndPassword(auth, email.trim(), password)
-        await sendEmailVerification(result.user)
         setPassword(''); setConfirmPassword('')
         window.location.hash = '#/landlord-setup'
       } else {
