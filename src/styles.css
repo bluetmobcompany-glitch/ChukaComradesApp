@@ -1398,3 +1398,11 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .landlord-auth-footnote{display:block;margin-top:19px;color:#888;font-size:10px;line-height:1.6;text-align:center}
 .landlord-auth-footer{padding:18px;text-align:center;border-top:1px solid #e3e3e3;background:#fff;color:#888;font-size:10px}
 @media(max-width:520px){.landlord-auth-header{min-height:70px;padding-inline:14px}.landlord-auth-brand img{width:48px;height:48px}.landlord-auth-brand strong{font-size:9px}.landlord-auth-back{font-size:10px}.landlord-auth-main{padding:25px 13px;align-items:start}.landlord-auth-card{padding:25px 20px}.landlord-auth-card h1{font-size:30px}}
+
+
+/* Keep landlord Google action consistent with the official student Google button */
+.landlord-auth-card .landlord-auth-google{width:100%;min-height:52px;height:52px;justify-content:center;gap:10px;padding:0 14px;border:1px solid #dadce0;border-radius:13px;background:#fff;color:#3c4043;box-shadow:0 5px 16px #193e2810;font:500 14px/1 'Roboto','DM Sans',Arial,sans-serif;letter-spacing:.25px}
+.landlord-auth-card .landlord-auth-google:hover:not(:disabled){background:#f8faff;border-color:#d2e3fc;box-shadow:0 1px 2px #3c40434d,0 1px 3px 1px #3c404326}
+.landlord-auth-card .landlord-auth-google:active:not(:disabled){background:#eef3fe}
+.landlord-auth-card .landlord-auth-google:focus-visible{outline:2px solid #4285f4;outline-offset:2px}
+.landlord-auth-card .landlord-auth-google svg{flex:0 0 auto}
