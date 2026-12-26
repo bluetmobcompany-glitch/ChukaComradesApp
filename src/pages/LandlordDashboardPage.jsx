@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { ArrowLeft, Building2, CheckCircle2, Clock3, ImagePlus, LocateFixed, MapPin, Plus, RefreshCw, ShieldCheck, UploadCloud, X } from 'lucide-react'
 import { auth, firebaseReady } from '../lib/firebase.js'
@@ -224,8 +224,6 @@ export default function LandlordDashboardPage() {
       setError(e.message || 'We could not save this hostel. Please try again.')
     } finally { setSaving(false) }
   }
-
-  const pendingCount = useMemo(() => hostels.filter(item => item.status === 'pending_review').length, [hostels])
 
   if (authLoading || profileLoading) return <main className="lhd-page"><div className="lhd-loading">Loading your landlord workspace…</div></main>
   if (!firebaseReady || !auth) return <main className="lhd-page"><section className="lhd-panel"><h1>Account unavailable</h1><p>Landlord sign-in is not configured at the moment.</p></section></main>
