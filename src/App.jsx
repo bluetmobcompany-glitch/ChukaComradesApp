@@ -3,6 +3,7 @@ import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, M
 import LegalPages from './pages/LegalPages.jsx'
 import LandlordWelcomePage from './pages/LandlordWelcomePage.jsx'
 import LandlordAuthPage from './pages/LandlordAuthPage.jsx'
+import LandlordSetupPage from './pages/LandlordSetupPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
 import {
@@ -90,6 +91,7 @@ function App() {
   if (legalRoute === '#/landlord' || legalRoute === '#landlord-benefits' || legalRoute === '#landlord-process') return <LandlordWelcomePage />
   if (legalRoute === '#/landlord-auth/signup') return <LandlordAuthPage initialMode="signup" />
   if (legalRoute === '#/landlord-auth/login') return <LandlordAuthPage initialMode="signin" />
+  if (legalRoute === '#/landlord-setup') return <LandlordSetupPage />
 
   if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
     return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
