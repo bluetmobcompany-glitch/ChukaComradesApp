@@ -22,7 +22,7 @@ function App() {
   return <div className="site-shell" id="home">
     <header className="site-header">
       <a className="brand" href="#home" aria-label="Chuka Comrades home">
-        <span className="brand-mark"><img src="./public/chukalogo.png" alt="Chuka University crest" /></span>
+        <span className="brand-mark"><img src="${import.meta.env.BASE_URL}chukalogo.png" alt="Chuka University crest" /></span>
         <span className="brand-text"><strong>Chuka Comrades</strong><small>Student campus app</small></span>
       </a>
       <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
@@ -52,7 +52,7 @@ function App() {
         <div className="hero-art" aria-label="Chuka Comrades crest and campus community">
           <div className="orbit orbit-one"/><div className="orbit orbit-two"/>
           <span className="orbit-label label-top">CAMPUS LIFE</span><span className="orbit-label label-right">YOUR CREW</span><span className="orbit-label label-bottom">YOUR CITY</span>
-          <div className="crest-halo"><img src="./public/chukalogo.png" alt="Chuka University crest"/></div>
+          <div className="crest-halo"><img src="${import.meta.env.BASE_URL}chukalogo.png" alt="Chuka University crest"/></div>
           <div className="floating-card float-left"><span className="float-icon"><Users size={18}/></span><span><b>Find your people</b><small>Connect on campus</small></span></div>
           <div className="floating-card float-right"><span className="float-icon gold"><Sparkles size={18}/></span><span><b>Explore more</b><small>All in one place</small></span></div>
           <div className="art-caption">THE CHUKA EXPERIENCE</div>
@@ -77,7 +77,7 @@ function App() {
     </main>
 
     <footer className="site-footer" id="about">
-      <a className="footer-brand" href="#home"><img src="./public/chukalogo.png" alt="Chuka crest"/><span><b>Chuka Comrades</b><small>Your campus. Your community.</small></span></a>
+      <a className="footer-brand" href="#home"><img src="${import.meta.env.BASE_URL}chukalogo.png" alt="Chuka crest"/><span><b>Chuka Comrades</b><small>Your campus. Your community.</small></span></a>
       <span className="footer-note">© {new Date().getFullYear()} Chuka Comrades · Made for student life.</span>
       <a className="back-top" href="#home">Back to top ↑</a>
     </footer>
