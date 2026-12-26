@@ -4,9 +4,9 @@ import LegalPages from './pages/LegalPages.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
 import {
-  GoogleAuthProvider, createUserWithEmailAndPassword, onAuthStateChanged,
-  sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword,
-  signInWithPopup, signOut as firebaseSignOut
+  EmailAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, onAuthStateChanged,
+  reauthenticateWithCredential, sendEmailVerification, signInWithEmailAndPassword,
+  signInWithPopup, signOut as firebaseSignOut, updatePassword
 } from 'firebase/auth'
 import { CHUKA_FACULTIES, CHUKA_PROGRAMMES } from './lib/chukaProgrammes.ts'
 
@@ -36,8 +36,12 @@ function App() {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [passwordResetNotice, setPasswordResetNotice] = useState('')
-  const [passwordResetError, setPasswordResetError] = useState('')
+  const [currentAccountPassword, setCurrentAccountPassword] = useState('')
+  const [newAccountPassword, setNewAccountPassword] = useState('')
+  const [confirmAccountPassword, setConfirmAccountPassword] = useState('')
+  const [passwordChangeNotice, setPasswordChangeNotice] = useState('')
+  const [passwordChangeError, setPasswordChangeError] = useState('')
+  const [passwordChanging, setPasswordChanging] = useState(false)
   const [editingProfile, setEditingProfile] = useState(false)
   const [installed, setInstalled] = useState(false)
 
@@ -191,19 +195,41 @@ function App() {
         </nav>
         <div className="lp-sidebar-settings">
           <div className="lp-sidebar-label">SYSTEM</div>
-          <button className="lp-sidebar-settings-trigger" type="button" aria-expanded={settingsOpen} onClick={()=>{setSettingsOpen(open=>!open);setPasswordResetNotice('');setPasswordResetError('')}}>
+          <button className="lp-sidebar-settings-trigger" type="button" aria-expanded={settingsOpen} onClick={()=>{setSettingsOpen(open=>!open);setPasswordChangeNotice('');setPasswordChangeError('')}}>
             <span className="lp-sidebar-icon"><Settings size={19}/></span>
             <span className="lp-sidebar-link-copy"><strong>System settings</strong><small>Account and security</small></span>
             <ChevronDown className={`lp-sidebar-arrow${settingsOpen?' is-expanded':''}`} size={15}/>
           </button>
           {settingsOpen && <div className="lp-sidebar-security">
-            <div className="lp-sidebar-security-title"><KeyRound size={16}/><strong>Change app password</strong></div>
-            <p>We’ll email a secure password-reset link to {user?.email || 'your account email'}.</p>
-            {!user ? <p className="lp-sidebar-security-note">Sign in to manage your password.</p> : <>
-              {passwordResetNotice && <p className="lp-sidebar-security-success" role="status">{passwordResetNotice}</p>}
-              {passwordResetError && <p className="lp-sidebar-security-error" role="alert">{passwordResetError}</p>}
-              <button type="button" className="lp-sidebar-reset-button" disabled={busy} onClick={async()=>{if(!auth||!user.email){setPasswordResetError('No email address is available for this account.');return}setBusy(true);setPasswordResetError('');setPasswordResetNotice('');try{await sendPasswordResetEmail(auth,user.email);setPasswordResetNotice('Password reset link sent. Check your inbox and follow the instructions.')}catch(error){setPasswordResetError(error?.message||'Could not send the password reset email.')}finally{setBusy(false)}}}>{busy?'Sending…':'Send password reset link'}</button>
-            </>}
+            <div className="lp-sidebar-security-title"><KeyRound size={16}/><strong>Change password</strong></div>
+            {user?.providerData?.some(provider=>provider.providerId==='password') ? <>
+              <form className="lp-password-change-form" onSubmit={async event=>{
+                event.preventDefault()
+                setPasswordChangeError('')
+                setPasswordChangeNotice('')
+                if(newAccountPassword.length<6){setPasswordChangeError('Your new password must contain at least 6 characters.');return}
+                if(newAccountPassword!==confirmAccountPassword){setPasswordChangeError('The new passwords do not match.');return}
+                setPasswordChanging(true)
+                try{
+                  const credential=EmailAuthProvider.credential(user.email,currentAccountPassword)
+                  await reauthenticateWithCredential(user,credential)
+                  await updatePassword(user,newAccountPassword)
+                  setCurrentAccountPassword('')
+                  setNewAccountPassword('')
+                  setConfirmAccountPassword('')
+                  setPasswordChangeNotice('Your password has been changed successfully.')
+                }catch(error){
+                  setPasswordChangeError(error?.code==='auth/wrong-password'||error?.code==='auth/invalid-credential'?'Your current password is incorrect.':error?.message||'Could not change your password.')
+                }finally{setPasswordChanging(false)}
+              }}>
+                <label>Current password<input type="password" autoComplete="current-password" value={currentAccountPassword} onChange={event=>setCurrentAccountPassword(event.target.value)} required/></label>
+                <label>New password<input type="password" autoComplete="new-password" value={newAccountPassword} onChange={event=>setNewAccountPassword(event.target.value)} minLength={6} required/></label>
+                <label>Confirm new password<input type="password" autoComplete="new-password" value={confirmAccountPassword} onChange={event=>setConfirmAccountPassword(event.target.value)} minLength={6} required/></label>
+                {passwordChangeNotice && <p className="lp-sidebar-security-success" role="status">{passwordChangeNotice}</p>}
+                {passwordChangeError && <p className="lp-sidebar-security-error" role="alert">{passwordChangeError}</p>}
+                <button type="submit" className="lp-sidebar-reset-button" disabled={passwordChanging}>{passwordChanging?'Changing password…':'Update password'}</button>
+              </form>
+            </> : <p className="lp-sidebar-security-note">This account uses Google sign-in. Its password is managed by Google, so there is no Chuka Comrades password to change here.</p>}
           </div>}
         </div>
         <div className="lp-sidebar-footer">{user ? (profile?.full_name || user.displayName || 'Student') : 'Welcome to Chuka Comrades'}<small>{user ? 'Student account' : 'Explore campus services'}</small></div>
