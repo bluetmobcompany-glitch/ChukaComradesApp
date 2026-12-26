@@ -1242,3 +1242,10 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .lp-sidebar-reset-button:hover{background:#104d30}
 .lp-sidebar-reset-button:disabled{opacity:.6;cursor:wait}
 @media(max-width:640px){.lp-sidebar-heading .lp-sidebar-toggle{width:36px;height:36px;flex-basis:36px}}
+
+/* Keep the single menu control visible when the sidebar is closed */
+.lp-sidebar-toggle{position:fixed!important;z-index:1103!important;top:18px!important;left:16px!important;width:42px!important;height:42px!important;display:grid!important;place-items:center!important;flex:0 0 42px!important;border:1px solid #dce8df!important;border-radius:12px!important;background:#fff!important;color:#175a39!important;box-shadow:0 4px 16px rgba(16,40,28,.12)!important;cursor:pointer}
+.lp-sidebar-toggle:hover{background:#eef6f0!important;border-color:#bfd8c5!important}
+.lp-sidebar-heading{padding-left:52px!important;min-height:48px}
+.lp-sidebar-heading .lp-sidebar-toggle{display:none!important}
+@media(max-width:640px){.lp-sidebar-toggle{top:12px!important;left:10px!important;width:40px!important;height:40px!important}.lp-sidebar-heading{padding-left:48px!important}}
