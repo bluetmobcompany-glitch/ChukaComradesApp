@@ -1,0 +1,291 @@
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, BedDouble, CheckCircle2, ChevronRight, CirclePlus, Film, ImagePlus, LoaderCircle, MapPin, Plus, Trash2, UploadCloud, X } from 'lucide-react'
+import { supabase } from '../lib/supabase.js'
+import './landlord-room-management.css'
+
+const BUCKET = 'hostel-room-media'
+const IMAGE_MAX = 10 * 1024 * 1024
+const VIDEO_MAX = 100 * 1024 * 1024
+const PRESET_TYPES = ['Single room', 'Bedsitter', 'Double room', 'One-bedroom', 'Two-bedroom', 'Shared room']
+const PROVIDED_OPTIONS = ['Bed', 'Mattress', 'Wardrobe', 'Study desk', 'Chair', 'Curtains', 'Cooking area', 'Water tank']
+const INCLUDED_OPTIONS = ['Water', 'Electricity', 'Wi-Fi', 'Garbage collection', 'Security', 'Cleaning']
+const AVAILABILITY = [
+  { value: 'available', label: 'Available' },
+  { value: 'occupied', label: 'Occupied' },
+  { value: 'reserved', label: 'Reserved' },
+  { value: 'maintenance', label: 'Under maintenance' }
+]
+
+const money = value => Number(value || 0).toLocaleString('en-KE', { maximumFractionDigits: 0 })
+const fileSafe = name => name.toLowerCase().replace(/[^a-z0-9.-]+/g, '-').slice(-70)
+
+function ChoiceList({ title, options, selected, onChange, placeholder }) {
+  const [custom, setCustom] = useState('')
+  function toggle(value) {
+    onChange(selected.includes(value) ? selected.filter(item => item !== value) : [...selected, value])
+  }
+  function addCustom(event) {
+    event.preventDefault()
+    const value = custom.trim()
+    if (value && !selected.some(item => item.toLowerCase() === value.toLowerCase())) onChange([...selected, value])
+    setCustom('')
+  }
+  return <div className="lrm-choice-block">
+    <strong>{title}</strong>
+    <div className="lrm-choice-list">{options.map(option => <label className={selected.includes(option) ? 'is-selected' : ''} key={option}>
+      <input type="checkbox" checked={selected.includes(option)} onChange={() => toggle(option)}/><span>{option}</span>
+    </label>)}</div>
+    <form className="lrm-custom-choice" onSubmit={addCustom}>
+      <input value={custom} onChange={event => setCustom(event.target.value)} placeholder={placeholder}/>
+      <button type="submit" disabled={!custom.trim()}>Add</button>
+    </form>
+    {selected.filter(item => !options.includes(item)).length > 0 && <div className="lrm-custom-tags">{selected.filter(item => !options.includes(item)).map(item => <button type="button" key={item} onClick={() => toggle(item)}>{item} <X size={12}/></button>)}</div>}
+  </div>
+}
+
+export default function LandlordRoomManagement({ user, hostel, onBack }) {
+  const [roomTypes, setRoomTypes] = useState([])
+  const [roomsByType, setRoomsByType] = useState({})
+  const [loading, setLoading] = useState(true)
+  const [showTypeForm, setShowTypeForm] = useState(false)
+  const [savingType, setSavingType] = useState(false)
+  const [savingRoom, setSavingRoom] = useState(false)
+  const [activeType, setActiveType] = useState(null)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [typeName, setTypeName] = useState('')
+  const [customTypeName, setCustomTypeName] = useState('')
+  const [description, setDescription] = useState('')
+  const [rent, setRent] = useState('')
+  const [period, setPeriod] = useState('month')
+  const [deposit, setDeposit] = useState('0')
+  const [provided, setProvided] = useState([])
+  const [included, setIncluded] = useState([])
+  const [images, setImages] = useState([])
+  const [video, setVideo] = useState(null)
+  const [imagePreviews, setImagePreviews] = useState([])
+  const [videoPreview, setVideoPreview] = useState('')
+  const [roomNumber, setRoomNumber] = useState('')
+  const [roomRent, setRoomRent] = useState('')
+  const [roomDeposit, setRoomDeposit] = useState('')
+  const [roomAvailability, setRoomAvailability] = useState('available')
+
+  useEffect(() => {
+    const urls = images.map(file => URL.createObjectURL(file))
+    setImagePreviews(urls)
+    return () => urls.forEach(url => URL.revokeObjectURL(url))
+  }, [images])
+
+  useEffect(() => {
+    if (!video) { setVideoPreview(''); return }
+    const url = URL.createObjectURL(video)
+    setVideoPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [video])
+
+  async function loadData() {
+    setLoading(true)
+    setError('')
+    try {
+      const { data: types, error: typeError } = await supabase.from('hostel_room_types')
+        .select('*').eq('hostel_id', hostel.id).order('created_at', { ascending: false })
+      if (typeError) throw typeError
+      const rows = types ?? []
+      setRoomTypes(rows)
+      if (rows.length) {
+        const { data: rooms, error: roomError } = await supabase.from('hostel_rooms')
+          .select('*').in('room_type_id', rows.map(item => item.id)).order('room_number')
+        if (roomError) throw roomError
+        const grouped = {}
+        for (const room of rooms ?? []) (grouped[room.room_type_id] ||= []).push(room)
+        setRoomsByType(grouped)
+      } else setRoomsByType({})
+    } catch (e) {
+      setError(e.message || 'Could not load room details.')
+    } finally { setLoading(false) }
+  }
+
+  useEffect(() => { loadData() }, [hostel.id])
+
+  const typeNameOptions = useMemo(() => PRESET_TYPES.filter(name => !roomTypes.some(item => item.name.toLowerCase() === name.toLowerCase())), [roomTypes])
+
+  function resetTypeForm() {
+    setTypeName(''); setCustomTypeName(''); setDescription(''); setRent(''); setPeriod('month')
+    setDeposit('0'); setProvided([]); setIncluded([]); setImages([]); setVideo(null); setError('')
+  }
+
+  function chooseTypeImages(event) {
+    const selected = Array.from(event.target.files ?? [])
+    if (selected.length + images.length > 2) { setError('A room type can have a maximum of two photos.'); event.target.value = ''; return }
+    const invalid = selected.find(file => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > IMAGE_MAX)
+    if (invalid) { setError('Room photos must be JPG, PNG or WebP and no larger than 10 MB each.'); event.target.value = ''; return }
+    setError(''); setImages(current => [...current, ...selected]); event.target.value = ''
+  }
+
+  function chooseVideo(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type) || file.size > VIDEO_MAX) {
+      setError('Video must be MP4, WebM or MOV and no larger than 100 MB.')
+      event.target.value = ''
+      return
+    }
+    setError(''); setVideo(file); event.target.value = ''
+  }
+
+  async function saveRoomType(event) {
+    event.preventDefault()
+    setError(''); setNotice('')
+    const finalName = typeName === 'Custom' ? customTypeName.trim() : typeName.trim()
+    if (!finalName || !rent || Number(rent) < 0 || Number(deposit || 0) < 0) { setError('Enter a room type name, rent and a valid deposit amount.'); return }
+    if (roomTypes.some(item => item.name.toLowerCase() === finalName.toLowerCase())) { setError('This room type already exists in this hostel.'); return }
+    setSavingType(true)
+    const typeId = crypto.randomUUID()
+    const uploaded = []
+    try {
+      for (let index = 0; index < images.length; index += 1) {
+        const file = images[index]
+        const path = `${user.uid}/${hostel.id}/${typeId}/photo-${index + 1}-${Date.now()}-${fileSafe(file.name)}`
+        const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false })
+        if (uploadError) throw uploadError
+        uploaded.push(path)
+      }
+      let videoPath = null
+      if (video) {
+        videoPath = `${user.uid}/${hostel.id}/${typeId}/video-${Date.now()}-${fileSafe(video.name)}`
+        const { error: videoError } = await supabase.storage.from(BUCKET).upload(videoPath, video, { contentType: video.type, upsert: false })
+        if (videoError) throw videoError
+        uploaded.push(videoPath)
+      }
+      const values = {
+        id: typeId, hostel_id: hostel.id, name: finalName, description: description.trim(),
+        rent_amount: Number(rent), rent_period: period, deposit_amount: Number(deposit || 0),
+        provided_items: provided, included_in_rent: included, image_paths: uploaded.filter(path => !path.includes('/video-')),
+        video_path: videoPath
+      }
+      const { data, error: insertError } = await supabase.from('hostel_room_types').insert(values).select().single()
+      if (insertError) throw insertError
+      setRoomTypes(current => [data, ...current])
+      setRoomsByType(current => ({ ...current, [data.id]: [] }))
+      setShowTypeForm(false); resetTypeForm()
+      setNotice(`${finalName} has been added to ${hostel.name}.`)
+    } catch (e) {
+      if (uploaded.length) await supabase.storage.from(BUCKET).remove(uploaded)
+      setError(e.message || 'Could not save this room type.')
+    } finally { setSavingType(false) }
+  }
+
+  async function addRoom(event) {
+    event.preventDefault()
+    setError(''); setNotice('')
+    if (!activeType || !roomNumber.trim()) { setError('Enter the room number.'); return }
+    if ((roomsByType[activeType.id] ?? []).some(room => room.room_number.toLowerCase() === roomNumber.trim().toLowerCase())) {
+      setError('That room number already exists under this room type.')
+      return
+    }
+    if (roomRent !== '' && Number(roomRent) < 0 || roomDeposit !== '' && Number(roomDeposit) < 0) { setError('Room price overrides cannot be negative.'); return }
+    setSavingRoom(true)
+    try {
+      const values = {
+        room_type_id: activeType.id,
+        room_number: roomNumber.trim(),
+        availability: roomAvailability,
+        rent_override: roomRent === '' ? null : Number(roomRent),
+        deposit_override: roomDeposit === '' ? null : Number(roomDeposit)
+      }
+      const { data, error: insertError } = await supabase.from('hostel_rooms').insert(values).select().single()
+      if (insertError) throw insertError
+      setRoomsByType(current => ({ ...current, [activeType.id]: [...(current[activeType.id] ?? []), data].sort((a,b) => a.room_number.localeCompare(b.room_number, undefined, { numeric: true })) }))
+      setRoomNumber(''); setRoomRent(''); setRoomDeposit(''); setRoomAvailability('available')
+      setNotice(`Room ${data.room_number} has been added.`)
+    } catch (e) { setError(e.message || 'Could not add this room.') }
+    finally { setSavingRoom(false) }
+  }
+
+  async function changeAvailability(room, availability) {
+    setError(''); setNotice('')
+    const { data, error: updateError } = await supabase.from('hostel_rooms').update({ availability, updated_at: new Date().toISOString() }).eq('id', room.id).select().single()
+    if (updateError) { setError(updateError.message || 'Could not update room availability.'); return }
+    setRoomsByType(current => ({ ...current, [room.room_type_id]: (current[room.room_type_id] ?? []).map(item => item.id === room.id ? data : item) }))
+    setNotice(`Room ${room.room_number} availability updated.`)
+  }
+
+  async function removeRoom(room) {
+    if (!window.confirm(`Remove room ${room.room_number}? This cannot be undone.`)) return
+    const { error: deleteError } = await supabase.from('hostel_rooms').delete().eq('id', room.id)
+    if (deleteError) { setError(deleteError.message); return }
+    setRoomsByType(current => ({ ...current, [room.room_type_id]: (current[room.room_type_id] ?? []).filter(item => item.id !== room.id) }))
+  }
+
+  function publicUrl(path) {
+    return path ? supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : ''
+  }
+
+  if (activeType) {
+    const rooms = roomsByType[activeType.id] ?? []
+    const photos = activeType.image_paths ?? []
+    return <div className="lrm-page">
+      <header className="lrm-header"><button type="button" onClick={() => { setActiveType(null); setError(''); setNotice('') }}><ArrowLeft size={17}/> All room types</button><span>{hostel.name}</span></header>
+      <main className="lrm-main">
+        <div className="lrm-heading"><div><span className="lrm-kicker">ROOM TYPE MANAGEMENT</span><h1>{activeType.name}</h1><p>{activeType.description || 'Manage the physical rooms belonging to this room type.'}</p></div><span className="lrm-count">{rooms.length} {rooms.length === 1 ? 'room' : 'rooms'}</span></div>
+        <section className="lrm-type-summary">
+          <div className="lrm-media-gallery">{photos.map(path => <img key={path} src={publicUrl(path)} alt={activeType.name}/>)}{activeType.video_path && <video src={publicUrl(activeType.video_path)} controls preload="metadata"/>}</div>
+          <div className="lrm-price-grid"><div><small>Rent</small><strong>KSh {money(activeType.rent_amount)}</strong><span>per {activeType.rent_period}</span></div><div><small>Deposit</small><strong>{Number(activeType.deposit_amount) ? `KSh ${money(activeType.deposit_amount)}` : 'No deposit'}</strong><span>At move-in</span></div></div>
+          <div className="lrm-summary-lists"><div><b>What's provided</b><p>{(activeType.provided_items ?? []).join(', ') || 'Not specified'}</p></div><div><b>Included in rent</b><p>{(activeType.included_in_rent ?? []).join(', ') || 'Nothing specified'}</p></div></div>
+        </section>
+        <section className="lrm-panel">
+          <div className="lrm-section-title"><div><h2>Individual rooms</h2><p>Add each physical room number separately.</p></div></div>
+          <form className="lrm-room-form" onSubmit={addRoom}>
+            <label>Room number<input value={roomNumber} onChange={e => setRoomNumber(e.target.value)} placeholder="e.g. A1, 101, B-02" maxLength={40} required/></label>
+            <label>Availability<select value={roomAvailability} onChange={e => setRoomAvailability(e.target.value)}>{AVAILABILITY.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+            <label>Rent override (optional)<input type="number" min="0" step="1" value={roomRent} onChange={e => setRoomRent(e.target.value)} placeholder={`Use KSh ${money(activeType.rent_amount)} default`}/></label>
+            <label>Deposit override (optional)<input type="number" min="0" step="1" value={roomDeposit} onChange={e => setRoomDeposit(e.target.value)} placeholder={`Use KSh ${money(activeType.deposit_amount)} default`}/></label>
+            <button className="lrm-primary" type="submit" disabled={savingRoom}><Plus size={16}/>{savingRoom ? 'Adding room…' : 'Add room'}</button>
+          </form>
+          {rooms.length === 0 ? <div className="lrm-empty-small"><BedDouble size={24}/><b>No rooms added yet</b><span>Enter the first room number above.</span></div> : <div className="lrm-room-list">{rooms.map(room => <article className="lrm-room-row" key={room.id}>
+            <div className="lrm-room-icon"><BedDouble size={19}/></div><div className="lrm-room-copy"><b>{room.room_number}</b><small>{room.rent_override != null ? `KSh ${money(room.rent_override)} override` : `KSh ${money(activeType.rent_amount)} default rent`}</small></div>
+            <select aria-label={`Availability for room ${room.room_number}`} value={room.availability} onChange={e => changeAvailability(room, e.target.value)}>{AVAILABILITY.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
+            <button type="button" className="lrm-delete" onClick={() => removeRoom(room)} aria-label={`Remove room ${room.room_number}`}><Trash2 size={16}/></button>
+          </article>)}</div>}
+        </section>
+        {notice && <div className="lrm-success" role="status"><CheckCircle2 size={17}/>{notice}</div>}
+        {error && <div className="lrm-error" role="alert">{error}</div>}
+      </main>
+    </div>
+  }
+
+  return <div className="lrm-page">
+    <header className="lrm-header"><button type="button" onClick={onBack}><ArrowLeft size={17}/> My hostels</button><span>CHUKA HOUSE CONNECT</span></header>
+    <main className="lrm-main">
+      <div className="lrm-hostel-banner"><div><span className="lrm-kicker">MANAGING HOSTEL</span><h1>{hostel.name}</h1><p><MapPin size={15}/>{hostel.area} · {hostel.landmark}</p></div><span className="lrm-published">Published</span></div>
+      {notice && <div className="lrm-success" role="status"><CheckCircle2 size={17}/>{notice}</div>}
+      {error && <div className="lrm-error" role="alert">{error}</div>}
+      <div className="lrm-heading"><div><span className="lrm-kicker">ROOM CONFIGURATION</span><h2>Room types</h2><p>Each room type has its own pricing, facilities, photos, video and numbered rooms.</p></div><button className="lrm-primary" type="button" onClick={() => { setShowTypeForm(true); setNotice(''); setError('') }}><Plus size={17}/> Add room type</button></div>
+      {loading ? <div className="lrm-loading"><LoaderCircle size={20}/> Loading room types…</div> : roomTypes.length === 0 ? <section className="lrm-empty"><BedDouble size={30}/><h3>No room types yet</h3><p>Start with a single room, bedsitter or your own custom room type.</p><button className="lrm-primary" type="button" onClick={() => setShowTypeForm(true)}><Plus size={16}/> Add first room type</button></section> : <div className="lrm-type-grid">{roomTypes.map(type => {
+        const rooms = roomsByType[type.id] ?? []
+        const available = rooms.filter(room => room.availability === 'available').length
+        const firstPhoto = type.image_paths?.[0]
+        return <button className="lrm-type-card" type="button" key={type.id} onClick={() => { setActiveType(type); setError(''); setNotice('') }}>
+          {firstPhoto ? <img src={publicUrl(firstPhoto)} alt={type.name}/> : <div className="lrm-type-placeholder"><BedDouble size={27}/></div>}
+          <div className="lrm-type-card-copy"><div><h3>{type.name}</h3><ChevronRight size={18}/></div><strong>KSh {money(type.rent_amount)} <small>/ {type.rent_period}</small></strong><span>{rooms.length} rooms · {available} available</span></div>
+        </button>
+      })}</div>}
+      {showTypeForm && <div className="lrm-modal-backdrop"><section className="lrm-form-modal" role="dialog" aria-modal="true" aria-labelledby="lrm-form-title">
+        <div className="lrm-modal-heading"><div><span className="lrm-kicker">NEW ROOM CATEGORY</span><h2 id="lrm-form-title">Add room type</h2><p>These details apply to this room type. Individual rooms can have optional price overrides.</p></div><button type="button" onClick={() => { setShowTypeForm(false); resetTypeForm() }} aria-label="Close"><X size={19}/></button></div>
+        <form className="lrm-form" onSubmit={saveRoomType}>
+          <label className="lrm-field">Room type<select value={typeName} onChange={e => setTypeName(e.target.value)} required><option value="">Choose a suggested type</option>{PRESET_TYPES.map(value => <option key={value} value={value}>{value}</option>)}<option value="Custom">Custom room type</option></select></label>
+          {typeName === 'Custom' && <label className="lrm-field">Custom type name<input value={customTypeName} onChange={e => setCustomTypeName(e.target.value)} placeholder="e.g. Executive bedsitter" maxLength={100} required/></label>}
+          <label className="lrm-field lrm-wide">Description (optional)<textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} maxLength={1200} placeholder="Describe the room layout, size or special features."/></label>
+          <div className="lrm-form-row"><label className="lrm-field">Rent amount (KSh)<input type="number" min="0" step="1" value={rent} onChange={e => setRent(e.target.value)} required placeholder="e.g. 4000"/></label><label className="lrm-field">Payment period<select value={period} onChange={e => setPeriod(e.target.value)}><option value="month">Per month</option><option value="semester">Per semester</option></select></label></div>
+          <label className="lrm-field">Deposit (KSh)<input type="number" min="0" step="1" value={deposit} onChange={e => setDeposit(e.target.value)} placeholder="0 = no deposit"/></label>
+          <ChoiceList title="What's provided in the room?" options={PROVIDED_OPTIONS} selected={provided} onChange={setProvided} placeholder="Add another provided item"/>
+          <ChoiceList title="What's included in the rent?" options={INCLUDED_OPTIONS} selected={included} onChange={setIncluded} placeholder="Add another included service"/>
+          <div className="lrm-media-upload lrm-wide"><div><strong><ImagePlus size={17}/> Room photos</strong><small>Maximum 2 · JPG, PNG or WebP · 10 MB each</small></div><div className="lrm-photo-picker">{imagePreviews.map((url,index) => <div className="lrm-photo-preview" key={url}><img src={url} alt={`Room photo ${index + 1}`}/><button type="button" onClick={() => setImages(current => current.filter((_,i) => i !== index))} aria-label="Remove photo"><X size={14}/></button></div>)}{images.length < 2 && <label className="lrm-upload-tile"><UploadCloud size={21}/><span>Add photo</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={chooseTypeImages}/></label>}</div></div>
+          <div className="lrm-media-upload lrm-wide"><div><strong><Film size={17}/> Room video (optional)</strong><small>One video · MP4, WebM or MOV · Maximum 100 MB</small></div>{videoPreview ? <div className="lrm-video-preview"><video src={videoPreview} controls/><button type="button" onClick={() => setVideo(null)}><X size={14}/> Remove video</button></div> : <label className="lrm-video-picker"><UploadCloud size={20}/><span>Upload room video</span><input type="file" accept="video/mp4,video/webm,video/quicktime" onChange={chooseVideo}/></label>}</div>
+          {error && <div className="lrm-error lrm-wide" role="alert">{error}</div>}
+          <div className="lrm-form-actions lrm-wide"><button type="button" className="lrm-cancel" disabled={savingType} onClick={() => { setShowTypeForm(false); resetTypeForm() }}>Cancel</button><button type="submit" className="lrm-primary" disabled={savingType}>{savingType ? 'Saving room type…' : 'Save room type'}</button></div>
+        </form>
+      </section></div>}
+    </main>
+  </div>
+}
