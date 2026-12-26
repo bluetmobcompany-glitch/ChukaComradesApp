@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BookOpen, MapPinned, MessageCircle, Trophy } from 'lucide-react'
+import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
@@ -35,6 +35,9 @@ function App() {
   const [profileError, setProfileError] = useState('')
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [passwordResetNotice, setPasswordResetNotice] = useState('')
+  const [passwordResetError, setPasswordResetError] = useState('')
   const [editingProfile, setEditingProfile] = useState(false)
   const [installed, setInstalled] = useState(false)
 
@@ -157,9 +160,9 @@ function App() {
   }
 
   const appLinks = [
+    { label:'My Class', href:'#/my-class', Icon:BookOpen, detail:'Your academic home' },
     { label:'Chuka Soko', href:'#/soko', Icon:ShoppingBag, detail:'Campus marketplace' },
     { label:'Hostel', href:'#/hostel', Icon:House, detail:'Student accommodation' },
-    { label:'My Class', href:'#/my-class', Icon:BookOpen, detail:'Your academic class' },
     { label:'Chuka City', href:'#/chuka-city', Icon:MapPinned, detail:'Explore the city' },
     { label:'Chuka Chat', href:'#/chat', Icon:MessageCircle, detail:'Connect with comrades' },
     { label:'CPL', href:'#/cpl', Icon:Trophy, detail:'Campus league' }
@@ -177,6 +180,23 @@ function App() {
         <nav className="lp-sidebar-links">
           {appLinks.map(({label,href,Icon,detail})=><a key={href} href={href} onClick={()=>setSidebarOpen(false)}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
         </nav>
+        <div className="lp-sidebar-settings">
+          <div className="lp-sidebar-label">SYSTEM</div>
+          <button className="lp-sidebar-settings-trigger" type="button" aria-expanded={settingsOpen} onClick={()=>{setSettingsOpen(open=>!open);setPasswordResetNotice('');setPasswordResetError('')}}>
+            <span className="lp-sidebar-icon"><Settings size={19}/></span>
+            <span className="lp-sidebar-link-copy"><strong>System settings</strong><small>Account and security</small></span>
+            <ChevronDown className={`lp-sidebar-arrow${settingsOpen?' is-expanded':''}`} size={15}/>
+          </button>
+          {settingsOpen && <div className="lp-sidebar-security">
+            <div className="lp-sidebar-security-title"><KeyRound size={16}/><strong>Change app password</strong></div>
+            <p>We’ll email a secure password-reset link to {user?.email || 'your account email'}.</p>
+            {!user ? <p className="lp-sidebar-security-note">Sign in to manage your password.</p> : <>
+              {passwordResetNotice && <p className="lp-sidebar-security-success" role="status">{passwordResetNotice}</p>}
+              {passwordResetError && <p className="lp-sidebar-security-error" role="alert">{passwordResetError}</p>}
+              <button type="button" className="lp-sidebar-reset-button" disabled={busy} onClick={async()=>{if(!auth||!user.email){setPasswordResetError('No email address is available for this account.');return}setBusy(true);setPasswordResetError('');setPasswordResetNotice('');try{await sendPasswordResetEmail(auth,user.email);setPasswordResetNotice('Password reset link sent. Check your inbox and follow the instructions.')}catch(error){setPasswordResetError(error?.message||'Could not send the password reset email.')}finally{setBusy(false)}}}>{busy?'Sending…':'Send password reset link'}</button>
+            </>}
+          </div>}
+        </div>
         <div className="lp-sidebar-footer">{user ? (profile?.full_name || user.displayName || 'Student') : 'Welcome to Chuka Comrades'}<small>{user ? 'Student account' : 'Explore campus services'}</small></div>
       </aside>
       <header className="lp-header">
