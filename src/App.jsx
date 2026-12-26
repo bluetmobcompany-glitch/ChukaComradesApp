@@ -80,6 +80,7 @@ function App() {
 
   async function handleAuth(event) {
     event.preventDefault()
+    if (accountRole !== 'Student') { setAuthError('This build is setting up student accounts first. Select Student to continue.'); return }
     if (!supabase) { setAuthError('Supabase is not configured. Check the GitHub Actions environment secrets.'); return }
     if (authMode === 'signup' && password !== confirmPassword) { setAuthError('Your passwords do not match.'); return }
     setBusy(true); setAuthError(''); setAuthNotice('')
@@ -109,6 +110,7 @@ function App() {
   }
 
   async function handleGoogle() {
+    if (accountRole !== 'Student') { setAuthError('This build is setting up student accounts first. Select Student to continue.'); return }
     if (!supabase) { setAuthError('Supabase is not configured.'); return }
     setBusy(true); setAuthError(''); setAuthNotice('')
     const { error } = await supabase.auth.signInWithOAuth({
