@@ -28,12 +28,12 @@ export default function LandlordAuthPage({ initialMode = 'signup' }) {
       if (mode === 'signup') {
         const result = await createUserWithEmailAndPassword(auth, email.trim(), password)
         await sendEmailVerification(result.user)
-        setNotice('Your login account has been created. Check your email and verify your address. Your landlord profile and property details will be collected in the next setup step.')
         setPassword(''); setConfirmPassword('')
+        window.location.hash = '#/landlord-setup'
       } else {
         await signInWithEmailAndPassword(auth, email.trim(), password)
-        setNotice('You are signed in. Your landlord account setup will continue in the next step.')
         setPassword('')
+        window.location.hash = '#/landlord-setup'
       }
     } catch (e) {
       const messages = {
@@ -51,7 +51,7 @@ export default function LandlordAuthPage({ initialMode = 'signup' }) {
     setBusy(true); setError(''); setNotice('')
     try {
       await signInWithPopup(auth, new GoogleAuthProvider())
-      setNotice('You are signed in with Google. Your landlord account setup will continue in the next step.')
+      window.location.hash = '#/landlord-setup'
     } catch (e) { setError(e?.message || 'Google sign-in could not be completed.') }
     finally { setBusy(false) }
   }
