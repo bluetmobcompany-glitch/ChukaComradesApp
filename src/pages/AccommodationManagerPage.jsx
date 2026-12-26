@@ -223,7 +223,7 @@ export default function AccommodationManagerPage() {
             <div className="acm-profile-avatar"><UserRound size={25}/></div>
             <div className="acm-profile-identity"><span className="acm-kicker">ACCOMMODATION STAFF</span><h2>Accommodation Manager</h2><p>{user.email}</p></div>
             <span className="acm-profile-verified"><ShieldCheck size={14}/> Verified account</span>
-            <div className="acm-profile-meta"><div><small>Account email</small><strong>{user.email}</strong></div><div><small>Access role</small><strong>Accommodation Manager</strong></div><div><small>Email verification</small><strong>{user.emailVerified ? 'Verified' : 'Not verified'}</strong></div><div><small>Sign-in methods</small><strong>{signInMethods.join(' · ') || 'Not available'}</strong></div></div>
+            <div className="acm-profile-meta"><div><small>Account email</small><strong>{user.email}</strong></div><div><small>Access role</small><strong>Accommodation Manager</strong></div><div><small>Email verification</small><strong>{(user.emailVerified || hasVerifiedGoogleIdentity(user)) ? 'Verified via Google' : 'Not verified'}</strong></div><div><small>Sign-in methods</small><strong>{signInMethods.join(' · ') || 'Not available'}</strong></div></div>
           </section>
           <section className="acm-panel acm-security-card">
             <div className="acm-panel-heading"><div><h2><KeyRound size={18}/> {hasPasswordProvider ? 'Change password' : 'Set an account password'}</h2><p>{hasPasswordProvider ? 'Confirm your current password before choosing a new one.' : 'Your account currently uses Google. Verify with Google once to add email/password sign-in as a backup.'}</p></div></div>
