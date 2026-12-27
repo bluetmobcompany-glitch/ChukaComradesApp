@@ -148,6 +148,21 @@ Deno.serve(async(req:Request)=>{
    const {data:tickets}=await db.from("event_tickets").select("ticket_code,status").eq("order_id",order.id);
    return json({success:true,...done,tickets:tickets||[]});
   }
+  if(body.action==="event_attendees"){
+   const eventId=clean(body.event_id,50);
+   const {data:event,error:eventError}=await db.from("events").select("id,title,slug,venue,starts_at,status").eq("id",eventId).eq("owner_id",uid).maybeSingle();
+   if(eventError||!event)return json({error:"Event not found for this organiser account."},404);
+   const {data:orders,error:ordersError}=await db.from("event_ticket_orders").select("id,buyer_name,buyer_email,quantity,created_at,event_ticket_types(name),event_tickets(id,ticket_code,status,created_at)").eq("event_id",eventId).in("status",["paid","free"]).order("created_at",{ascending:false});
+   if(ordersError)return json({error:"Could not load the attendee list."},500);
+   return json({success:true,event,attendees:orders||[]});
+  }
+  if(body.action==="checkin_ticket"){
+   const code=clean(body.ticket_code,80).toUpperCase();
+   if(!/^CHUKA-[A-F0-9]{32}$/.test(code))return json({error:"Enter or scan a valid Chuka ticket QR code."},400);
+   const {data:result,error:redeemError}=await db.rpc("redeem_event_ticket",{p_ticket_code:code,p_organizer_id:uid});
+   if(redeemError)return json({error:redeemError.message||"Could not verify this ticket."},409);
+   return json(result);
+  }
   if(body.action==="my_tickets"){
    const {data:tickets,error}=await db.from("event_tickets").select("id,ticket_code,status,created_at,events!inner(id,title,venue,starts_at,poster_url),event_ticket_types(name,price_kes)").eq("holder_id",uid).order("created_at",{ascending:false});
    if(error)return json({error:"Could not load your tickets."},500);

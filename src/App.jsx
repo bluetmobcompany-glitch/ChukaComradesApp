@@ -14,6 +14,7 @@ import ClubsPage from './pages/ClubsPage.jsx'
 import EventsPage from './pages/EventsPage.jsx'
 import EventsOrganizerPage from './pages/EventsOrganizerPage.jsx'
 import MyEventTicketsPage from './pages/MyEventTicketsPage.jsx'
+import EventsOrganizerCheckinPage from './pages/EventsOrganizerCheckinPage.jsx'
 import MyClassPage from './pages/MyClassPage.jsx'
 import ChukaCityPage from './pages/ChukaCityPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
@@ -183,6 +184,7 @@ function App() {
   if (legalRoute.startsWith('#/soko')) return <Soko user={user} />
   if (legalRoute === '#/chuka-city') return <ChukaCityPage user={user} profile={profile} />
   if (legalRoute.startsWith('#/clubs')) return <ClubsPage user={user} student={profile} />
+  if (legalRoute.startsWith('#/events/checkin')) return <EventsOrganizerCheckinPage user={user} />
   if (legalRoute === '#/events/manage') return <EventsOrganizerPage user={user} />
   if (legalRoute === '#/events/tickets') return <MyEventTicketsPage user={user} />
   if (legalRoute.startsWith('#/events')) return <EventsPage user={user} />
