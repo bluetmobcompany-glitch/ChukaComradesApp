@@ -1,1 +1,13 @@
--- Public club logos; uploads are limited to each Firebase-authenticated user's own folder.\ninsert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)\nvalues ('club-logos','club-logos',true,2097152,array['image/png','image/jpeg','image/webp'])\non conflict (id) do update set public=true,file_size_limit=2097152,allowed_mime_types=array['image/png','image/jpeg','image/webp'];\n\ncreate policy "Club owners upload own logos"\non storage.objects for insert to anon, authenticated\nwith check (\n  bucket_id='club-logos'\n  and (storage.foldername(name))[1]=(select auth.jwt()->>'sub')\n  and (select auth.jwt()->>'iss')='https://securetoken.google.com/chuka-comrades-app'\n  and (select auth.jwt()->>'aud')='chuka-comrades-app'\n);\n
+-- Public club logos; uploads are limited to each Firebase-authenticated user's own folder.
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+values ('club-logos','club-logos',true,2097152,array['image/png','image/jpeg','image/webp'])
+on conflict (id) do update set public=true,file_size_limit=2097152,allowed_mime_types=array['image/png','image/jpeg','image/webp'];
+
+create policy "Club owners upload own logos"
+on storage.objects for insert to anon, authenticated
+with check (
+  bucket_id='club-logos'
+  and (storage.foldername(name))[1]=(select auth.jwt()->>'sub')
+  and (select auth.jwt()->>'iss')='https://securetoken.google.com/chuka-comrades-app'
+  and (select auth.jwt()->>'aud')='chuka-comrades-app'
+);
