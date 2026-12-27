@@ -6,7 +6,7 @@ create table if not exists public.class_notifications (
   course text not null,
   year_of_study smallint not null check (year_of_study between 1 and 6),
   semester smallint not null check (semester in (1,2)),
-  category text not null check (category in ('announcement','class_event','assessment','assignment','unit')),
+  category text not null check (category in ('announcement','class_event','assessment','assignment','unit','resource')),
   title text not null,
   body text not null default '',
   entity_table text not null,
@@ -66,7 +66,9 @@ declare
   notification_title text;
   notification_body text;
 begin
-  if tg_op = 'UPDATE' then
+  if tg_op = 'DELETE' then
+    current_row := to_jsonb(old);
+  elsif tg_op = 'UPDATE' then
     previous_row := to_jsonb(old);
     if current_row = previous_row then
       return new;
@@ -82,11 +84,11 @@ begin
 
   if tg_table_name = 'class_announcements' then
     notification_category := 'announcement';
-    notification_title := case when tg_op = 'INSERT' then 'New class announcement' else 'Class announcement updated' end;
+    notification_title := case when tg_op = 'INSERT' then 'New class announcement' when tg_op = 'DELETE' then 'Class announcement removed' else 'Class announcement updated' end;
     notification_body := coalesce(nullif(current_row->>'title',''),'A class announcement was published');
   elsif tg_table_name = 'class_timetable' then
     notification_category := 'class_event';
-    notification_title := case when tg_op = 'INSERT' then 'New class session added' else 'Class timetable updated' end;
+    notification_title := case when tg_op = 'INSERT' then 'New class session added' when tg_op = 'DELETE' then 'Class session removed' else 'Class timetable updated' end;
     notification_body := concat_ws(' · ',
       coalesce(nullif(current_row->>'class_type',''),'Class'),
       case current_row->>'day_of_week'
@@ -100,6 +102,7 @@ begin
     notification_category := 'assessment';
     notification_title := case
       when tg_op = 'INSERT' then 'New ' || lower(coalesce(current_row->>'assessment_type','assessment')) || ' scheduled'
+      when tg_op = 'DELETE' then initcap(lower(coalesce(current_row->>'assessment_type','assessment'))) || ' cancelled'
       else initcap(lower(coalesce(current_row->>'assessment_type','assessment'))) || ' timetable updated'
     end;
     notification_body := concat_ws(' · ',
@@ -110,14 +113,18 @@ begin
     );
   elsif tg_table_name = 'class_assignments' then
     notification_category := 'assignment';
-    notification_title := case when tg_op = 'INSERT' then 'New class assignment' else 'Class assignment updated' end;
+    notification_title := case when tg_op = 'INSERT' then 'New class assignment' when tg_op = 'DELETE' then 'Class assignment removed' else 'Class assignment updated' end;
     notification_body := coalesce(nullif(current_row->>'title',''),'A class assignment was updated');
   elsif tg_table_name = 'class_units' then
     notification_category := 'unit';
-    notification_title := case when tg_op = 'INSERT' then 'New unit added to your class' else 'Class unit updated' end;
+    notification_title := case when tg_op = 'INSERT' then 'New unit added to your class' when tg_op = 'DELETE' then 'Class unit removed' else 'Class unit updated' end;
     notification_body := concat_ws(' · ', current_row->>'unit_code', current_row->>'unit_name');
+  elsif tg_table_name = 'class_library_resources' then
+    notification_category := 'resource';
+    notification_title := case when tg_op = 'INSERT' then 'New class library resource' when tg_op = 'DELETE' then 'Class library resource removed' else 'Class library resource updated' end;
+    notification_body := concat_ws(' · ', current_row->>'title', current_row->>'category', current_row->>'file_name');
   else
-    return new;
+    if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
   insert into public.class_notifications
@@ -133,32 +140,37 @@ begin
     and p.semester = (current_row->>'semester')::smallint
     and p.id <> coalesce(actor_id,'');
 
-  return new;
+  if tg_op = 'DELETE' then return old; else return new; end if;
 end;
-$$;
+$;
 revoke all on function public.notify_class_members_of_change() from public, anon, authenticated;
 
 drop trigger if exists notify_class_announcement_change on public.class_announcements;
 create trigger notify_class_announcement_change
-  after insert or update on public.class_announcements
+  after insert or update or delete on public.class_announcements
   for each row execute function public.notify_class_members_of_change();
 
 drop trigger if exists notify_class_timetable_change on public.class_timetable;
 create trigger notify_class_timetable_change
-  after insert or update on public.class_timetable
+  after insert or update or delete on public.class_timetable
   for each row execute function public.notify_class_members_of_change();
 
 drop trigger if exists notify_class_assessment_change on public.class_assessment_timetable;
 create trigger notify_class_assessment_change
-  after insert or update on public.class_assessment_timetable
+  after insert or update or delete on public.class_assessment_timetable
   for each row execute function public.notify_class_members_of_change();
 
 drop trigger if exists notify_class_assignment_change on public.class_assignments;
 create trigger notify_class_assignment_change
-  after insert or update on public.class_assignments
+  after insert or update or delete on public.class_assignments
   for each row execute function public.notify_class_members_of_change();
 
 drop trigger if exists notify_class_unit_change on public.class_units;
 create trigger notify_class_unit_change
-  after insert or update on public.class_units
+  after insert or update or delete on public.class_units
+  for each row execute function public.notify_class_members_of_change();
+
+drop trigger if exists notify_class_library_resource_change on public.class_library_resources;
+create trigger notify_class_library_resource_change
+  after insert or update or delete on public.class_library_resources
   for each row execute function public.notify_class_members_of_change();
