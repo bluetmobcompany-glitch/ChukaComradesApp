@@ -1809,3 +1809,30 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .myclass-empty{display:grid;justify-items:center;text-align:center;padding:42px 20px;border:1px dashed #dce5e8;border-radius:16px;color:#71818a;background:#fafcfc}
 .myclass-empty svg{color:#16836c}.myclass-empty h2,.myclass-empty h3{margin:12px 0 5px;color:#253744}.myclass-empty p{max-width:440px;font-size:12px;line-height:1.6}.myclass-empty a{color:#147660;font-size:12px;font-weight:800}
 @media(max-width:760px){.myclass-shell{width:calc(100% - 24px);margin:22px auto 45px}.myclass-topline{align-items:flex-start}.myclass-student-chip{padding:7px}.myclass-student-chip div{display:none}.myclass-class-card{align-items:flex-start;padding:16px;flex-wrap:wrap}.myclass-class-status{margin-left:64px}.myclass-home-grid{grid-template-columns:1fr}.myclass-timetable-row{grid-template-columns:70px 1fr;gap:7px}.myclass-timetable-row>div{grid-column:2}.myclass-time{grid-column:1/-1;grid-row:2}.myclass-library-filters{flex-wrap:wrap}.myclass-library-filters label{flex:1;min-width:130px}.myclass-section-heading{align-items:flex-start}.myclass-section-heading h2{font-size:20px}.myclass-upload-form{grid-template-columns:1fr}.myclass-upload-form .myclass-full-field,.myclass-upload-form .myclass-file-field,.myclass-form-actions{grid-column:auto}.myclass-class-card h2{font-size:15px}.myclass-class-card p{font-size:10px}}
+
+
+/* Class representative management and assignment tracker */
+.myclass-rep-tools,.myclass-assignments{grid-column:1/-1;display:grid;gap:13px}
+.myclass-rep-tabs{display:flex;gap:7px;flex-wrap:wrap}
+.myclass-rep-tabs button{border:1px solid #e2e9eb;border-radius:9px;padding:8px 12px;background:#fff;color:#667782;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.myclass-rep-tabs button.active{border-color:#b9ddd1;background:#edf7f3;color:#147660}
+.myclass-manage-row{display:grid;grid-template-columns:minmax(100px,.7fr) minmax(0,1.5fr) auto;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #eef2f3}
+.myclass-manage-row>span{font-size:10px;color:#16745f;font-weight:800}
+.myclass-manage-row>strong{font-size:11px;color:#344653;overflow-wrap:anywhere}
+.myclass-manage-row>div{display:flex;gap:5px}
+.myclass-manage-row button,.myclass-assignment-actions button{width:31px;height:31px;display:grid;place-items:center;border:1px solid #e5ebed;border-radius:8px;background:#fff;color:#647782;cursor:pointer}
+.myclass-assignment-intro{margin:0;color:#82909a;font-size:11px}
+.myclass-assignment-list{display:grid;gap:10px}
+.myclass-assignment-card{padding:15px;border:1px solid #e8eef0;border-radius:13px;background:#fff}
+.myclass-assignment-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.myclass-assignment-head>div:first-child>span{font-size:9px;letter-spacing:.08em;font-weight:900;color:#147660}
+.myclass-assignment-head h3{margin:4px 0;font-size:14px;color:#263746}
+.myclass-assignment-card>p{font-size:11px;line-height:1.55;color:#657681;white-space:pre-wrap}
+.myclass-assignment-actions{display:flex;gap:5px}
+.myclass-assignment-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0;color:#788892;font-size:10px}
+.myclass-assignment-meta>span:first-child{display:flex;align-items:center;gap:5px}
+.myclass-assignment-meta .is-overdue{color:#b33c32;font-weight:800}
+.myclass-assignment-card>a{display:inline-block;margin:2px 0 10px;color:#147660;font-size:11px;font-weight:700}
+.myclass-tracker-control{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #eef2f3;color:#52636e;font-size:11px;font-weight:700}
+.myclass-tracker-control select{max-width:180px;border:1px solid #dfe7e9;border-radius:8px;padding:8px;background:#fff;color:#243543;font:inherit;font-size:11px}
+@media(max-width:600px){.myclass-manage-row{grid-template-columns:1fr auto;gap:5px}.myclass-manage-row>span{grid-column:1}.myclass-manage-row>strong{grid-column:1}.myclass-manage-row>div{grid-column:2;grid-row:1/3}.myclass-assignment-meta{align-items:flex-start;flex-direction:column}}
