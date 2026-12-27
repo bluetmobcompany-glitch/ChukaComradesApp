@@ -153,7 +153,7 @@ export default function StudentRoomLinkPage({view='my',student}){
             {!!type.image_paths?.length&&<div className="srl-room-gallery">{type.image_paths.map((path,index)=><img key={path} src={mediaUrl(path,'hostel-room-media')} alt={`${type.name} photo ${index+1}`} loading="lazy"/>)}</div>}
             {type.video_path&&<video className="srl-room-video" src={mediaUrl(type.video_path,'hostel-room-media')} controls playsInline preload="metadata" aria-label={`${type.name} room video`}/>}
           </div>
-          <div className="srl-room-pills">{(type.hostel_rooms||[]).filter(room=>room.listing_status==='published').map(room=><button type="button" key={room.id} className={selectedRoom===room.id?'selected':''} onClick={()=>setSelectedRoom(room.id)}><BedDouble size={13}/>{room.room_number}<small>{room.availability}</small></button>)}</div>
+          <div className="srl-room-pills">{(type.hostel_rooms||[]).filter(room=>room.listing_status==='published'&&room.availability==='available').map(room=><button type="button" key={room.id} className={selectedRoom===room.id?'selected':''} onClick={()=>setSelectedRoom(room.id)}><BedDouble size={13}/>{room.room_number}<small>Available</small></button>)}{!(type.hostel_rooms||[]).some(room=>room.listing_status==='published'&&room.availability==='available')&&<small className="srl-no-rooms">No rooms currently available in this category.</small>}</div>
         </div>)}</article>)}</div>}
       <button className="srl-submit" disabled={!selectedRoom||loading} onClick={requestLink}>{loading?'Please wait…':'Request to link this room'}</button>
     </section>}
