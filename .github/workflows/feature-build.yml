@@ -22,6 +22,7 @@ on:
       - style/black-signin-and-create-buttons
       - feature/chuka-city-map-preview
       - style/chuka-city-match-comrades-design
+      - feature/chuka-city-story-landing
       - feature/class-reminders-notifications-rebased
   workflow_dispatch:
 

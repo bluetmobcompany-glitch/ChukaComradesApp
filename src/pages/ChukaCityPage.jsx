@@ -14,10 +14,24 @@ const blocks = Array.from({length:8},(_,row)=>Array.from({length:8},(_,col)=>({r
 
 function ChukaCityPage({ user, profile }) {
   const [selected, setSelected] = useState('town')
+  const [showMap, setShowMap] = useState(false)
   const active = districts.find(item=>item.id===selected) || districts[1]
   const ActiveIcon = active.icon
   const displayName = profile?.full_name || user?.displayName || user?.email?.split('@')[0] || 'Student'
   const initials = useMemo(()=>displayName.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase() || 'S',[displayName])
+
+  if (!showMap) return <main className="city-story-landing">
+    <div className="city-story-shade" />
+    <div className="city-story-content">
+      <span className="city-story-eyebrow">CHUKA CITY · A PLACE TO BELONG</span>
+      <h1>Away from home,<br/><em>I found a new home.</em></h1>
+      <p className="city-story-lead">A new community.</p>
+      <p className="city-story-copy">I found myself in the middle of nowhere at first, and had to find my way out.<br className="city-story-desktop-break"/> Still, Chuka remains the best.</p>
+      <img className="city-story-logo" src={`${import.meta.env.BASE_URL}chukalogo.png`} alt="Chuka University logo"/>
+      <button className="city-story-play" type="button" onClick={()=>setShowMap(true)}><span>PLAY</span><span className="city-story-play-icon">▶</span></button>
+      <span className="city-story-footnote">YOUR CITY. YOUR STORY. YOUR COMMUNITY.</span>
+    </div>
+  </main>
 
   if (!user) return <section className="city-gate">
     <div className="city-gate-card"><div className="city-brand-mark">CC</div><span className="city-kicker">CHUKA COMRADES · CITY MAP</span><h1>Chuka City</h1><p>Sign in to enter the city map. Your name and email will be picked automatically from your Chuka Comrades account.</p><a href="#/my-class">Go to sign in <ArrowLeft size={16}/></a></div>
