@@ -75,6 +75,8 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
   const [providerLocation, setProviderLocation] = useState('Chuka')
   const [providerLat, setProviderLat] = useState<number|null>(null)
   const [providerLng, setProviderLng] = useState<number|null>(null)
+  const [providerLogoFile, setProviderLogoFile] = useState<File|null>(null)
+  const [providerLogoPreview, setProviderLogoPreview] = useState('')
   const [serviceTitle, setServiceTitle] = useState('')
   const [serviceDescription, setServiceDescription] = useState('')
   const [serviceCategory, setServiceCategory] = useState('Laundry & Cleaning')
@@ -104,7 +106,7 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
     setServices(((serviceResult.data || []) as Service[]).filter(s=>map.has(s.provider_id)).map(s=>({...s,provider:map.get(s.provider_id)!})))
     if (mine) {
       setProviderType(mine.provider_type); setProviderName(mine.display_name); setProviderDescription(mine.description)
-      setProviderCategory(mine.category); setProviderLocation(mine.location); setProviderLat(mine.latitude); setProviderLng(mine.longitude)
+      setProviderCategory(mine.category); setProviderLocation(mine.location); setProviderLat(mine.latitude); setProviderLng(mine.longitude); setProviderLogoPreview(mine.logo_url || '')
     }
     setLoading(false)
   }
@@ -128,7 +130,16 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
     if(!wa){setError('Add a valid WhatsApp number in your Soko contact settings first.');return}
     if(providerName.trim().length<2){setError('Enter a store or provider name.');return}
     setProfileSaving(true);setError('')
-    const values={owner_id:user.uid,provider_type:providerType,display_name:providerName.trim(),description:providerDescription.trim(),category:providerCategory,location:providerLocation.trim()||'Chuka',whatsapp:wa,phone:normalizePhone(phone),latitude:providerLat,longitude:providerLng,status:'active'}
+    let logoUrl=myProvider?.logo_url??null
+    if(providerLogoFile){
+      if(!['image/jpeg','image/png','image/webp'].includes(providerLogoFile.type)||providerLogoFile.size>5*1024*1024){setError('Choose a JPG, PNG or WebP logo smaller than 5 MB.');setProfileSaving(false);return}
+      const ext=providerLogoFile.type==='image/png'?'png':providerLogoFile.type==='image/webp'?'webp':'jpg'
+      const path=user.uid + '/store-' + crypto.randomUUID() + '.' + ext
+      const upload=await supabase.storage.from('soko-listing-images').upload(path,providerLogoFile,{contentType:providerLogoFile.type,upsert:false})
+      if(upload.error){setError(upload.error.message);setProfileSaving(false);return}
+      logoUrl=supabase.storage.from('soko-listing-images').getPublicUrl(path).data.publicUrl
+    }
+    const values={owner_id:user.uid,provider_type:providerType,display_name:providerName.trim(),description:providerDescription.trim(),category:providerCategory,location:providerLocation.trim()||'Chuka',whatsapp:wa,phone:normalizePhone(phone),logo_url:logoUrl,latitude:providerLat,longitude:providerLng,status:'active'}
     const result=myProvider
       ? await supabase.from('soko_provider_profiles').update(values).eq('id',myProvider.id).select('*').single()
       : await supabase.from('soko_provider_profiles').insert(values).select('*').single()
@@ -217,7 +228,7 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
     </div>
     {notice&&<div className="soko-service-notice">{notice}<button type="button" onClick={()=>setNotice('')}><X size={15}/></button></div>}
     {error&&<p className="soko-service-error" role="alert">{error}</p>}
-    {myProvider&&<div className="soko-my-store"><div><Store size={18}/><span><strong>{myProvider.display_name}</strong><small>{myProvider.provider_type==='business'?'Business storefront':'Individual service provider'} · {myServices.length} active service(s)</small></span></div><div><button type="button" className="soko-service-outline" onClick={()=>{setServiceLocation(myProvider.location);setShowServiceForm(true)}}><Plus size={14}/> Add listing</button></div></div>}
+    {myProvider&&<div className="soko-my-store"><div>{myProvider.logo_url?<img className="soko-store-avatar" src={myProvider.logo_url} alt=""/>:<Store size={18}/>}<span><strong>{myProvider.display_name}</strong><small>{myProvider.provider_type==='business'?'Business storefront':'Individual service provider'} · {myServices.length} active service(s)</small></span></div><div><button type="button" className="soko-service-outline" onClick={()=>{setServiceLocation(myProvider.location);setShowServiceForm(true)}}><Plus size={14}/> Add listing</button></div></div>}
     {loading?<div className="soko-service-empty">Loading businesses and services…</div>:visible.length?<div className="soko-service-grid">{visible.map(({item,distance},index)=><article className="soko-service-card" key={item.id}>
       <div className="soko-service-photo">{item.image_url?<img src={item.image_url} alt={item.title}/>:<div><Store size={30}/><span>{item.category}</span></div>}<span className="soko-service-quote">Request a quote</span></div>
       <div className="soko-service-card-body"><span className="soko-service-category">{item.category}</span><h3>{item.title}</h3><p>{item.description||'Contact this provider for service details.'}</p><div className="soko-service-provider"><strong>{item.provider.display_name}</strong><span>{item.provider.provider_type==='business'?'Business':'Independent provider'}</span></div><div className="soko-service-meta"><span><MapPin size={13}/>{item.location}</span>{distance!==null&&<span>{distance.toFixed(1)} km away</span>}</div><div className="soko-service-card-actions"><a href={waLink(item)} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Enquire on WhatsApp</a>{item.owner_id===user.uid&&<><button type="button" title="Edit listing" onClick={()=>startEditService(item)}><Pencil size={15}/></button>{item.status==='active'?<button type="button" title="Pause listing" onClick={()=>void changeServiceStatus(item,'paused')}><Pause size={15}/></button>:<button type="button" title="Activate listing" onClick={()=>void changeServiceStatus(item,'active')}><Play size={15}/></button>}<button type="button" title="Delete listing" onClick={()=>void deleteService(item)}><Trash2 size={15}/></button></>}<button type="button" title="Report listing" onClick={()=>{setReporting(item.provider_id);setReportReason('')}}><Flag size={15}/></button></div>
@@ -229,6 +240,7 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
       <label>{providerType==='business'?'Business / store name':'Your provider name'}<input value={providerName} onChange={e=>setProviderName(e.target.value)} minLength={2} maxLength={120} required placeholder="e.g. FreshFold Laundry"/></label>
       <label>About your store or services<textarea value={providerDescription} onChange={e=>setProviderDescription(e.target.value)} maxLength={2000} rows={3} placeholder="Describe what you offer and what makes your service useful."/></label>
       <label>Main category<select value={providerCategory} onChange={e=>setProviderCategory(e.target.value)}>{SERVICE_CATEGORIES.map(x=><option key={x}>{x}</option>)}</select></label>
+      <label className="soko-service-file"><ImagePlus size={17}/> Store logo (optional)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0]||null;setProviderLogoFile(file);if(file)setProviderLogoPreview(URL.createObjectURL(file))}}/></label>{providerLogoPreview&&<img className="soko-provider-logo-preview" src={providerLogoPreview} alt="Store logo preview"/>}
       <label>Location / area served<input value={providerLocation} onChange={e=>setProviderLocation(e.target.value)} maxLength={120} placeholder="e.g. Ndagani, Chuka" required/></label>
       <button className="soko-service-outline" type="button" onClick={()=>captureLocation('provider')} disabled={locating}><Navigation size={15}/> Use my current location</button>
       <small>Location access is optional. It helps nearby students find you first.</small>
