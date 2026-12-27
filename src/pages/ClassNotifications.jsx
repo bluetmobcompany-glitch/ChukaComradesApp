@@ -40,6 +40,7 @@ function classLabel(item, units) {
 
 export default function ClassNotifications({ supabase, user, scope, timetable, assessments, units }) {
   const [notifications, setNotifications] = useState([])
+  const [clock, setClock] = useState(Date.now())
   const [preferences, setPreferences] = useState(DEFAULTS)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -54,7 +55,7 @@ export default function ClassNotifications({ supabase, user, scope, timetable, a
     const weekday = DAYS.indexOf(p.weekday)
     return timetable.filter(item => Number(item.day_of_week) === (weekday === 0 ? 7 : weekday))
       .sort((a,b) => a.starts_at.localeCompare(b.starts_at))
-  }, [timetable])
+  }, [timetable, clock])
 
   async function loadNotifications() {
     if (!user?.uid || !supabase) return
@@ -84,7 +85,7 @@ export default function ClassNotifications({ supabase, user, scope, timetable, a
   useEffect(() => {
     let active = true
     Promise.all([loadNotifications(), loadPreferences()]).finally(() => { if (active) setLoading(false) })
-    const poll = window.setInterval(() => { if (active) loadNotifications() }, 45000)
+    const poll = window.setInterval(() => { if (active) { setClock(Date.now()); loadNotifications() } }, 45000)
     return () => { active = false; window.clearInterval(poll) }
   }, [user?.uid, scope?.faculty, scope?.course, scope?.year_of_study, scope?.semester])
 
@@ -97,7 +98,7 @@ export default function ClassNotifications({ supabase, user, scope, timetable, a
       const nowMinutes = Number(p.hour) * 60 + Number(p.minute)
       const storagePrefix = `chuka-class-reminder:${user.uid}:`
       const dailyAt = clockMinutes(preferences.daily_reminder_time)
-      if (preferences.daily_summary_enabled && today.length && nowMinutes >= dailyAt && nowMinutes < dailyAt + 30) {
+      if (preferences.browser_notifications_enabled && preferences.daily_summary_enabled && today.length && nowMinutes >= dailyAt && nowMinutes < dailyAt + 720) {
         const key = storagePrefix + 'daily:' + todayKey
         if (!firedReminders.current.has(key)) {
           firedReminders.current.add(key)
@@ -110,7 +111,7 @@ export default function ClassNotifications({ supabase, user, scope, timetable, a
           } catch {}
         }
       }
-      if (preferences.lesson_reminders_enabled) {
+      if (preferences.browser_notifications_enabled && preferences.lesson_reminders_enabled) {
         today.forEach(item => {
           const start = clockMinutes(item.starts_at)
           if (start - nowMinutes === Number(preferences.lesson_lead_minutes)) {
@@ -127,7 +128,7 @@ export default function ClassNotifications({ supabase, user, scope, timetable, a
           }
         })
       }
-      if (preferences.assessment_reminders_enabled) {
+      if (preferences.browser_notifications_enabled && preferences.assessment_reminders_enabled) {
         assessments.forEach(item => {
           const eventDate = item.assessment_date
           const eventTime = item.starts_at?.slice(0,5) || '09:00'
