@@ -244,7 +244,7 @@ export default function LandlordDashboardPage() {
         area,
         landmark: landmark.trim(),
         image_paths: [...existingHostelImages, ...uploadedPaths],
-        status: 'approved'
+        ...(editingHostel ? {} : { status: 'approved' })
       }
       const query = editingHostel
         ? supabase.from('landlord_hostels').update(values).eq('id', hostelId).eq('landlord_id', user.uid)
