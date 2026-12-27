@@ -142,7 +142,7 @@ begin
 
   if tg_op = 'DELETE' then return old; else return new; end if;
 end;
-$;
+$class_notify$;
 revoke all on function public.notify_class_members_of_change() from public, anon, authenticated;
 
 drop trigger if exists notify_class_announcement_change on public.class_announcements;
