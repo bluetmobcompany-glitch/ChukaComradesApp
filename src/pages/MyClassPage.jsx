@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import ClassRepTools from './ClassRepTools'
+import ClassAssignments from './ClassAssignments'
 import { ArrowDownToLine, BookOpen, CalendarDays, ChevronRight, Clock3, FileText, GraduationCap, LibraryBig, Megaphone, Plus, UploadCloud } from 'lucide-react'
 
 const RESOURCE_CATEGORIES = ['Notes', 'Past papers', 'CATs', 'Practicals', 'Assignments']
@@ -123,7 +125,7 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
 
   return <section className="myclass-shell">
     <div className="myclass-topline"><div><span className="myclass-eyebrow">CHUKA COMRADES · ACADEMICS</span><h1>My Class</h1><p>Your academic space, organised around your current class.</p></div><div className="myclass-student-chip"><span>{(profile.full_name || 'S').slice(0,1).toUpperCase()}</span><div><strong>{profile.full_name}</strong><small>{profile.registration_number}</small></div></div></div>
-    <div className="myclass-class-card"><div className="myclass-class-icon"><GraduationCap size={25}/></div><div><span>YOUR CLASS</span><h2>{profile.course}</h2><p>{profile.faculty} · Year {profile.year_of_study} · Semester {profile.semester}</p></div><div className="myclass-class-status">{data.representative ? 'Verified class representative' : profile.is_class_rep ? 'Class rep verification pending' : 'Student member'}</div></div>
+    <div className="myclass-class-card"><div className="myclass-class-icon"><GraduationCap size={25}/></div><div><span>YOUR CLASS</span><h2>{profile.course}</h2><p>{profile.faculty} · Year {profile.year_of_study} · Semester {profile.semester}</p></div><div className="myclass-class-status">{data.representative ? 'Class representative' : 'Student member'}</div></div>
     <nav className="myclass-tabs" aria-label="My Class sections">
       <a className={view === 'home' ? 'is-active' : ''} href="#/my-class"><GraduationCap size={17}/> Home</a>
       <a className={view === 'library' ? 'is-active' : ''} href="#/my-class/library"><LibraryBig size={17}/> Library <span>{data.resources.length}</span></a>
@@ -133,7 +135,7 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     {loading ? <div className="myclass-loading">Loading your class…</div> : view === 'library' ? <div className="myclass-library">
       <div className="myclass-section-heading"><div><span>ACADEMIC RESOURCES</span><h2>Class Library</h2><p>Study materials shared with your class, grouped by unit.</p></div>{data.representative && <button type="button" className="myclass-primary-btn" onClick={()=>setUploadOpen(open=>!open)}><Plus size={17}/> Upload resource</button>}</div>
       {uploadOpen && <form className="myclass-upload-form" onSubmit={uploadResource}>
-        <div className="myclass-form-heading"><UploadCloud size={20}/><div><strong>Add a class resource</strong><small>Only verified class representatives can publish.</small></div></div>
+        <div className="myclass-form-heading"><UploadCloud size={20}/><div><strong>Add a class resource</strong><small>Class representatives can publish and manage class resources.</small></div></div>
         <label>Unit<select value={draft.unit_id} onChange={e=>setDraft(v=>({...v,unit_id:e.target.value}))} required><option value="">Choose unit</option>{data.units.map(unit=><option key={unit.id} value={unit.id}>{unit.unit_code} · {unit.unit_name}</option>)}</select></label>
         <label>Resource type<select value={draft.category} onChange={e=>setDraft(v=>({...v,category:e.target.value}))}>{RESOURCE_CATEGORIES.map(category=><option key={category}>{category}</option>)}</select></label>
         <label>Title<input value={draft.title} onChange={e=>setDraft(v=>({...v,title:e.target.value}))} maxLength={180} placeholder="e.g. Topic 1 lecture notes" required/></label>
@@ -146,7 +148,7 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
         <div className="myclass-library-filters"><label>Unit<select value={selectedUnit} onChange={e=>setSelectedUnit(e.target.value)}><option value="all">All units</option>{data.units.map(unit=><option key={unit.id} value={unit.id}>{unit.unit_code}</option>)}</select></label><label>Resource type<select value={selectedCategory} onChange={e=>setSelectedCategory(e.target.value)}><option value="all">All resources</option>{RESOURCE_CATEGORIES.map(category=><option key={category}>{category}</option>)}</select></label></div>
         <div className="myclass-unit-groups">{resourcesByUnit.map(unit=><article className="myclass-unit-card" key={unit.id}><div className="myclass-unit-heading"><span className="myclass-unit-code">{unit.unit_code}</span><div><h3>{unit.unit_name}</h3><small>{unit.resources.length} resource{unit.resources.length===1?'':'s'}</small></div></div>{unit.resources.length ? <div className="myclass-resource-list">{unit.resources.map(resource=><div className="myclass-resource-row" key={resource.id}><span className="myclass-resource-icon"><FileText size={18}/></span><div className="myclass-resource-copy"><strong>{resource.title}</strong><small>{resource.category}{resource.academic_year ? ` · ${resource.academic_year}` : ''}{resource.description ? ` · ${resource.description}` : ''}</small></div><button type="button" aria-label={`Download ${resource.title}`} onClick={()=>downloadResource(resource)}><ArrowDownToLine size={18}/></button></div>)}</div> : <p className="myclass-no-resources">No resources in this unit yet.</p>}</article>)}</div>
       </>}
-      {!data.representative && <p className="myclass-rep-note">{profile.is_class_rep ? 'Your profile identifies you as a class representative, but publishing access is enabled only after your role is verified.' : 'Only verified class representatives can upload or manage class resources. Students can browse and download shared materials.'}</p>}
+      {!data.representative && <p className="myclass-rep-note">{profile.is_class_rep ? 'Your class representative access activates automatically from your student profile selection.' : 'Only the class representative can upload or manage class resources. Students can browse and download shared materials.'}</p>}
     </div> : <div className="myclass-home-grid">
       <div className="myclass-main-column">
         <section className="myclass-panel"><div className="myclass-panel-heading"><div><CalendarDays size={19}/><h2>Class timetable</h2></div><span>{data.timetable.length} sessions</span></div>
