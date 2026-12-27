@@ -26,6 +26,8 @@ export default function LandlordDashboardPage() {
   const [hostelsLoading, setHostelsLoading] = useState(false)
   const [signedImages, setSignedImages] = useState({})
   const [showForm, setShowForm] = useState(false)
+  const [editingHostel, setEditingHostel] = useState(null)
+  const [existingHostelImages, setExistingHostelImages] = useState([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -152,8 +154,8 @@ export default function LandlordDashboardPage() {
 
   function chooseImages(event) {
     const selected = Array.from(event.target.files ?? [])
-    if (selected.length + images.length > 2) {
-      setError('You can add a maximum of two hostel images.')
+    if (selected.length + images.length + existingHostelImages.length > 2) {
+      setError('A hostel can have a maximum of two photos in total. Remove an existing photo before adding another.')
       event.target.value = ''
       return
     }
@@ -181,7 +183,23 @@ export default function LandlordDashboardPage() {
     setCustomArea('')
     setLandmark('')
     setImages([])
+    setExistingHostelImages([])
+    setEditingHostel(null)
     setError('')
+  }
+
+  function openEditHostel(hostel) {
+    setEditingHostel(hostel)
+    setName(hostel.name || '')
+    setLatitude(hostel.latitude ?? null)
+    setLongitude(hostel.longitude ?? null)
+    setAreaChoice(AREAS.includes(hostel.area) ? hostel.area : 'Custom')
+    setCustomArea(AREAS.includes(hostel.area) ? '' : (hostel.area || ''))
+    setLandmark(hostel.landmark || '')
+    setExistingHostelImages(hostel.image_paths ?? [])
+    setImages([])
+    setLocationMessage('')
+    setError(''); setNotice(''); setShowForm(true)
   }
 
   async function submitHostel(event) {
@@ -202,7 +220,7 @@ export default function LandlordDashboardPage() {
     }
 
     setSaving(true)
-    const hostelId = crypto.randomUUID()
+    const hostelId = editingHostel?.id || crypto.randomUUID()
     const uploadedPaths = []
     try {
       for (let index = 0; index < images.length; index += 1) {
@@ -225,12 +243,16 @@ export default function LandlordDashboardPage() {
         longitude,
         area,
         landmark: landmark.trim(),
-        image_paths: uploadedPaths,
+        image_paths: [...existingHostelImages, ...uploadedPaths],
         status: 'approved'
       }
-      const { data, error: insertError } = await supabase.from('landlord_hostels').insert(values).select().single()
-      if (insertError) throw insertError
-      setHostels(current => [data, ...current])
+      const query = editingHostel
+        ? supabase.from('landlord_hostels').update(values).eq('id', hostelId).eq('landlord_id', user.uid)
+        : supabase.from('landlord_hostels').insert(values)
+      const { data, error: saveError } = await query.select().single()
+      if (saveError) throw saveError
+      if (editingHostel) setHostels(current => current.map(item => item.id === data.id ? data : item))
+      else setHostels(current => [data, ...current])
       if (uploadedPaths.length) {
         const signed = await Promise.all(uploadedPaths.map(async path => {
           const { data: signedData } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600)
@@ -240,7 +262,7 @@ export default function LandlordDashboardPage() {
       }
       resetForm()
       setShowForm(false)
-      setNotice('Your hostel is now published and publicly visible. You can add room types and individual room numbers in the next step.')
+      setNotice(editingHostel ? 'Hostel details updated. Its room types, individual rooms and listing payments were not changed.' : 'Your hostel is now published and publicly visible. You can add room types and individual room numbers in the next step.')
     } catch (e) {
       if (uploadedPaths.length) await supabase.storage.from(BUCKET).remove(uploadedPaths)
       setError(e.message || 'We could not save this hostel. Please try again.')
@@ -290,7 +312,7 @@ export default function LandlordDashboardPage() {
       {error && !showForm && <div className="lhd-error" role="alert">{error}</div>}
 
       {showForm && <section className="lhd-form-card">
-        <div className="lhd-form-heading"><div><span className="lhd-eyebrow">NEW PROPERTY</span><h2>Add a hostel</h2><p>Enter the hostel's identity and exact location. Room types and room numbers are added separately.</p></div><button className="lhd-icon-button" type="button" onClick={() => { setShowForm(false); resetForm() }} aria-label="Close form"><X size={19}/></button></div>
+        <div className="lhd-form-heading"><div><span className="lhd-eyebrow">{editingHostel ? 'EDIT PROPERTY' : 'NEW PROPERTY'}</span><h2>{editingHostel ? 'Edit hostel details' : 'Add a hostel'}</h2><p>Update this hostel's information independently. Existing room types and individual room records will not be modified.</p></div><button className="lhd-icon-button" type="button" onClick={() => { setShowForm(false); resetForm() }} aria-label="Close form"><X size={19}/></button></div>
         <form className="lhd-form" onSubmit={submitHostel}>
           <label className="lhd-field lhd-full">Hostel name<input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Sunrise Hostel" maxLength={120} required/></label>
 
@@ -308,14 +330,15 @@ export default function LandlordDashboardPage() {
           <div className="lhd-upload-section lhd-full">
             <div><strong><ImagePlus size={18}/> Cover / environment photos</strong><p>Add up to two clear photos showing the hostel exterior or general environment.</p></div>
             <div className="lhd-image-grid">
-              {previews.map((url, index) => <div className="lhd-image-preview" key={url}><img src={url} alt={index === 0 ? 'Hostel cover preview' : 'Hostel environment preview'}/><span>{index === 0 ? 'Cover image' : 'Environment image'}</span><button type="button" onClick={() => removeImage(index)} aria-label="Remove image"><X size={15}/></button></div>)}
-              {images.length < 2 && <label className="lhd-upload-tile"><UploadCloud size={23}/><b>Add photo</b><small>{images.length}/2 selected · JPG, PNG or WebP</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={chooseImages}/></label>}
+              {existingHostelImages.map((path, index) => <div className="lhd-image-preview" key={path}><img src={signedImages[path] || supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl} alt={index === 0 ? 'Current hostel cover' : 'Current hostel environment'}/><span>{index === 0 ? 'Current cover' : 'Current photo'}</span><button type="button" onClick={() => setExistingHostelImages(current => current.filter(item => item !== path))} aria-label="Remove current photo"><X size={15}/></button></div>)}
+              {previews.map((url, index) => <div className="lhd-image-preview" key={url}><img src={url} alt="New hostel photo preview"/><span>New photo</span><button type="button" onClick={() => removeImage(index)} aria-label="Remove image"><X size={15}/></button></div>)}
+              {images.length + existingHostelImages.length < 2 && <label className="lhd-upload-tile"><UploadCloud size={23}/><b>Add photo</b><small>{images.length + existingHostelImages.length}/2 selected · JPG, PNG or WebP</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={chooseImages}/></label>}
             </div>
             <small className="lhd-upload-note">Maximum 2 images · 10 MB each. These are public listing photos.</small>
           </div>
 
           {error && <div className="lhd-error lhd-full" role="alert">{error}</div>}
-          <div className="lhd-form-actions lhd-full"><button type="button" className="lhd-secondary" onClick={() => { setShowForm(false); resetForm() }} disabled={saving}>Cancel</button><button type="submit" className="lhd-primary" disabled={saving}>{saving ? 'Saving hostel…' : 'Save hostel'}</button></div>
+          <div className="lhd-form-actions lhd-full"><button type="button" className="lhd-secondary" onClick={() => { setShowForm(false); resetForm() }} disabled={saving}>Cancel</button><button type="submit" className="lhd-primary" disabled={saving}>{saving ? 'Saving hostel…' : editingHostel ? 'Save changes' : 'Save hostel'}</button></div>
         </form>
       </section>}
 
@@ -325,7 +348,7 @@ export default function LandlordDashboardPage() {
       {hostels.length > 0 && <section className="lhd-hostel-grid" aria-label="Your hostels">
         {hostels.map(hostel => <article className="lhd-hostel-card" key={hostel.id}>
           {hostel.image_paths?.[0] && signedImages[hostel.image_paths[0]] ? <img className="lhd-hostel-cover" src={signedImages[hostel.image_paths[0]]} alt={hostel.name}/> : <div className="lhd-hostel-cover lhd-hostel-placeholder"><Building2 size={30}/></div>}
-          <div className="lhd-hostel-content"><div className="lhd-hostel-top"><span className={'lhd-pill lhd-pill-' + hostel.status}>{formatStatus(hostel.status)}</span><small>{new Date(hostel.submitted_at).toLocaleDateString()}</small></div><h2>{hostel.name}</h2><p><MapPin size={15}/>{hostel.area} · {hostel.landmark}</p><div className="lhd-hostel-footer"><a href={`https://www.openstreetmap.org/?mlat=${hostel.latitude}&mlon=${hostel.longitude}#map=18/${hostel.latitude}/${hostel.longitude}`} target="_blank" rel="noreferrer">View location ↗</a><span>{hostel.image_paths?.length ?? 0} / 2 photos</span><button type="button" onClick={() => setRoomHostel(hostel)}>Manage rooms <ChevronRight size={13}/></button></div></div>
+          <div className="lhd-hostel-content"><div className="lhd-hostel-top"><span className={'lhd-pill lhd-pill-' + hostel.status}>{formatStatus(hostel.status)}</span><small>{new Date(hostel.submitted_at).toLocaleDateString()}</small></div><h2>{hostel.name}</h2><p><MapPin size={15}/>{hostel.area} · {hostel.landmark}</p><div className="lhd-hostel-footer"><a href={`https://www.openstreetmap.org/?mlat=${hostel.latitude}&mlon=${hostel.longitude}#map=18/${hostel.latitude}/${hostel.longitude}`} target="_blank" rel="noreferrer">View location ↗</a><span>{hostel.image_paths?.length ?? 0} / 2 photos</span><button type="button" onClick={() => openEditHostel(hostel)}>Edit hostel</button><button type="button" onClick={() => setRoomHostel(hostel)}>Manage rooms <ChevronRight size={13}/></button></div></div>
         </article>)}
       </section>}
       <div className="lhd-next-step"><ShieldCheck size={18}/><span><b>Room management is ready</b><small>Open any hostel above to add room types, media, pricing and individually numbered rooms.</small></span></div>
