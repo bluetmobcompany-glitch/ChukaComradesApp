@@ -14,3 +14,26 @@
 @media(max-width:980px){.city-workspace{grid-template-columns:1fr}.city-side-panel{display:grid;grid-template-columns:1fr 1fr;gap:12px}.city-panel-heading{grid-column:1/-1}.city-location-list{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.city-location-detail{margin:0}.city-map-note{align-self:center;margin:0;padding:10px}}
 @media(max-width:620px){.city-page{padding:16px 12px}.city-topbar{gap:8px;padding-bottom:14px}.city-back{width:38px;min-width:38px;padding:0;justify-content:center}.city-back span{display:none}.city-title strong{font-size:11px}.city-title small{font-size:8px}.city-user{max-width:46%;padding:5px 7px}.city-user strong{max-width:115px;font-size:10px}.city-user small{max-width:115px;font-size:9px}.city-avatar{width:32px;height:32px}.city-intro{display:block;padding:22px 0 16px}.city-intro h1{letter-spacing:-1px}.city-preview-pill{margin-top:13px}.city-map-toolbar{padding:12px}.city-map-canvas{padding:7px}.city-map-caption{gap:10px;font-size:9px}.city-side-panel{display:flex;padding:13px}.city-location-list{grid-template-columns:1fr 1fr}.city-location-list button{padding:8px;gap:7px}.city-location-icon{width:30px;height:30px}.city-location-list strong{font-size:10px}.city-location-list small{font-size:9px}.city-map-note{margin-top:12px}.city-footer{font-size:8px;letter-spacing:.55px}.city-footer span:last-child{display:none}}
 @media(prefers-reduced-motion:reduce){.city-back,.city-location-list button,.city-gate-card>a{transition:none}}
+
+
+/* Chuka City story-led opening screen */
+.city-story-landing{position:relative;isolation:isolate;min-height:100svh;display:grid;place-items:center;overflow:hidden;padding:42px 22px;background:radial-gradient(ellipse at 15% 18%,#d8eddf 0%,transparent 38%),radial-gradient(ellipse at 88% 82%,#d8e9df 0%,transparent 35%),linear-gradient(145deg,#f7faf6 0%,#eaf3ec 48%,#f8faf7 100%);color:#173a26;font-family:'DM Sans',sans-serif}
+.city-story-landing:before,.city-story-landing:after{content:"";position:absolute;z-index:-1;border:1px solid #b8d3c1;border-radius:50%;pointer-events:none}
+.city-story-landing:before{width:min(78vw,820px);aspect-ratio:1;right:-22%;top:-42%;box-shadow:0 0 0 38px #dcebe055,0 0 0 82px #dcebe033}
+.city-story-landing:after{width:min(54vw,560px);aspect-ratio:1;left:-25%;bottom:-35%;box-shadow:0 0 0 34px #dcebe055,0 0 0 72px #dcebe033}
+.city-story-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#f7faf6cc,transparent 70%)}
+.city-story-content{width:min(760px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(22px,5vw,56px) 18px}
+.city-story-eyebrow{display:inline-flex;align-items:center;gap:10px;color:#16836c;font-size:10px;font-weight:900;letter-spacing:2.6px}
+.city-story-eyebrow:before,.city-story-eyebrow:after{content:"";width:24px;height:1px;background:#8eb9a0}
+.city-story-content h1{margin:28px 0 0;font:900 clamp(38px,7.2vw,76px)/1.08 'Manrope',sans-serif;letter-spacing:-3.2px;color:#173a26}
+.city-story-content h1 em{font-style:normal;color:#16836c}
+.city-story-lead{margin:17px 0 0;color:#345d45;font:800 clamp(19px,3vw,27px) 'Manrope',sans-serif}
+.city-story-copy{max-width:610px;margin:15px 0 0;color:#64776b;font-size:clamp(13px,1.7vw,16px);line-height:1.9}
+.city-story-logo{display:block;width:clamp(78px,11vw,112px);height:clamp(78px,11vw,112px);object-fit:contain;margin:34px auto 24px;filter:drop-shadow(0 8px 16px #173a2618)}
+.city-story-play{display:inline-flex;align-items:center;justify-content:center;gap:17px;min-width:190px;min-height:58px;padding:0 28px;border:0;border-radius:999px;background:linear-gradient(135deg,#176b4b,#16836c);color:#fff;box-shadow:0 12px 28px #176b4b35;cursor:pointer;font:900 13px 'Manrope',sans-serif;letter-spacing:2px;transition:transform .18s,box-shadow .18s,filter .18s}
+.city-story-play:hover{transform:translateY(-3px);box-shadow:0 17px 34px #176b4b42;filter:brightness(1.05)}
+.city-story-play:focus-visible{outline:3px solid #7bbd9a;outline-offset:4px}
+.city-story-play-icon{display:grid;place-items:center;width:28px;height:28px;padding-left:2px;border-radius:50%;background:#ffffff25;font-size:11px}
+.city-story-footnote{margin-top:30px;color:#8a9b8f;font-size:9px;font-weight:900;letter-spacing:2px}
+@media(max-width:520px){.city-story-landing{padding:26px 16px}.city-story-content{padding:20px 8px}.city-story-content h1{letter-spacing:-1.8px;margin-top:23px}.city-story-copy{line-height:1.75}.city-story-logo{margin:28px auto 20px}.city-story-play{min-width:174px;min-height:54px}.city-story-desktop-break{display:none}}
+@media(prefers-reduced-motion:reduce){.city-story-play{transition:none}}
