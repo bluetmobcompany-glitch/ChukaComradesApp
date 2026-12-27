@@ -13,6 +13,7 @@ on:
       - feature/class-exam-cat-timetable
       - feature/academic-library-youtube-search
       - feature/in-app-academic-video-player
+      - fix/academic-videos-in-app-only
       - feature/class-reminders-notifications-rebased
   workflow_dispatch:
 
