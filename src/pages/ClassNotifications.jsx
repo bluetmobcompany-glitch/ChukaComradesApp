@@ -114,7 +114,7 @@ export default function ClassNotifications({ supabase, user, scope, timetable, a
       if (preferences.browser_notifications_enabled && preferences.lesson_reminders_enabled) {
         today.forEach(item => {
           const start = clockMinutes(item.starts_at)
-          if (start - nowMinutes === Number(preferences.lesson_lead_minutes)) {
+          if (start - nowMinutes <= Number(preferences.lesson_lead_minutes) && start - nowMinutes > Number(preferences.lesson_lead_minutes) - 2) {
             const key = storagePrefix + 'lesson:' + todayKey + ':' + item.id
             if (!firedReminders.current.has(key)) {
               firedReminders.current.add(key)
@@ -137,7 +137,7 @@ export default function ClassNotifications({ supabase, user, scope, timetable, a
           const unit = units.find(entry => entry.id === item.unit_id)
           const label = unit?.unit_code || item.title || item.assessment_type
           ;[1440, 60].forEach(lead => {
-            if (minutesUntil === lead) {
+            if (minutesUntil <= lead && minutesUntil > lead - 2) {
               const key = storagePrefix + 'assessment:' + item.id + ':' + lead
               if (!firedReminders.current.has(key)) {
                 firedReminders.current.add(key)
