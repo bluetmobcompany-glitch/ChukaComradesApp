@@ -224,35 +224,6 @@ with check (exists (select 1 from public.club_leadership l join public.clubs c o
   and l.can_manage_events and l.ends_at is null and c.status='active' and c.subscription_expires_at > now()));
 
 
-create schema if not exists private;
-create or replace function private.review_club_membership_application(p_application_id uuid,p_approved boolean)
-returns jsonb language plpgsql security definer set search_path = '' as $
-declare
-  a public.club_membership_applications%rowtype;
-  actor text := auth.jwt()->>'sub';
-begin
-  select * into a from public.club_membership_applications where id=p_application_id for update;
-  if not found then raise exception 'Membership application not found'; end if;
-  if not exists (
-    select 1 from public.club_leadership l join public.clubs c on c.id=l.club_id
-    where l.club_id=a.club_id and l.student_id=actor and l.can_manage_members
-      and l.ends_at is null and c.status='active' and c.subscription_expires_at > now()
-  ) then raise exception 'You do not have active permission to review this application'; end if;
-  if a.status<>'pending' then raise exception 'This application has already been reviewed'; end if;
-  update public.club_membership_applications set status=case when p_approved then 'approved' else 'rejected' end,
-    reviewed_at=now(),reviewed_by=actor where id=a.id;
-  if p_approved then
-    insert into public.club_memberships(club_id,student_id,status)
-    values(a.club_id,a.student_id,'active')
-    on conflict(club_id,student_id) do update set status='active',updated_at=now();
-  end if;
-  return jsonb_build_object('success',true,'status',case when p_approved then 'approved' else 'rejected' end);
-end;
-$;
-revoke all on function private.review_club_membership_application(uuid,boolean) from public,anon;
-grant usage on schema private to authenticated;
-grant execute on function private.review_club_membership_application(uuid,boolean) to authenticated;
-
 create policy club_payments_owner_read on public.club_payments for select to authenticated
 using (owner_id=(select auth.jwt()->>'sub'));
 
