@@ -254,6 +254,7 @@ export default function LandlordRoomManagement({ user, hostel, onBack }) {
         room_type_id: activeType.id,
         room_number: roomNumber.trim(),
         availability: roomAvailability,
+        availability_manual_override: roomAvailability,
         rent_override: roomRent === '' ? null : Number(roomRent),
         deposit_override: roomDeposit === '' ? null : Number(roomDeposit)
       }
@@ -305,7 +306,7 @@ export default function LandlordRoomManagement({ user, hostel, onBack }) {
 
   async function changeAvailability(room, availability) {
     setError(''); setNotice('')
-    const { data, error: updateError } = await supabase.from('hostel_rooms').update({ availability, updated_at: new Date().toISOString() }).eq('id', room.id).select().single()
+    const { data, error: updateError } = await supabase.from('hostel_rooms').update({ availability_manual_override: availability, updated_at: new Date().toISOString() }).eq('id', room.id).select().single()
     if (updateError) { setError(updateError.message || 'Could not update room availability.'); return }
     setRoomsByType(current => ({ ...current, [room.room_type_id]: (current[room.room_type_id] ?? []).map(item => item.id === room.id ? data : item) }))
     setNotice(`Room ${room.room_number} availability updated.`)
