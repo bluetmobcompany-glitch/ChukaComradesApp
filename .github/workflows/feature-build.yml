@@ -9,6 +9,7 @@ on:
       - feature/class-rep-management-assignment-tracker
       - feature/class-attachments-library-home
       - fix/library-show-all-units
+      - fix/mobile-class-card-auth-landing
   workflow_dispatch:
 
 permissions:
