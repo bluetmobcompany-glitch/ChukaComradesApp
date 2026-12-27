@@ -21,7 +21,7 @@ export default function ClassAssignments({supabase,user,profile,scope,units,isRe
   if(file && file.size>20*1024*1024){setBusy(false);setMessage('Files must be 20 MB or smaller.');return}
   const id=form.id||crypto.randomUUID(),previousPath=form.attachment_path||''
   const safe=file?.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-140)
-  const nextPath=file?user.uid+'/class-assignments/'+id+'/'+safe:previousPath
+  const nextPath=file?user.uid+'/class-assignments/'+id+'/'+crypto.randomUUID()+'-'+safe:previousPath
   const payload={...scope,id,unit_id:form.unit_id||null,title:form.title.trim(),description:form.description.trim(),due_at:new Date(form.due_at).toISOString(),attachment_url:form.attachment_url.trim(),attachment_path:nextPath,attachment_name:file?.name||form.attachment_name||'',created_by:user.uid,updated_at:new Date().toISOString()}
   const q=form.id?supabase.from('class_assignments').update(payload).eq('id',id):supabase.from('class_assignments').insert(payload)
   const {error}=await q
@@ -42,6 +42,8 @@ export default function ClassAssignments({supabase,user,profile,scope,units,isRe
  }
  async function remove(id){
   if(!window.confirm('Delete this assignment for the whole class?'))return
+  const item=items.find(x=>x.id===id)
+  if(item?.attachment_path){const {error:fileError}=await supabase.storage.from('class-library').remove([item.attachment_path]);if(fileError){setMessage(fileError.message);return}}
   const {error}=await supabase.from('class_assignments').delete().eq('id',id)
   setMessage(error?.message||'Assignment deleted.')
   if(!error)await load()
