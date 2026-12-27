@@ -1950,3 +1950,198 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .myclass-notification-empty{margin:0;padding:16px;text-align:center;color:#89969d;font-size:11px}
 .myclass-notification-message{margin:0;color:#147660;font-size:10px}
 @media(max-width:600px){.myclass-notification-settings{grid-template-columns:1fr}.myclass-notification-settings .myclass-reminder-time{grid-template-columns:1fr auto}.myclass-browser-notice{align-items:flex-start;flex-direction:column}.myclass-notification-actions .myclass-secondary-btn{flex:1}}
+
+
+/* Signed-out My Class landing: designed student sign-in and registration panel */
+.myclass-shell:has(.myclass-auth-entry){
+  min-height:calc(100vh - 84px);
+  display:grid;
+  place-items:center;
+  padding:clamp(24px,5vw,58px) 18px;
+  background:
+    radial-gradient(ellipse at 12% 8%,#e7f4ee 0,transparent 38%),
+    radial-gradient(ellipse at 90% 90%,#e9eefb 0,transparent 36%),
+    #f7f9fc;
+}
+.myclass-auth-entry{
+  box-sizing:border-box;
+  width:min(100%,510px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  margin:0 auto;
+  padding:clamp(25px,5vw,42px);
+  border:1px solid #e3eaf0;
+  border-radius:24px;
+  background:linear-gradient(155deg,#fff 0%,#fbfdfc 100%);
+  box-shadow:0 22px 65px #1c354515,0 3px 12px #1c354208;
+  color:#263747;
+  text-align:center;
+}
+.myclass-auth-entry>svg{
+  box-sizing:content-box;
+  width:34px;
+  height:34px;
+  padding:15px;
+  border:1px solid #d9ece2;
+  border-radius:18px;
+  background:linear-gradient(145deg,#eff8f2,#e5f1eb);
+  color:#147653;
+}
+.myclass-auth-entry .myclass-eyebrow{
+  margin-top:2px;
+  color:#16805c;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.5px;
+}
+.myclass-auth-entry h2{
+  margin:0;
+  color:#1d3040;
+  font:850 clamp(25px,4vw,32px)/1.16 'Manrope',sans-serif;
+  letter-spacing:-.9px;
+}
+.myclass-auth-entry>p{
+  max-width:390px;
+  margin:0 0 5px;
+  color:#687985;
+  font-size:13px;
+  line-height:1.7;
+}
+.myclass-auth-entry button{
+  font:750 13px 'DM Sans',sans-serif;
+  cursor:pointer;
+  transition:transform .16s,background .16s,border-color .16s,box-shadow .16s;
+}
+.myclass-auth-entry button:focus-visible{
+  outline:3px solid #73b69a;
+  outline-offset:3px;
+}
+.myclass-auth-entry .myclass-auth-google{
+  width:100%;
+  min-height:51px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  padding:0 18px;
+  border:1px solid #dce4e9;
+  border-radius:12px;
+  background:#fff;
+  color:#263747;
+  box-shadow:0 4px 12px #2437460b;
+}
+.myclass-auth-google strong{
+  display:grid;
+  width:25px;
+  height:25px;
+  place-items:center;
+  border:1px solid #e6e9ed;
+  border-radius:50%;
+  background:#fff;
+  color:#4285f4;
+  font:900 16px Arial,sans-serif;
+}
+.myclass-auth-entry .myclass-auth-google:hover:not(:disabled){
+  transform:translateY(-1px);
+  border-color:#c8d8e0;
+  box-shadow:0 8px 18px #24374612;
+}
+.myclass-auth-entry .myclass-auth-toggle{
+  width:100%;
+  min-height:49px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(105deg,#176b4b,#16835d);
+  color:#fff;
+  box-shadow:0 8px 18px #176b4b26;
+}
+.myclass-auth-entry .myclass-auth-toggle:hover:not(:disabled){
+  transform:translateY(-1px);
+  background:linear-gradient(105deg,#125b40,#126f50);
+  box-shadow:0 11px 22px #176b4b30;
+}
+.myclass-auth-entry .myclass-auth-text{
+  padding:7px 10px;
+  border:0;
+  background:transparent;
+  color:#167452;
+  font-size:12px;
+  font-weight:800;
+}
+.myclass-auth-entry .myclass-auth-text:hover{color:#0d5038;text-decoration:underline}
+.myclass-auth-entry button:disabled{cursor:wait;opacity:.65}
+.myclass-auth-form{
+  width:100%;
+  display:grid;
+  gap:13px;
+  margin-top:8px;
+  padding-top:19px;
+  border-top:1px solid #edf1f2;
+  text-align:left;
+}
+.myclass-auth-form>label{
+  display:grid;
+  gap:7px;
+  color:#435563;
+  font-size:11px;
+  font-weight:800;
+}
+.myclass-auth-form input{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:46px;
+  padding:0 12px;
+  border:1px solid #dce5e8;
+  border-radius:10px;
+  outline:none;
+  background:#fff;
+  color:#243746;
+  font:500 13px 'DM Sans',sans-serif;
+}
+.myclass-auth-form input:focus{
+  border-color:#5aab87;
+  box-shadow:0 0 0 3px #16835d18;
+}
+.myclass-auth-form label>span{display:flex;align-items:center;gap:8px}
+.myclass-auth-form label>span input{flex:1}
+.myclass-auth-form label>span button{
+  min-height:36px;
+  padding:0 10px;
+  border:1px solid #e0e8e9;
+  border-radius:8px;
+  background:#f8faf9;
+  color:#527064;
+  font-size:10px;
+}
+.myclass-auth-form .myclass-auth-submit{
+  min-height:47px;
+  border:0;
+  border-radius:10px;
+  background:#176b4b;
+  color:#fff;
+}
+.myclass-auth-form>p{
+  margin:0;
+  color:#687985;
+  font-size:11px;
+  line-height:1.6;
+}
+.myclass-auth-form>p[role=alert]{color:#b43e35}
+.myclass-auth-form>p[role=status]{color:#167452}
+.myclass-auth-form>p button{
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#167452;
+  font-size:11px;
+  font-weight:850;
+}
+@media(max-width:480px){
+  .myclass-shell:has(.myclass-auth-entry){min-height:calc(100dvh - 64px);padding:24px 13px}
+  .myclass-auth-entry{gap:12px;padding:25px 20px;border-radius:19px}
+  .myclass-auth-entry h2{font-size:25px}
+  .myclass-auth-entry>p{font-size:12px}
+}

@@ -277,3 +277,35 @@
   .soko-hero-mark{width:88px;height:88px;right:-25px}
   .soko-search input{font-size:9px}
 }
+
+
+/* Correct the hero's content-box overflow and keep it proportional on desktop and mobile. */
+.soko-page{overflow-x:clip}
+.soko-hero{
+  box-sizing:border-box;
+  width:min(calc(100% - 40px),1220px);
+  min-height:360px;
+  margin:22px auto 0;
+  padding:34px clamp(24px,4vw,48px) 76px;
+}
+.soko-hero-copy{max-width:590px}
+.soko-hero h1{font-size:clamp(36px,4.5vw,56px);letter-spacing:-2.2px}
+.soko-hero-mark{width:205px;height:205px;right:9%}
+.soko-search{left:clamp(20px,4vw,48px);right:clamp(20px,4vw,48px);bottom:15px}
+@media(max-width:760px){
+  .soko-hero{
+    box-sizing:border-box;
+    width:calc(100% - 24px);
+    min-height:315px;
+    margin:13px auto 0;
+    padding:25px 19px 74px;
+  }
+  .soko-hero-mark{width:112px;height:112px;right:-28px}
+  .soko-search{left:13px;right:13px;bottom:11px}
+}
+@media(max-width:520px){
+  .soko-hero{min-height:300px;padding:22px 16px 71px}
+}
+@media(max-width:380px){
+  .soko-hero{min-height:286px;padding:20px 14px 68px}
+}
