@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { Building2, CheckCircle2, ChevronRight, Clock3, CreditCard, ImagePlus, LocateFixed, MapPin, Plus, RefreshCw, ShieldCheck, UploadCloud, Users, X } from 'lucide-react'
+import { Building2, CalendarClock, CheckCircle2, ChevronRight, Clock3, CreditCard, ImagePlus, LocateFixed, MapPin, Plus, RefreshCw, ShieldCheck, UploadCloud, Users, X } from 'lucide-react'
 import { auth, firebaseReady } from '../lib/firebase.js'
 import { supabase, supabaseReady } from '../lib/supabase.js'
 import './landlord-dashboard.css'
 import LandlordRoomManagement from './LandlordRoomManagement.jsx'
 import LandlordWorkspaceSections from './LandlordWorkspaceSections.jsx'
+import LandlordBookingsVisits from './LandlordBookingsVisits.jsx'
 
 const BUCKET = 'hostel-images'
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024
@@ -287,6 +288,7 @@ export default function LandlordDashboardPage() {
         <button className={activeWorkspace==='hostels'?'active':''} onClick={()=>setActiveWorkspace('hostels')}><Building2 size={18}/> My hostels</button>
         <button className={activeWorkspace==='payments'?'active':''} onClick={()=>setActiveWorkspace('payments')}><CreditCard size={18}/> Payment details</button>
         <button className={activeWorkspace==='tenants'?'active':''} onClick={()=>setActiveWorkspace('tenants')}><Users size={18}/> Students & tenants</button>
+        <button className={activeWorkspace==='bookings'?'active':''} onClick={()=>setActiveWorkspace('bookings')}><CalendarClock size={18}/> Bookings & visits</button>
         <a href="#/landlord-setup"><ShieldCheck size={18}/> Profile & verification</a>
       </nav>
       <div className="lhd-sidebar-footer"><ShieldCheck size={17}/><span><b>Verified landlord</b><small>Manage your properties and residents.</small></span></div>
@@ -297,7 +299,7 @@ export default function LandlordDashboardPage() {
       <div className="lhd-account"><span>{profile.full_name || user.email}</span><a href="#/landlord-setup">Profile & verification</a></div>
     </header>
     <main className="lhd-main">
-      {activeWorkspace === 'payments' || activeWorkspace === 'tenants' ? <LandlordWorkspaceSections section={activeWorkspace} user={user} hostels={hostels}/> : activeWorkspace === 'overview' ? <div className="lhd-overview-shortcut"><h1>Welcome, {profile.full_name || 'Landlord'}</h1><p>Manage your hostels, room listings, payment instructions and student residents.</p><div className="lhd-overview-actions"><button onClick={()=>setActiveWorkspace('hostels')}>Manage hostels</button><button onClick={()=>setActiveWorkspace('payments')}>Set up payment details</button><button onClick={()=>setActiveWorkspace('tenants')}>Manage students</button></div></div> : <>
+      {activeWorkspace === 'bookings' ? <LandlordBookingsVisits user={user} hostels={hostels}/> : activeWorkspace === 'payments' || activeWorkspace === 'tenants' ? <LandlordWorkspaceSections section={activeWorkspace} user={user} hostels={hostels}/> : activeWorkspace === 'overview' ? <div className="lhd-overview-shortcut"><h1>Welcome, {profile.full_name || 'Landlord'}</h1><p>Manage your hostels, room listings, payment instructions and student residents.</p><div className="lhd-overview-actions"><button onClick={()=>setActiveWorkspace('hostels')}>Manage hostels</button><button onClick={()=>setActiveWorkspace('payments')}>Set up payment details</button><button onClick={()=>setActiveWorkspace('tenants')}>Manage students</button></div></div> : <>
       <div className="lhd-page-heading">
         <div><span className="lhd-eyebrow">PROPERTY MANAGEMENT</span><h1>My hostels</h1><p>Manage all your hostels from one landlord account.</p></div>
         <button className="lhd-primary" type="button" onClick={() => { setShowForm(true); setNotice(''); setError('') }}><Plus size={18}/> Add hostel</button>
