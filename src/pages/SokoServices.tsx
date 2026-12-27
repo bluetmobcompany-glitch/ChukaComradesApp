@@ -89,7 +89,7 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
     setLoading(true); setError('')
     const [providerResult, serviceResult, mineResult] = await Promise.all([
       supabase.from('soko_provider_profiles').select('*').eq('status','active').order('created_at',{ascending:false}).limit(150),
-      supabase.from('soko_service_listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(300),
+      supabase.from('soko_service_listings').select('*').or(`status.eq.active,owner_id.eq.${user.uid}`).order('created_at',{ascending:false}).limit(300),
       supabase.from('soko_provider_profiles').select('*').eq('owner_id',user.uid).maybeSingle()
     ])
     if (providerResult.error || serviceResult.error || mineResult.error) {
