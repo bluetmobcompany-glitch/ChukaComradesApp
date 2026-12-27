@@ -292,18 +292,19 @@ export default function LandlordRoomManagement({ user, hostel, onBack }) {
 
   if (activeType) {
     const rooms = roomsByType[activeType.id] ?? []
+    const hostelRoomCount = Object.values(roomsByType).reduce((total, roomList) => total + roomList.length, 0)
     const photos = activeType.image_paths ?? []
     return <div className="lrm-page">
       <header className="lrm-header"><button type="button" onClick={() => { setActiveType(null); setError(''); setNotice('') }}><ArrowLeft size={17}/> All room types</button><span>{hostel.name}</span></header>
       <main className="lrm-main">
-        <div className="lrm-heading"><div><span className="lrm-kicker">ROOM TYPE MANAGEMENT</span><h1>{activeType.name}</h1><p>{activeType.description || 'Manage the physical rooms belonging to this room type.'}</p></div><span className="lrm-count">{rooms.length} {rooms.length === 1 ? 'room' : 'rooms'}</span></div>
+        <div className="lrm-heading"><div><span className="lrm-kicker">ROOM TYPE MANAGEMENT</span><h1>{activeType.name}</h1><p>{activeType.description || 'Manage the physical rooms belonging to this room type.'}</p></div><span className="lrm-count"><b>{hostelRoomCount}</b> {hostelRoomCount === 1 ? 'individual room' : 'individual rooms'} total</span></div>
         <section className="lrm-type-summary">
           <div className="lrm-media-gallery">{photos.map(path => <img key={path} src={publicUrl(path)} alt={activeType.name}/>)}{activeType.video_path && <video src={publicUrl(activeType.video_path)} controls preload="metadata"/>}</div>
           <div className="lrm-price-grid"><div><small>Rent</small><strong>KSh {money(activeType.rent_amount)}</strong><span>per {activeType.rent_period}</span></div><div><small>Deposit</small><strong>{Number(activeType.deposit_amount) ? `KSh ${money(activeType.deposit_amount)}` : 'No deposit'}</strong><span>At move-in</span></div></div>
           <div className="lrm-summary-lists"><div><b>What's provided</b><p>{(activeType.provided_items ?? []).join(', ') || 'Not specified'}</p></div><div><b>Included in rent</b><p>{(activeType.included_in_rent ?? []).join(', ') || 'Nothing specified'}</p></div></div>
         </section>
         <section className="lrm-panel">
-          <div className="lrm-section-title"><div><h2>Individual rooms</h2><p>Add each physical room number separately.</p></div></div>
+          <div className="lrm-section-title"><div><h2>Individual rooms</h2><p>Add each physical room number separately. {rooms.length} in this room type.</p></div><span className="lrm-count">{hostelRoomCount} total</span></div>
           <form className="lrm-room-form" onSubmit={addRoom}>
             <label>Room number<input value={roomNumber} onChange={e => setRoomNumber(e.target.value)} placeholder="e.g. A1, 101, B-02" maxLength={40} required/></label>
             <label>Availability<select value={roomAvailability} onChange={e => setRoomAvailability(e.target.value)}>{AVAILABILITY.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
