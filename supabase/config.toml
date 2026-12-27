@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.soko-paystack-webhook]
 verify_jwt = false
+
+[functions.soko-store-subscription]
+verify_jwt = false
