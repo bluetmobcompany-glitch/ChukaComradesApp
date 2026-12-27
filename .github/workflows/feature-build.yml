@@ -18,6 +18,7 @@ on:
       - fix/soko-return-to-student-dashboard
       - fix/soko-hero-mobile-sizing
       - fix/myclass-auth-and-soko-hero-sizing
+      - style/google-auth-and-black-button
       - feature/class-reminders-notifications-rebased
   workflow_dispatch:
 
