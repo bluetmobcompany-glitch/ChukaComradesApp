@@ -101,7 +101,7 @@ export default function EventsPage({ user }) {
     <header className="events-header">
       <a className="events-back" href="#/my-class"><ArrowLeft size={17}/> Chuka Comrades</a>
       <a className="events-wordmark" href="#/events"><span className="events-mark"><CalendarDays size={20}/></span><span><small>CHUKA</small><b>EVENTS</b></span></a>
-      <span className="events-public-label">OPEN TO EVERYONE</span>
+      <a className="events-organise-link" href="#/events/manage">Organise an event</a>
     </header>
     <main className="events-main">
       <section className="events-hero">

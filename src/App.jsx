@@ -12,6 +12,7 @@ import StudentHostelAccessGate from './pages/StudentHostelAccessGate.jsx'
 import Soko from './pages/Soko.tsx'
 import ClubsPage from './pages/ClubsPage.jsx'
 import EventsPage from './pages/EventsPage.jsx'
+import EventsOrganizerPage from './pages/EventsOrganizerPage.jsx'
 import MyClassPage from './pages/MyClassPage.jsx'
 import ChukaCityPage from './pages/ChukaCityPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
@@ -181,6 +182,7 @@ function App() {
   if (legalRoute.startsWith('#/soko')) return <Soko user={user} />
   if (legalRoute === '#/chuka-city') return <ChukaCityPage user={user} profile={profile} />
   if (legalRoute.startsWith('#/clubs')) return <ClubsPage user={user} student={profile} />
+  if (legalRoute === '#/events/manage') return <EventsOrganizerPage user={user} />
   if (legalRoute.startsWith('#/events')) return <EventsPage user={user} />
 
   if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
