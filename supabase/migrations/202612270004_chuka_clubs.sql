@@ -251,6 +251,15 @@ begin
       updated_at=now() where id=p.club_id and owner_id=p.owner_id returning subscription_expires_at into expiry;
     if not found then raise exception 'Club owner mismatch'; end if;
   end if;
+
+  if p.payment_type='registration' then
+    insert into public.club_leadership(club_id,student_id,role_title,can_manage_members,can_publish,can_manage_events)
+    values (p.club_id,p.owner_id,'Founder / Chairperson',true,true,true)
+    on conflict (club_id,student_id,role_title,starts_at) do nothing;
+    insert into public.club_memberships(club_id,student_id,status)
+    values (p.club_id,p.owner_id,'active')
+    on conflict (club_id,student_id) do nothing;
+  end if;
   update public.club_payments set status='paid',paid_at=coalesce(paid_at,now()) where id=p.id;
   if p.payment_type='registration' then expiry:=c.subscription_expires_at; end if;
   return jsonb_build_object('success',true,'club_id',p.club_id,'subscription_expires_at',expiry);
