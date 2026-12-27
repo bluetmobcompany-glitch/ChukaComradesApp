@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/chuka-clubs-v1
+      - release/club-logo-fix
   workflow_dispatch:
 
 permissions:
