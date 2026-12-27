@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { Building2, CalendarClock, CheckCircle2, ChevronRight, Clock3, CreditCard, ImagePlus, LocateFixed, MapPin, Plus, RefreshCw, ShieldCheck, UploadCloud, Users, Wrench, X } from 'lucide-react'
+import { Building2, CalendarClock, CheckCircle2, ChevronRight, Clock3, CreditCard, ImagePlus, LocateFixed, MapPin, Plus, RefreshCw, ShieldCheck, Menu, UploadCloud, Users, Wrench, X } from 'lucide-react'
 import { auth, firebaseReady } from '../lib/firebase.js'
 import { supabase, supabaseReady } from '../lib/supabase.js'
 import './landlord-dashboard.css'
@@ -25,6 +25,7 @@ export default function LandlordDashboardPage() {
   const [hostels, setHostels] = useState([])
   const [roomHostel, setRoomHostel] = useState(null)
   const [activeWorkspace, setActiveWorkspace] = useState('hostels')
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [hostelsLoading, setHostelsLoading] = useState(false)
   const [signedImages, setSignedImages] = useState({})
   const [showForm, setShowForm] = useState(false)
@@ -281,17 +282,20 @@ export default function LandlordDashboardPage() {
   if (roomHostel) return <LandlordRoomManagement user={user} hostel={roomHostel} onBack={() => { setRoomHostel(null); loadHostels() }}/>
 
   return <div className="lhd-page lhd-workspace-page">
-    <aside className="lhd-sidebar">
-      <a className="lhd-sidebar-brand" href="#/landlord-dashboard"><img src={import.meta.env.BASE_URL + 'hostel-logo.png'} alt=""/><span><b>CHUKA HOUSE CONNECT</b><small>LANDLORD PORTAL</small></span></a>
+    <aside className={'lhd-sidebar' + (mobileNavOpen ? ' lhd-sidebar-open' : '')}>
+      <div className="lhd-sidebar-top">
+        <a className="lhd-sidebar-brand" href="#/landlord-dashboard"><img src={import.meta.env.BASE_URL + 'hostel-logo.png'} alt=""/><span><b>CHUKA HOUSE CONNECT</b><small>LANDLORD PORTAL</small></span></a>
+        <button className="lhd-mobile-menu-toggle" type="button" onClick={() => setMobileNavOpen(value => !value)} aria-label={mobileNavOpen ? 'Close landlord menu' : 'Open landlord menu'} aria-expanded={mobileNavOpen}><Menu size={20}/><span>{mobileNavOpen ? 'Close menu' : 'Menu'}</span></button>
+      </div>
       <div className="lhd-sidebar-caption">LANDLORD WORKSPACE</div>
       <nav className="lhd-sidebar-nav" aria-label="Landlord navigation">
-        <button className={activeWorkspace==='overview'?'active':''} onClick={()=>setActiveWorkspace('overview')}><Building2 size={18}/> Overview</button>
-        <button className={activeWorkspace==='hostels'?'active':''} onClick={()=>setActiveWorkspace('hostels')}><Building2 size={18}/> My hostels</button>
-        <button className={activeWorkspace==='payments'?'active':''} onClick={()=>setActiveWorkspace('payments')}><CreditCard size={18}/> Payment details</button>
-        <button className={activeWorkspace==='tenants'?'active':''} onClick={()=>setActiveWorkspace('tenants')}><Users size={18}/> Students & tenants</button>
-        <button className={activeWorkspace==='bookings'?'active':''} onClick={()=>setActiveWorkspace('bookings')}><CalendarClock size={18}/> Bookings & visits</button>
-        <button className={activeWorkspace==='room-issues'?'active':''} onClick={()=>setActiveWorkspace('room-issues')}><Wrench size={18}/> Room issues</button>
-        <a href="#/landlord-setup"><ShieldCheck size={18}/> Profile & verification</a>
+        <button className={activeWorkspace==='overview'?'active':''} onClick={()=>{setActiveWorkspace('overview');setMobileNavOpen(false)}}><Building2 size={18}/> Overview</button>
+        <button className={activeWorkspace==='hostels'?'active':''} onClick={()=>{setActiveWorkspace('hostels');setMobileNavOpen(false)}}><Building2 size={18}/> My hostels</button>
+        <button className={activeWorkspace==='payments'?'active':''} onClick={()=>{setActiveWorkspace('payments');setMobileNavOpen(false)}}><CreditCard size={18}/> Payment details</button>
+        <button className={activeWorkspace==='tenants'?'active':''} onClick={()=>{setActiveWorkspace('tenants');setMobileNavOpen(false)}}><Users size={18}/> Students & tenants</button>
+        <button className={activeWorkspace==='bookings'?'active':''} onClick={()=>{setActiveWorkspace('bookings');setMobileNavOpen(false)}}><CalendarClock size={18}/> Bookings & visits</button>
+        <button className={activeWorkspace==='room-issues'?'active':''} onClick={()=>{setActiveWorkspace('room-issues');setMobileNavOpen(false)}}><Wrench size={18}/> Room issues</button>
+        <a href="#/landlord-setup" onClick={()=>setMobileNavOpen(false)}><ShieldCheck size={18}/> Profile & verification</a>
       </nav>
       <div className="lhd-sidebar-footer"><ShieldCheck size={17}/><span><b>Verified landlord</b><small>Manage your properties and residents.</small></span></div>
     </aside>
