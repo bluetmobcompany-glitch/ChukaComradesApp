@@ -14,6 +14,7 @@ on:
       - feature/academic-library-youtube-search
       - feature/in-app-academic-video-player
       - fix/academic-videos-in-app-only
+      - fix/react-hook-order-sidebar-navigation
       - feature/class-reminders-notifications-rebased
   workflow_dispatch:
 

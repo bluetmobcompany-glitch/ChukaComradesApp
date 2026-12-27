@@ -140,6 +140,21 @@ function App() {
     group.courses.map(course => ({ course, level:group.label }))
   ), [student.faculty])
 
+  // Keep navigation helpers and Hooks above route-specific early returns.
+  // Every render of App must execute the same Hooks in the same order.
+  const navigateToMyClass = () => {
+    window.location.hash = '#/my-class'
+    setLegalRoute('#/my-class')
+    setClassMenuOpen(true)
+  }
+
+  useEffect(() => {
+    // Returning students who open the app root should land in their academic home.
+    if (user && (!window.location.hash || window.location.hash === '#home')) {
+      navigateToMyClass()
+    }
+  }, [user])
+
   if (legalRoute === '#/landlord' || legalRoute === '#landlord-benefits' || legalRoute === '#landlord-process') return <LandlordWelcomePage />
   if (legalRoute === '#/landlord-auth/signup') return <LandlordAuthPage initialMode="signup" />
   if (legalRoute === '#/landlord-auth/login') return <LandlordAuthPage initialMode="signin" />
@@ -158,19 +173,6 @@ function App() {
 
   const updateStudent = (field, value) => setStudent(current => ({ ...current, [field]:value }))
   const chooseFaculty = value => setStudent(current => ({ ...current, faculty:value, course:'' }))
-
-  const navigateToMyClass = () => {
-    window.location.hash = '#/my-class'
-    setLegalRoute('#/my-class')
-    setClassMenuOpen(true)
-  }
-
-  useEffect(() => {
-    // Returning students who open the app root should land in their academic home.
-    if (user && (!window.location.hash || window.location.hash === '#home')) {
-      navigateToMyClass()
-    }
-  }, [user])
 
   async function handleAuth(event) {
     event.preventDefault()
