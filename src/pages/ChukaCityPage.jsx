@@ -23,6 +23,7 @@ function ChukaCityPage({ user, profile }) {
   if (!showMap) return <main className="city-story-landing">
     <div className="city-story-shade" />
     <div className="city-story-content">
+      <a className="city-story-back city-back" href="#/my-class"><ArrowLeft size={18}/><span>Back to Chuka Comrades</span></a>
       <span className="city-story-eyebrow">CHUKA CITY · A PLACE TO BELONG</span>
       <h1>Away from home,<br/><em>I found a new home.</em></h1>
       <p className="city-story-lead">A new community.</p>

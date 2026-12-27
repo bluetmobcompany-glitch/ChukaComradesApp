@@ -22,6 +22,7 @@
 .city-story-landing:before{width:min(78vw,820px);aspect-ratio:1;right:-22%;top:-42%;box-shadow:0 0 0 38px #dcebe055,0 0 0 82px #dcebe033}
 .city-story-landing:after{width:min(54vw,560px);aspect-ratio:1;left:-25%;bottom:-35%;box-shadow:0 0 0 34px #dcebe055,0 0 0 72px #dcebe033}
 .city-story-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#f7faf6cc,transparent 70%)}
+.city-story-back{align-self:flex-start;margin:0 0 12px;gap:8px}.city-story-back span{display:inline!important}.city-story-back:hover{transform:translateY(-1px)}
 .city-story-content{width:min(760px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(22px,5vw,56px) 18px}
 .city-story-eyebrow{display:inline-flex;align-items:center;gap:10px;color:#16836c;font-size:10px;font-weight:900;letter-spacing:2.6px}
 .city-story-eyebrow:before,.city-story-eyebrow:after{content:"";width:24px;height:1px;background:#8eb9a0}
