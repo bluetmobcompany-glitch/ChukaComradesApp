@@ -15,6 +15,7 @@ const blocks = Array.from({length:8},(_,row)=>Array.from({length:8},(_,col)=>({r
 function ChukaCityPage({ user, profile }) {
   const [selected, setSelected] = useState('town')
   const active = districts.find(item=>item.id===selected) || districts[1]
+  const ActiveIcon = active.icon
   const displayName = profile?.full_name || user?.displayName || user?.email?.split('@')[0] || 'Student'
   const initials = useMemo(()=>displayName.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase() || 'S',[displayName])
 
@@ -54,7 +55,7 @@ function ChukaCityPage({ user, profile }) {
       <aside className="city-side-panel">
         <div className="city-panel-heading"><span>MAP LOCATIONS</span><strong>{districts.length} places</strong></div>
         <div className="city-location-list">{districts.map(item=>{const Icon=item.icon;return <button type="button" key={item.id} className={selected===item.id?'is-selected':''} onClick={()=>setSelected(item.id)}><span className="city-location-icon"><Icon size={18}/></span><span><strong>{item.name}</strong><small>{item.type}</small></span><span className="city-location-arrow">↗</span></button>})}</div>
-        <div className="city-location-detail"><span className="city-detail-kicker">SELECTED LOCATION</span><div className="city-detail-icon"><active.icon size={23}/></div><h2>{active.name}</h2><span>{active.type}</span><p>{active.note}</p><div className="city-coordinates"><MapPin size={14}/> MAP SECTOR {String(districts.indexOf(active)+1).padStart(2,'0')}</div></div>
+        <div className="city-location-detail"><span className="city-detail-kicker">SELECTED LOCATION</span><div className="city-detail-icon"><ActiveIcon size={23}/></div><h2>{active.name}</h2><span>{active.type}</span><p>{active.note}</p><div className="city-coordinates"><MapPin size={14}/> MAP SECTOR {String(districts.indexOf(active)+1).padStart(2,'0')}</div></div>
         <div className="city-map-note"><LocateFixed size={16}/><span>Map controls and city locations are in preview mode. Player movement and missions are not included.</span></div>
       </aside>
     </div>
