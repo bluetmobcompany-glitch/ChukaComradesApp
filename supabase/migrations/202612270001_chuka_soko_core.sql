@@ -229,3 +229,7 @@ create policy soko_listing_images_owner_insert on storage.objects for insert to 
 drop policy if exists soko_listing_images_owner_delete on storage.objects;
 create policy soko_listing_images_owner_delete on storage.objects for delete to authenticated
   using (bucket_id='soko-listing-images' and (storage.foldername(name))[1]=(select auth.jwt()->>'sub'));
+
+-- Cover the payment-to-publication foreign keys.
+create index if not exists soko_payments_listing_id_idx on public.soko_payments(listing_id);
+create index if not exists soko_request_payments_request_id_idx on public.soko_request_payments(request_id);
