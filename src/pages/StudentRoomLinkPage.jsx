@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { ArrowLeft, BedDouble, CheckCircle2, House, RefreshCw } from 'lucide-react'
+import { ArrowLeft, BedDouble, CheckCircle2, House, RefreshCw, CalendarClock, Clock3, TicketCheck } from 'lucide-react'
 import { auth } from '../lib/firebase.js'
 import { supabase } from '../lib/supabase.js'
 import './student-room-link.css'
@@ -12,6 +12,13 @@ export default function StudentRoomLinkPage({view='my',student}){
   const [checking,setChecking]=useState(true)
   const [hostels,setHostels]=useState([])
   const [requests,setRequests]=useState([])
+  const [bookingRequests,setBookingRequests]=useState([])
+  const [requestHostelId,setRequestHostelId]=useState('')
+  const [requestRoomTypeId,setRequestRoomTypeId]=useState('')
+  const [requestKind,setRequestKind]=useState('visit')
+  const [preferredVisitAt,setPreferredVisitAt]=useState('')
+  const [requestNote,setRequestNote]=useState('')
+  const [mpesaCodes,setMpesaCodes]=useState({})
   const [paymentInfo,setPaymentInfo]=useState(null)
   const [selectedRoom,setSelectedRoom]=useState('')
   const [loading,setLoading]=useState(false)
@@ -32,6 +39,9 @@ export default function StudentRoomLinkPage({view='my',student}){
       const {data:properties,error:hostelError}=await supabase.from('landlord_hostels').select('id,name,area,landmark,image_paths,hostel_room_types(id,name,description,rent_amount,rent_period,deposit_amount,provided_items,included_in_rent,image_paths,video_path,hostel_rooms(id,room_number,availability,listing_status))').eq('status','approved').order('name')
       if(hostelError)throw hostelError
       setHostels(properties||[])
+      const {data:bookingRows,error:bookingError}=await supabase.from('hostel_student_requests').select('id,hostel_id,room_type_id,request_type,status,preferred_visit_at,scheduled_visit_at,room_id,reservation_expires_at,student_note,landlord_note,mpesa_transaction_code,mpesa_code_entered_by,payment_status,payment_submitted_at,payment_reviewed_at,created_at').eq('student_id',user.uid).order('created_at',{ascending:false})
+      if(bookingError)throw bookingError
+      setBookingRequests(bookingRows||[])
       const {data:links,error:linkError}=await supabase.from('hostel_resident_links').select('id,room_id,status,initiated_by,created_at,landlord_hostels(name),hostel_rooms(room_number)').order('created_at',{ascending:false})
       if(linkError)throw linkError
       setRequests(links||[])
@@ -44,6 +54,41 @@ export default function StudentRoomLinkPage({view='my',student}){
     setLoading(true);setError('');setNotice('')
     try{const {error}=await supabase.from('hostel_resident_links').update({status,updated_at:new Date().toISOString()}).eq('id',link.id);if(error)throw error;setNotice(status==='active'?'You are now linked to this hostel room.':'Invitation declined.');await load()}
     catch(e){setError(e.message||'Could not respond to the invitation.')}finally{setLoading(false)}
+  }
+  async function createVisitOrBooking(event){
+    event.preventDefault()
+    if(!requestHostelId){setError('Choose a hostel first.');return}
+    if(requestKind==='booking'&&!requestRoomTypeId){setError('Choose the room type you want to book.');return}
+    setLoading(true);setError('');setNotice('')
+    try{
+      const values={
+        student_id:user.uid,hostel_id:requestHostelId,
+        room_type_id:requestRoomTypeId||null,request_type:requestKind,
+        status:'pending',preferred_visit_at:requestKind==='visit'&&preferredVisitAt?new Date(preferredVisitAt).toISOString():null,
+        student_note:requestNote.trim()||null
+      }
+      const {error:insertError}=await supabase.from('hostel_student_requests').insert(values)
+      if(insertError)throw insertError
+      setNotice(requestKind==='visit'?'Your hostel visit request has been sent. The landlord will respond with a visit schedule.':'Your room booking request has been sent. The landlord will contact you and may reserve a specific room.')
+      setRequestNote('');setPreferredVisitAt('');setRequestRoomTypeId('')
+      await load()
+    }catch(e){setError(e.message||'Could not send your hostel request.')}
+    finally{setLoading(false)}
+  }
+  async function submitBookingCode(request){
+    const transactionCode=(mpesaCodes[request.id]||'').trim().toUpperCase().replace(/\\s/g,'')
+    if(transactionCode.length<6){setError('Enter the M-Pesa transaction code shown on your confirmation message.');return}
+    setLoading(true);setError('');setNotice('')
+    try{
+      const {error:submitError}=await supabase.rpc('student_submit_hostel_booking_mpesa_code',{
+        p_request_id:request.id,p_mpesa_transaction_code:transactionCode
+      })
+      if(submitError)throw submitError
+      setNotice('M-Pesa code submitted. Your room remains temporarily reserved while the landlord verifies it.')
+      setMpesaCodes(current=>({...current,[request.id]:''}))
+      await load()
+    }catch(e){setError(e.message||'Could not submit the M-Pesa transaction code.')}
+    finally{setLoading(false)}
   }
   async function requestLink(){
     if(!selectedRoom)return
@@ -63,6 +108,18 @@ export default function StudentRoomLinkPage({view='my',student}){
     <section className="srl-hero"><span><House size={20}/> CHUKA HOUSE CONNECT</span><h1>{view==='find'?'Find a hostel':'My Hostel'}</h1><p>{view==='find'?'Explore approved hostels, compare room types and request a link to your chosen room.':'View your hostel room link, invitations and rent information.'}</p><div className="srl-student-identity"><div><small>STUDENT NAME</small><strong>{student?.full_name||'Profile name unavailable'}</strong></div><div><small>REGISTRATION NUMBER</small><strong>{student?.registration_number||'Not available'}</strong></div></div><nav className="srl-view-switch"><a className={view==='find'?'active':''} href="#/hostel">Find Hostel</a><a className={view==='my'?'active':''} href="#/my-room">My Hostel</a></nav></section>
     {notice&&<div className="srl-notice"><CheckCircle2 size={17}/>{notice}</div>}
     {error&&<div className="srl-error">{error}</div>}
+    {view==='find' && <section className="srl-panel srl-request-panel">
+      <div className="srl-title"><div><h2>Request a visit or book a room</h2><p>This is separate from linking a room you already occupy.</p></div><CalendarClock size={20}/></div>
+      <form className="srl-booking-form" onSubmit={createVisitOrBooking}>
+        <label>What would you like to do?<select value={requestKind} onChange={e=>{setRequestKind(e.target.value);setPreferredVisitAt('')}}><option value="visit">Request a hostel visit</option><option value="booking">Request to book a room</option></select></label>
+        <label>Choose hostel<select value={requestHostelId} onChange={e=>{setRequestHostelId(e.target.value);setRequestRoomTypeId('')}} required><option value="">Select an approved hostel</option>{hostels.map(h=><option key={h.id} value={h.id}>{h.name} · {h.area}</option>)}</select></label>
+        <label>Room type {requestKind==='booking'?'(required)':'(optional)'}<select value={requestRoomTypeId} onChange={e=>setRequestRoomTypeId(e.target.value)} required={requestKind==='booking'}><option value=""> {requestKind==='booking'?'Choose room type':'Any room type'} </option>{(hostels.find(h=>h.id===requestHostelId)?.hostel_room_types||[]).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+        {requestKind==='visit'&&<label>Preferred visit date and time (optional)<input type="datetime-local" min={new Date().toISOString().slice(0,16)} value={preferredVisitAt} onChange={e=>setPreferredVisitAt(e.target.value)}/></label>}
+        <label className="srl-wide">Message to landlord (optional)<textarea rows="3" maxLength="1000" value={requestNote} onChange={e=>setRequestNote(e.target.value)} placeholder={requestKind==='visit'?'Tell the landlord when you would like to view the hostel.':'Share any room requirements or questions.'}/></label>
+        <button className="srl-submit srl-wide" type="submit" disabled={loading||!hostels.length}>{loading?'Sending request…':requestKind==='visit'?'Send visit request':'Send booking request'}</button>
+      </form>
+      <p className="srl-booking-hint">No payment is made in the app. If a landlord temporarily reserves a room, pay the deposit directly to the landlord and submit your M-Pesa transaction code here.</p>
+    </section>}
     {view==='find' && <section className="srl-panel">
       <div className="srl-title"><div><h2>Available hostels</h2><p>Choose the hostel and room where you currently live.</p></div><button onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
       {loading?<p className="srl-empty">Loading verified hostels…</p>:hostels.length===0?<p className="srl-empty">No published hostels are available yet.</p>:<div className="srl-list">{hostels.map(hostel=><article className="srl-hostel" key={hostel.id}>
@@ -81,6 +138,31 @@ export default function StudentRoomLinkPage({view='my',student}){
           <div className="srl-room-pills">{(type.hostel_rooms||[]).filter(room=>room.listing_status==='published').map(room=><button type="button" key={room.id} className={selectedRoom===room.id?'selected':''} onClick={()=>setSelectedRoom(room.id)}><BedDouble size={13}/>{room.room_number}<small>{room.availability}</small></button>)}</div>
         </div>)}</article>)}</div>}
       <button className="srl-submit" disabled={!selectedRoom||loading} onClick={requestLink}>{loading?'Please wait…':'Request to link this room'}</button>
+    </section>}
+    {view==='my' && <section className="srl-panel srl-booking-tracker">
+      <div className="srl-title"><div><h2>Your visits & booking requests</h2><p>Follow up on requests sent to hostel landlords.</p></div><TicketCheck size={20}/></div>
+      {bookingRequests.length===0?<p className="srl-empty">You have not requested a hostel visit or room booking yet. <a href="#/hostel">Explore hostels</a>.</p>:<div className="srl-booking-request-list">{bookingRequests.map(item=>{
+        const hostel=hostels.find(h=>h.id===item.hostel_id)
+        const roomType=hostel?.hostel_room_types?.find(t=>t.id===item.room_type_id)
+        const statusText=(item.status||'pending').replaceAll('_',' ')
+        return <article className="srl-booking-request" key={item.id}>
+          <div className="srl-booking-request-head"><div><span>{item.request_type==='visit'?'HOSTEL VISIT':'ROOM BOOKING'}</span><h3>{hostel?.name||'Hostel request'}</h3><small>{roomType?.name||'Any room type'} · Sent {new Date(item.created_at).toLocaleString()}</small></div><b className={'srl-status '+item.status}>{statusText}</b></div>
+          {item.preferred_visit_at&&<p><Clock3 size={14}/> Preferred visit: {new Date(item.preferred_visit_at).toLocaleString()}</p>}
+          {item.scheduled_visit_at&&<p className="srl-scheduled"><CalendarClock size={14}/> Landlord scheduled: {new Date(item.scheduled_visit_at).toLocaleString()}</p>}
+          {item.reservation_expires_at&&<p className="srl-deadline"><Clock3 size={14}/> Temporary reservation expires: <b>{new Date(item.reservation_expires_at).toLocaleString()}</b></p>}
+          {item.landlord_note&&<div className="srl-landlord-reply"><b>Landlord message</b><span>{item.landlord_note}</span></div>}
+          {item.request_type==='booking'&&item.status==='reserved'&&<div className="srl-code-submit">
+            <div><b>Room temporarily reserved</b><small>Pay the deposit directly to the landlord. Enter only the M-Pesa transaction code — no amount is collected here.</small></div>
+            {item.payment_status==='submitted'&&<p className="srl-code-pending">Code submitted: {item.mpesa_transaction_code} · Waiting for landlord approval.</p>}
+            {item.payment_status==='rejected'&&<p className="srl-code-rejected">The landlord rejected the previous code. Check your M-Pesa message and submit the correct code.</p>}
+            <label>M-Pesa transaction code<input value={mpesaCodes[item.id]||''} onChange={e=>setMpesaCodes(v=>({...v,[item.id]:e.target.value.toUpperCase().replace(/\\s/g,'')}))} maxLength={24} placeholder="e.g. QGH7ABC123"/></label>
+            <button type="button" onClick={()=>submitBookingCode(item)} disabled={loading||(mpesaCodes[item.id]||'').trim().length<6}>{item.payment_status==='submitted'?'Submit corrected code':'Submit M-Pesa code'}</button>
+          </div>}
+          {item.status==='booked'&&<div className="srl-booking-confirmed"><CheckCircle2 size={16}/> Deposit confirmed by landlord. Your room is marked booked. This does not automatically create your My Hostel room link.</div>}
+          {item.status==='expired'&&<div className="srl-booking-expired">The temporary reservation expired and the room is available again. Contact the landlord if you still want it.</div>}
+          {item.status==='rejected'&&<div className="srl-booking-expired">The landlord declined this request.</div>}
+        </article>
+      })}</div>}
     </section>}
     {view==='my' && <section className="srl-panel"><div className="srl-title"><div><h2>Your hostel activity</h2><p>Track requests and invitations connected to your account.</p></div></div>{requests.length===0?<p className="srl-empty">You do not have a linked hostel yet. <a href="#/hostel">Find an approved hostel</a> to get started.</p>:requests.map(item=><div className="srl-request" key={item.id}><div><b>{item.landlord_hostels?.name||'Hostel'} · Room {item.hostel_rooms?.room_number||'—'}</b><small>{item.initiated_by==='student'?'You requested this link':'Landlord invited you'}</small></div>{item.status==='pending'&&item.initiated_by==='landlord'?<div className="srl-invite-actions"><button onClick={()=>respondInvite(item,'active')} disabled={loading}>Accept</button><button onClick={()=>respondInvite(item,'rejected')} disabled={loading}>Decline</button></div>:<span className={'srl-status '+item.status}>{item.status.replace('_',' ')}</span>}</div>)}</section>}
     {view==='my' && requests.some(item=>item.status==='active')&&<StudentRentPayments user={user}/>}
