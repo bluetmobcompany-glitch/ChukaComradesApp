@@ -105,7 +105,10 @@ export default function StudentRoomLinkPage({view='my',student}){
     }catch(e){setError(e.message||'Could not send your room link request.')}finally{setLoading(false)}
   }
   const searchTerm=hostelSearch.trim().toLocaleLowerCase()
-  const visibleHostels=hostels.filter(hostel=>!searchTerm||String(hostel.name||'').toLocaleLowerCase().includes(searchTerm))
+  // Availability is tracked per physical room; a hostel is discoverable only while at least one published room is free.
+  const hasFreeRoom=hostel=>(hostel.hostel_room_types||[]).some(type=>(type.hostel_rooms||[]).some(room=>room.listing_status==='published'&&room.availability==='available'))
+  const availableHostels=hostels.filter(hasFreeRoom)
+  const visibleHostels=availableHostels.filter(hostel=>!searchTerm||String(hostel.name||'').toLocaleLowerCase().includes(searchTerm))
   const activeRoomLink=requests.find(item=>item.status==='active')
   if(checking)return <main className="srl-page"><p>Checking your account…</p></main>
   if(!user)return <main className="srl-page"><section className="srl-panel"><h1>Sign in required</h1><p>Sign in to your Chuka Comrades student account to request a room link.</p><a href="#home">Return to Chuka Comrades</a></section></main>
@@ -117,7 +120,7 @@ export default function StudentRoomLinkPage({view='my',student}){
     {view==='find' && <section className="srl-panel">
       <div className="srl-title"><div><h2>Available hostels</h2><p>Search using the hostel name.</p></div><button onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
       <label className="srl-hostel-search"><Search size={18}/><input type="search" value={hostelSearch} onChange={e=>setHostelSearch(e.target.value)} placeholder="Search hostel name…" aria-label="Search hostel name"/><button type="button" onClick={()=>setHostelSearch('')} disabled={!hostelSearch}>Clear</button></label>
-      {loading?<p className="srl-empty">Loading verified hostels…</p>:hostels.length===0?<p className="srl-empty">No published hostels are available yet.</p>:visibleHostels.length===0?<p className="srl-empty">No hostels match “{hostelSearch}”. Try another hostel name.</p>:<div className="srl-list">{visibleHostels.map(hostel=><article className="srl-hostel" key={hostel.id}>
+      {loading?<p className="srl-empty">Loading verified hostels…</p>:availableHostels.length===0?<p className="srl-empty">No hostels currently have free rooms available.</p>:visibleHostels.length===0?<p className="srl-empty">No hostels match “{hostelSearch}”. Try another hostel name.</p>:<div className="srl-list">{visibleHostels.map(hostel=><article className="srl-hostel" key={hostel.id}>
         {hostel.image_paths?.length>0&&<div className="srl-hostel-gallery">{hostel.image_paths.map((path,index)=><img key={path} src={mediaUrl(path,'hostel-images')} alt={`${hostel.name} photo ${index+1}`} loading="lazy"/>)}</div>}
         <div className="srl-hostel-head"><House size={18}/><div><b>{hostel.name}</b><small>{hostel.area} · {hostel.landmark}</small></div></div>
         <div className="srl-hostel-request">
