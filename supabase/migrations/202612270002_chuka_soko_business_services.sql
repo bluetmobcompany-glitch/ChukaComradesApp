@@ -67,7 +67,7 @@ create policy soko_service_listings_owner_insert on public.soko_service_listings
  owner_id=(select auth.jwt()->>'sub') and exists(select 1 from public.soko_provider_profiles p where p.id=provider_id and p.owner_id=(select auth.jwt()->>'sub') and p.status='active')
 );
 drop policy if exists soko_service_listings_owner_update on public.soko_service_listings;
-create policy soko_service_listings_owner_update on public.soko_service_listings for update to authenticated using(owner_id=(select auth.jwt()->>'sub')) with check(owner_id=(select auth.jwt()->>'sub'));
+create policy soko_service_listings_owner_update on public.soko_service_listings for update to authenticated using(owner_id=(select auth.jwt()->>'sub') and status in ('active','paused')) with check(owner_id=(select auth.jwt()->>'sub') and status in ('active','paused'));
 drop policy if exists soko_service_listings_owner_delete on public.soko_service_listings;
 create policy soko_service_listings_owner_delete on public.soko_service_listings for delete to authenticated using(owner_id=(select auth.jwt()->>'sub'));
 
