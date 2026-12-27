@@ -10,6 +10,7 @@ import AccommodationManagerLoginPage from './pages/AccommodationManagerLoginPage
 import StudentRoomLinkPage from './pages/StudentRoomLinkPage.jsx'
 import StudentHostelAccessGate from './pages/StudentHostelAccessGate.jsx'
 import Soko from './pages/Soko.tsx'
+import ClubsPage from './pages/ClubsPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
 import {
@@ -133,6 +134,7 @@ function App() {
   if (legalRoute === '#/hostel') return <StudentHostelAccessGate view="find" student={profile} user={user} />
   if (legalRoute === '#/my-room') return <StudentHostelAccessGate view="my" student={profile} user={user} />
   if (legalRoute.startsWith('#/soko')) return <Soko user={user} />
+  if (legalRoute.startsWith('#/clubs')) return <ClubsPage user={user} student={profile} />
 
   if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
     return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
