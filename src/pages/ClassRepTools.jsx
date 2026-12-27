@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react'
+import { CalendarPlus, Megaphone, Pencil, Plus, Trash2, BookOpen } from 'lucide-react'
+
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
+const TYPES = ['Lecture','Tutorial','Practical','Seminar','Other']
+const blank = { id:'', unit_id:'', day_of_week:'1', starts_at:'08:00', ends_at:'10:00', venue:'', lecturer:'', class_type:'Lecture' }
+const blankUnit = { id:'', unit_code:'', unit_name:'' }
+const blankAnnouncement = { id:'', title:'', body:'', pinned:false }
+
+export default function ClassRepTools({ supabase, user, scope, units, onChanged }) {
+  const [tab,setTab]=useState('timetable')
+  const [timetable,setTimetable]=useState([])
+  const [announcements,setAnnouncements]=useState([])
+  const [form,setForm]=useState(blank)
+  const [unitForm,setUnitForm]=useState(blankUnit)
+  const [announcementForm,setAnnouncementForm]=useState(blankAnnouncement)
+  const [showForm,setShowForm]=useState(false)
+  const [showUnit,setShowUnit]=useState(false)
+  const [showAnnouncement,setShowAnnouncement]=useState(false)
+  const [busy,setBusy]=useState(false)
+  const [message,setMessage]=useState('')
+
+  async function load() {
+    const [t,a]=await Promise.all([
+      supabase.from('class_timetable').select('*').eq('faculty',scope.faculty).eq('course',scope.course).eq('year_of_study',scope.year_of_study).eq('semester',scope.semester).order('day_of_week').order('starts_at'),
+      supabase.from('class_announcements').select('*').eq('faculty',scope.faculty).eq('course',scope.course).eq('year_of_study',scope.year_of_study).eq('semester',scope.semester).order('created_at',{ascending:false})
+    ])
+    if(t.error||a.error) setMessage(t.error?.message||a.error?.message||'Could not load class management records.')
+    setTimetable(t.data||[]); setAnnouncements(a.data||[])
+  }
+  useEffect(()=>{load()},[scope.faculty,scope.course,scope.year_of_study,scope.semester])
+
+  async function saveUnit(e){
+    e.preventDefault(); setBusy(true); setMessage('')
+    const payload={...scope,unit_code:unitForm.unit_code.trim().toUpperCase(),unit_name:unitForm.unit_name.trim(),created_by:user.uid}
+    const q=unitForm.id ? supabase.from('class_units').update(payload).eq('id',unitForm.id) : supabase.from('class_units').insert(payload)
+    const {error}=await q
+    setBusy(false)
+    if(error){setMessage(error.message);return}
+    setUnitForm(blankUnit);setShowUnit(false);setMessage('Unit saved.');onChanged?.()
+  }
+  async function saveTimetable(e){
+    e.preventDefault();setBusy(true);setMessage('')
+    const payload={...scope,unit_id:form.unit_id||null,day_of_week:Number(form.day_of_week),starts_at:form.starts_at,ends_at:form.ends_at,venue:form.venue.trim(),lecturer:form.lecturer.trim(),class_type:form.class_type}
+    const q=form.id ? supabase.from('class_timetable').update(payload).eq('id',form.id) : supabase.from('class_timetable').insert(payload)
+    const {error}=await q;setBusy(false)
+    if(error){setMessage(error.message);return}
+    setForm(blank);setShowForm(false);setMessage('Timetable saved.');await load();onChanged?.()
+  }
+  async function saveAnnouncement(e){
+    e.preventDefault();setBusy(true);setMessage('')
+    const payload={...scope,title:announcementForm.title.trim(),body:announcementForm.body.trim(),pinned:announcementForm.pinned,author_id:user.uid}
+    const q=announcementForm.id ? supabase.from('class_announcements').update(payload).eq('id',announcementForm.id) : supabase.from('class_announcements').insert(payload)
+    const {error}=await q;setBusy(false)
+    if(error){setMessage(error.message);return}
+    setAnnouncementForm(blankAnnouncement);setShowAnnouncement(false);setMessage('Announcement published.');await load();onChanged?.()
+  }
+  async function remove(table,id){
+    if(!window.confirm('Delete this class record?'))return
+    const {error}=await supabase.from(table).delete().eq('id',id)
+    setMessage(error?.message||'Record deleted.')
+    if(!error){await load();onChanged?.()}
+  }
+  const editTimetable=x=>{setForm({...x,day_of_week:String(x.day_of_week),starts_at:x.starts_at.slice(0,5),ends_at:x.ends_at.slice(0,5)});setShowForm(true)}
+  const editUnit=x=>{setUnitForm({id:x.id,unit_code:x.unit_code,unit_name:x.unit_name});setShowUnit(true)}
+  const editAnnouncement=x=>{setAnnouncementForm({id:x.id,title:x.title,body:x.body,pinned:x.pinned});setShowAnnouncement(true)}
+  return <section className="myclass-panel myclass-rep-tools">
+    <div className="myclass-panel-heading"><div><BookOpen size={19}/><h2>Class representative tools</h2></div><span>Manage class information</span></div>
+    <div className="myclass-rep-tabs">
+      <button className={tab==='timetable'?'active':''} onClick={()=>setTab('timetable')}>Timetable</button>
+      <button className={tab==='units'?'active':''} onClick={()=>setTab('units')}>Units</button>
+      <button className={tab==='announcements'?'active':''} onClick={()=>setTab('announcements')}>Announcements</button>
+    </div>
+    {message&&<p className="myclass-notice" role="status">{message}</p>}
+    {tab==='timetable'&&<>
+      <button className="myclass-primary-btn" onClick={()=>{setForm(blank);setShowForm(v=>!v)}}><CalendarPlus size={16}/> Add timetable entry</button>
+      {showForm&&<form className="myclass-upload-form" onSubmit={saveTimetable}>
+        <label>Unit<select value={form.unit_id} onChange={e=>setForm(v=>({...v,unit_id:e.target.value}))}><option value="">General class</option>{units.map(u=><option key={u.id} value={u.id}>{u.unit_code} · {u.unit_name}</option>)}</select></label>
+        <label>Day<select value={form.day_of_week} onChange={e=>setForm(v=>({...v,day_of_week:e.target.value}))}>{DAYS.map((d,i)=><option key={d} value={i+1}>{d}</option>)}</select></label>
+        <label>Start time<input type="time" value={form.starts_at} onChange={e=>setForm(v=>({...v,starts_at:e.target.value}))} required/></label>
+        <label>End time<input type="time" value={form.ends_at} onChange={e=>setForm(v=>({...v,ends_at:e.target.value}))} required/></label>
+        <label>Venue<input value={form.venue} onChange={e=>setForm(v=>({...v,venue:e.target.value}))} placeholder="Room / lecture hall"/></label>
+        <label>Lecturer<input value={form.lecturer} onChange={e=>setForm(v=>({...v,lecturer:e.target.value}))}/></label>
+        <label>Class type<select value={form.class_type} onChange={e=>setForm(v=>({...v,class_type:e.target.value}))}>{TYPES.map(t=><option key={t}>{t}</option>)}</select></label>
+        <div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={busy}>{busy?'Saving…':form.id?'Update entry':'Save entry'}</button><button type="button" className="myclass-secondary-btn" onClick={()=>setShowForm(false)}>Cancel</button></div>
+      </form>}
+      {timetable.map(x=><div className="myclass-manage-row" key={x.id}><span>{DAYS[x.day_of_week-1]} · {x.starts_at.slice(0,5)}–{x.ends_at.slice(0,5)}</span><strong>{units.find(u=>u.id===x.unit_id)?.unit_code||'General class'} · {x.venue}</strong><div><button onClick={()=>editTimetable(x)} aria-label="Edit timetable"><Pencil size={15}/></button><button onClick={()=>remove('class_timetable',x.id)} aria-label="Delete timetable"><Trash2 size={15}/></button></div></div>)}
+    </>}
+    {tab==='units'&&<>
+      <button className="myclass-primary-btn" onClick={()=>{setUnitForm(blankUnit);setShowUnit(v=>!v)}}><Plus size={16}/> Add unit</button>
+      {showUnit&&<form className="myclass-upload-form" onSubmit={saveUnit}><label>Unit code<input value={unitForm.unit_code} onChange={e=>setUnitForm(v=>({...v,unit_code:e.target.value}))} required/></label><label>Unit name<input value={unitForm.unit_name} onChange={e=>setUnitForm(v=>({...v,unit_name:e.target.value}))} required/></label><div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={busy}>{unitForm.id?'Update unit':'Save unit'}</button><button type="button" className="myclass-secondary-btn" onClick={()=>setShowUnit(false)}>Cancel</button></div></form>}
+      {units.map(x=><div className="myclass-manage-row" key={x.id}><span>{x.unit_code}</span><strong>{x.unit_name}</strong><div><button onClick={()=>editUnit(x)} aria-label="Edit unit"><Pencil size={15}/></button><button onClick={()=>remove('class_units',x.id)} aria-label="Delete unit"><Trash2 size={15}/></button></div></div>)}
+    </>}
+    {tab==='announcements'&&<>
+      <button className="myclass-primary-btn" onClick={()=>{setAnnouncementForm(blankAnnouncement);setShowAnnouncement(v=>!v)}}><Megaphone size={16}/> Add announcement</button>
+      {showAnnouncement&&<form className="myclass-upload-form" onSubmit={saveAnnouncement}><label>Title<input value={announcementForm.title} onChange={e=>setAnnouncementForm(v=>({...v,title:e.target.value}))} required maxLength={140}/></label><label className="myclass-full-field">Message<textarea value={announcementForm.body} onChange={e=>setAnnouncementForm(v=>({...v,body:e.target.value}))} rows={4} required/></label><label><span><input type="checkbox" checked={announcementForm.pinned} onChange={e=>setAnnouncementForm(v=>({...v,pinned:e.target.checked}))}/> Pin announcement</span></label><div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={busy}>{announcementForm.id?'Update announcement':'Publish announcement'}</button><button type="button" className="myclass-secondary-btn" onClick={()=>setShowAnnouncement(false)}>Cancel</button></div></form>}
+      {announcements.map(x=><div className="myclass-manage-row" key={x.id}><span>{x.pinned?'Pinned':'Update'}</span><strong>{x.title}</strong><div><button onClick={()=>editAnnouncement(x)} aria-label="Edit announcement"><Pencil size={15}/></button><button onClick={()=>remove('class_announcements',x.id)} aria-label="Delete announcement"><Trash2 size={15}/></button></div></div>)}
+    </>}
+  </section>
+}

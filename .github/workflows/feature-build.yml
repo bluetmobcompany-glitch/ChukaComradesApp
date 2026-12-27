@@ -6,6 +6,7 @@ on:
       - feature/chuka-clubs-v1
       - release/club-logo-fix
       - feature/my-class-home-library
+      - feature/class-rep-management-assignment-tracker
   workflow_dispatch:
 
 permissions:
