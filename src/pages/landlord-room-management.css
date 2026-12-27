@@ -12,3 +12,66 @@
 }
 
 .lrm-summary-edit{display:flex;justify-content:flex-end;margin-bottom:14px}.lrm-summary-edit button{min-height:38px;padding:0 12px;border:1px solid #dce3eb;border-radius:9px;background:#f7f9fb;color:#344256;display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;cursor:pointer}.lrm-summary-edit button:hover{background:#edf1f5}
+
+/* Small-screen room management refinements */
+.lrm-page,.lrm-main,.lrm-panel,.lrm-type-card,.lrm-form-modal{min-width:0}
+.lrm-main{width:min(1120px,calc(100% - 28px))}
+.lrm-hostel-banner,.lrm-type-summary,.lrm-panel{overflow-wrap:anywhere}
+.lrm-room-row{min-width:0;flex-wrap:wrap}
+.lrm-room-copy{overflow-wrap:anywhere}
+.lrm-room-row select{min-width:0}
+@media(max-width:760px){
+ .lrm-header{height:auto;min-height:56px;padding:9px 13px;gap:8px}
+ .lrm-header>span{font-size:9px;text-align:right}
+ .lrm-main{width:calc(100% - 24px);padding:18px 0 35px}
+ .lrm-hostel-banner{align-items:flex-start;gap:10px;padding:15px}
+ .lrm-hostel-banner h1{font-size:23px;overflow-wrap:anywhere}
+ .lrm-hostel-banner p{font-size:10px;line-height:1.45}
+ .lrm-published{font-size:9px;white-space:nowrap}
+ .lrm-heading{margin:18px 0;align-items:flex-start}
+ .lrm-heading h2{font-size:23px}
+ .lrm-heading p{font-size:11px}
+ .lrm-heading>.lrm-primary{width:100%;min-height:44px}
+ .lrm-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .lrm-type-card>img,.lrm-type-placeholder{height:125px}
+ .lrm-type-card-copy{padding:11px}
+ .lrm-type-card-copy h3{font-size:13px;overflow-wrap:anywhere}
+ .lrm-type-card-copy strong{font-size:13px}
+ .lrm-modal-backdrop{padding:8px;align-items:flex-start}
+ .lrm-form-modal{padding:15px;border-radius:14px;max-height:calc(100dvh - 16px);overflow:auto}
+ .lrm-modal-heading h2{font-size:20px}
+ .lrm-modal-heading p{font-size:11px}
+ .lrm-form{gap:12px}
+ .lrm-form-row{gap:9px}
+ .lrm-field input,.lrm-field select,.lrm-field textarea{font-size:16px;min-height:44px}
+ .lrm-choice-list label{font-size:10px;padding:8px 9px}
+ .lrm-form-actions{position:sticky;bottom:-15px;z-index:3;display:grid;grid-template-columns:1fr 1.4fr;padding:11px 0 max(4px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #edf0f3}
+ .lrm-form-actions button{min-height:44px}
+ .lrm-room-row{gap:8px;padding:10px}
+ .lrm-room-copy{flex:1 1 calc(100% - 55px)}
+ .lrm-room-row select{flex:1;max-width:none;min-height:40px;font-size:12px}
+ .lrm-pay-listing{min-height:38px}
+ .lrm-delete{flex:0 0 36px;width:36px;height:36px}
+ .lrm-price-grid{gap:8px}
+ .lrm-price-grid>div{padding:10px}
+}
+@media(max-width:420px){
+ .lrm-type-grid{grid-template-columns:1fr}
+ .lrm-type-card{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:stretch}
+ .lrm-type-card>img,.lrm-type-placeholder{height:100%;min-height:116px}
+ .lrm-type-card-copy{padding:12px}
+ .lrm-type-card-copy h3{font-size:13px}
+ .lrm-form-row,.lrm-room-form,.lrm-summary-lists{grid-template-columns:1fr}
+ .lrm-room-form button{grid-column:1}
+ .lrm-media-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lrm-media-gallery img,.lrm-media-gallery video{height:105px}
+ .lrm-photo-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lrm-hostel-banner{flex-direction:column}
+ .lrm-published{align-self:flex-start}
+}
+@media(max-width:350px){
+ .lrm-type-card{grid-template-columns:92px minmax(0,1fr)}
+ .lrm-type-card-copy{padding:9px}
+ .lrm-form-modal{padding:12px}
+ .lrm-form-actions{grid-template-columns:1fr}
+}
