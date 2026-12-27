@@ -514,7 +514,7 @@ export default function Soko({ user }: { user: User | null }) {
   if (!user) {
     return <main className="soko-page">
       <header className="soko-topbar"><div className="soko-topbar-brands"><a href="#/my-class" className="soko-chuka-brand"><img src={`${BASE}chukalogo.png`} alt="Chuka University crest" /><span>Chuka Comrades</span></a><a href="#/soko" className="soko-brand"><img src={`${BASE}soko-logo.svg`} alt="Chuka Soko" /></a></div><a href="#/my-class" className="soko-back-link"><ArrowRight size={16} className="soko-back-icon"/> Back to Chuka Comrades</a></header>
-      <section className="soko-signin-card"><img src={`${BASE}soko-logo.svg`} alt="Chuka Soko" /><h1>Sign in to continue</h1><p>Chuka Soko is part of your Chuka Comrades account. Sign in first, then set up your contact details.</p><a href="#home" className="soko-primary-button">Go to sign in <ArrowRight size={17}/></a></section>
+      <section className="soko-signin-card"><img src={`${BASE}soko-logo.svg`} alt="Chuka Soko" /><h1>Sign in to continue</h1><p>Chuka Soko is part of your Chuka Comrades account. Sign in first, then set up your contact details.</p><a href="#/my-class" className="soko-primary-button">Go to sign in <ArrowRight size={17}/></a></section>
     </main>
   }
 
