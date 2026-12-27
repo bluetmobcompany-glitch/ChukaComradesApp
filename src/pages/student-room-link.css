@@ -10,3 +10,41 @@
 .srl-room-gallery img{width:100%;height:130px;object-fit:cover;border-radius:9px;background:#edf1f4}
 .srl-room-video{display:block;width:100%;max-height:250px;aspect-ratio:16/9;object-fit:contain;background:#101820;border-radius:10px}
 @media(max-width:650px){.srl-hostel-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.srl-hostel-gallery img{height:135px}.srl-room-gallery img{height:115px}.srl-room-video{max-height:220px}}
+
+.srl-request-panel>.srl-title>svg,.srl-booking-tracker>.srl-title>svg{flex:none;color:#a45b20}
+.srl-booking-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.srl-booking-form label,.srl-code-submit label{display:grid;gap:6px;color:#536579;font-size:10px;font-weight:800;min-width:0}
+.srl-booking-form input,.srl-booking-form select,.srl-booking-form textarea,.srl-code-submit input{width:100%;box-sizing:border-box;min-height:42px;padding:10px 11px;border:1px solid #dce5ec;border-radius:9px;background:#fff;color:#25394c;font:inherit;font-size:11px;outline:none}
+.srl-booking-form textarea{resize:vertical;min-height:74px}
+.srl-wide{grid-column:1/-1}
+.srl-booking-hint{margin:12px 0 0;padding:11px 12px;border-radius:9px;background:#fff8ec;color:#8a6a39;font-size:10px;line-height:1.55}
+.srl-booking-request-list{display:grid;gap:11px}
+.srl-booking-request{padding:14px;border:1px solid #e5ebf0;border-radius:11px;background:#fff;min-width:0}
+.srl-booking-request-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.srl-booking-request-head>div{min-width:0}
+.srl-booking-request-head span{color:#a45b20;font-size:8px;font-weight:900;letter-spacing:.13em}
+.srl-booking-request-head h3{margin:5px 0 3px;color:#253a4e;font-size:14px}
+.srl-booking-request-head small{color:#83909d;font-size:9px;line-height:1.5}
+.srl-booking-request>p{display:flex;align-items:flex-start;gap:7px;color:#64768a;font-size:10px;line-height:1.5;margin:10px 0 0}
+.srl-booking-request>p svg{flex:none}
+.srl-booking-request .srl-status{white-space:nowrap;text-transform:capitalize}
+.srl-status.visit_scheduled{background:#edf3fb;color:#496b96}
+.srl-status.reserved{background:#fff0df;color:#a25c1d}
+.srl-status.booked{background:#e8f6ee;color:#247347}
+.srl-status.expired,.srl-status.cancelled{background:#fbeeee;color:#a34a4a}
+.srl-landlord-reply{display:grid;gap:4px;margin-top:10px;padding:10px;border-radius:8px;background:#f5f8fa;color:#5c6d7e;font-size:10px;line-height:1.5}
+.srl-landlord-reply b{color:#344b60}
+.srl-code-submit{display:grid;gap:10px;margin-top:12px;padding:12px;border:1px solid #f0e3cf;border-radius:10px;background:#fffdf8}
+.srl-code-submit>div{display:grid;gap:4px}
+.srl-code-submit>div b{color:#654b2b;font-size:11px}
+.srl-code-submit>div small{color:#8b795f;font-size:9px;line-height:1.5}
+.srl-code-submit>button{min-height:40px;border:0;border-radius:8px;background:#183d59;color:#fff;font-size:11px;font-weight:850}
+.srl-code-submit>button:disabled{opacity:.45}
+.srl-code-pending,.srl-code-rejected{margin:0;padding:8px;border-radius:7px;font-size:9px;line-height:1.5}
+.srl-code-pending{background:#edf3fb;color:#496b96}
+.srl-code-rejected{background:#fff0ef;color:#a13d35}
+.srl-booking-confirmed,.srl-booking-expired{display:flex;align-items:flex-start;gap:7px;margin-top:11px;padding:10px;border-radius:8px;font-size:10px;line-height:1.5}
+.srl-booking-confirmed{background:#eaf7ef;color:#276a43}
+.srl-booking-expired{background:#fff3e8;color:#95602c}
+.srl-booking-confirmed svg{flex:none}
+@media(max-width:650px){.srl-booking-form{grid-template-columns:1fr}.srl-wide{grid-column:auto}.srl-booking-request{padding:11px}.srl-booking-request-head{flex-direction:column}.srl-booking-request-head .srl-status{align-self:flex-start}.srl-code-submit{padding:10px}}
