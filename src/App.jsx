@@ -61,7 +61,7 @@ function App() {
     return () => document.removeEventListener('keydown', handleEscape)
   }, [sidebarOpen])
   const [hostelMenuOpen, setHostelMenuOpen] = useState(false)
-  const [classMenuOpen, setClassMenuOpen] = useState(false)
+  const [classMenuOpen, setClassMenuOpen] = useState(() => window.location.hash.startsWith('#/my-class'))
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [currentAccountPassword, setCurrentAccountPassword] = useState('')
   const [newAccountPassword, setNewAccountPassword] = useState('')
@@ -340,7 +340,7 @@ function App() {
           </div>}
       </header>
       <main>
-        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library') ? <MyClassPage user={user} profile={profile} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : 'home'} /> : <>
+        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library') ? <MyClassPage user={user} profile={profile} profileLoading={profileLoading} profileError={profileError} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : 'home'} /> : <>
         {!user && <section id="community" className="landing-chat-logo" aria-label="Chuka community apps">
           <div className="chuka-city-brand">
             <a href="#/chuka-city" aria-label="Open Chuka City game"><img src={CITY_IMAGE} alt="Chuka City"/></a>
