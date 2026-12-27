@@ -5,6 +5,7 @@ import { auth } from '../lib/firebase.js'
 import { supabase } from '../lib/supabase.js'
 import './student-room-link.css'
 import StudentRentPayments from './StudentRentPayments.jsx'
+import StudentRoomIssues from './StudentRoomIssues.jsx'
 
 const money = n => Number(n||0).toLocaleString('en-KE')
 export default function StudentRoomLinkPage({view='my',student}){
@@ -105,6 +106,7 @@ export default function StudentRoomLinkPage({view='my',student}){
   }
   const searchTerm=hostelSearch.trim().toLocaleLowerCase()
   const visibleHostels=hostels.filter(hostel=>!searchTerm||String(hostel.name||'').toLocaleLowerCase().includes(searchTerm))
+  const activeRoomLink=requests.find(item=>item.status==='active')
   if(checking)return <main className="srl-page"><p>Checking your account…</p></main>
   if(!user)return <main className="srl-page"><section className="srl-panel"><h1>Sign in required</h1><p>Sign in to your Chuka Comrades student account to request a room link.</p><a href="#home">Return to Chuka Comrades</a></section></main>
   return <main className="srl-page">
@@ -181,6 +183,7 @@ export default function StudentRoomLinkPage({view='my',student}){
       })}</div>}
     </section>}
     {view==='my' && <section className="srl-panel"><div className="srl-title"><div><h2>Your hostel activity</h2><p>Track requests and invitations connected to your account.</p></div></div>{requests.length===0?<p className="srl-empty">You do not have a linked hostel yet. <a href="#/hostel">Find an approved hostel</a> to get started.</p>:requests.map(item=><div className="srl-request" key={item.id}><div><b>{item.landlord_hostels?.name||'Hostel'} · Room {item.hostel_rooms?.room_number||'—'}</b><small>{item.initiated_by==='student'?'You requested this link':'Landlord invited you'}</small></div>{item.status==='pending'&&item.initiated_by==='landlord'?<div className="srl-invite-actions"><button onClick={()=>respondInvite(item,'active')} disabled={loading}>Accept</button><button onClick={()=>respondInvite(item,'rejected')} disabled={loading}>Decline</button></div>:<span className={'srl-status '+item.status}>{item.status.replace('_',' ')}</span>}</div>)}</section>}
+    {view==='my' && activeRoomLink&&<StudentRoomIssues roomLink={{...activeRoomLink,student_id:user.uid}}/>}
     {view==='my' && requests.some(item=>item.status==='active')&&<StudentRentPayments user={user}/>}
     {view==='my' && paymentInfo&&<section className="srl-panel"><div className="srl-title"><div><h2>Rent & deposit payment details</h2><p>Use the landlord's saved payment instructions. Pay the landlord directly.</p></div></div>
       {paymentInfo.enabled_methods?.includes('mpesa')&&<div className="srl-payment-row"><b>M-Pesa · {paymentInfo.mpesa_method==='send_money'?'Send Money':paymentInfo.mpesa_method==='till'?'Buy Goods Till':'Paybill'}</b><strong>{paymentInfo.mpesa_method==='send_money'?paymentInfo.mpesa_send_money_phone:paymentInfo.mpesa_method==='till'?paymentInfo.mpesa_till_number:`${paymentInfo.mpesa_paybill_number||'—'} · Account ${paymentInfo.mpesa_account_number||'—'}`} · {paymentInfo.mpesa_account_name||''}</strong></div>}
