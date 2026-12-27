@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BedDouble, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound, CalendarDays, UsersRound } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
 import LandlordWelcomePage from './pages/LandlordWelcomePage.jsx'
@@ -45,6 +45,20 @@ function App() {
   const [profileError, setProfileError] = useState('')
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const sidebarToggleRef = useRef(null)
+  const closeSidebar = () => {
+    sidebarToggleRef.current?.focus()
+    setSidebarOpen(false)
+  }
+
+  useEffect(() => {
+    if (!sidebarOpen) return
+    const handleEscape = event => {
+      if (event.key === 'Escape') closeSidebar()
+    }
+    document.addEventListener('keydown', handleEscape)
+    return () => document.removeEventListener('keydown', handleEscape)
+  }, [sidebarOpen])
   const [hostelMenuOpen, setHostelMenuOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [currentAccountPassword, setCurrentAccountPassword] = useState('')
@@ -227,11 +241,11 @@ function App() {
 
   return (
     <div className="landing" id="home">
-      {sidebarOpen && <button className="lp-sidebar-backdrop" type="button" aria-label="Close navigation menu" onClick={()=>setSidebarOpen(false)}/>}
-      <button className="lp-sidebar-toggle" type="button" aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={sidebarOpen} onClick={()=>setSidebarOpen(open=>!open)}>
+      {sidebarOpen && <button className="lp-sidebar-backdrop" type="button" aria-label="Close navigation menu" onClick={closeSidebar}/>}
+      <button ref={sidebarToggleRef} className="lp-sidebar-toggle" type="button" aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={sidebarOpen} onClick={()=>setSidebarOpen(open=>!open)}>
         {sidebarOpen ? <X size={19}/> : <Menu size={19}/>}
       </button>
-      <aside className={`lp-sidebar${sidebarOpen?' is-open':''}`} aria-label="Main navigation" aria-hidden={!sidebarOpen}>
+      <aside className={`lp-sidebar${sidebarOpen?' is-open':''}`} aria-label="Main navigation" aria-hidden={!sidebarOpen} inert={!sidebarOpen}>
         <div className="lp-sidebar-heading">
           <a className="lp-sidebar-brand" href="#home" onClick={()=>setSidebarOpen(false)} aria-label="Chuka Comrades home">
             <img src={`${BASE}chukalogo.png`} alt="Chuka University logo"/>
