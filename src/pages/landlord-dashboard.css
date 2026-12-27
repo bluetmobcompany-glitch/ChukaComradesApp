@@ -63,7 +63,7 @@
  .lhd-sidebar-brand img{width:31px;height:31px}
  .lhd-sidebar-brand b{font-size:10px}
  .lhd-sidebar-brand small{font-size:8px}
- .lhd-sidebar-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:visible;padding:0}
+ .lhd-sidebar-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible;padding:0}
  .lhd-sidebar-nav button,.lhd-sidebar-nav a{min-width:0;min-height:46px;width:auto;padding:6px 3px;display:flex;flex-direction:column;justify-content:center;gap:3px;border-radius:8px;text-align:center;font-size:9px;line-height:1.15;white-space:normal}
  .lhd-sidebar-nav button svg,.lhd-sidebar-nav a svg{width:16px;height:16px}
  .lhd-sidebar-nav button.active{box-shadow:inset 0 -3px #f2a65d}
