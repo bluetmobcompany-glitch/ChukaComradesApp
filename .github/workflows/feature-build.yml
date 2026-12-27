@@ -21,6 +21,7 @@ on:
       - style/google-auth-and-black-button
       - style/black-signin-and-create-buttons
       - feature/chuka-city-map-preview
+      - style/chuka-city-match-comrades-design
       - feature/class-reminders-notifications-rebased
   workflow_dispatch:
 
