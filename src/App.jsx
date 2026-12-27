@@ -159,6 +159,19 @@ function App() {
   const updateStudent = (field, value) => setStudent(current => ({ ...current, [field]:value }))
   const chooseFaculty = value => setStudent(current => ({ ...current, faculty:value, course:'' }))
 
+  const navigateToMyClass = () => {
+    window.location.hash = '#/my-class'
+    setLegalRoute('#/my-class')
+    setClassMenuOpen(true)
+  }
+
+  useEffect(() => {
+    // Returning students who open the app root should land in their academic home.
+    if (user && (!window.location.hash || window.location.hash === '#home')) {
+      navigateToMyClass()
+    }
+  }, [user])
+
   async function handleAuth(event) {
     event.preventDefault()
     if (accountRole !== 'Student') { setAuthError('This build is setting up student accounts first. Select Student to continue.'); return }
@@ -170,10 +183,12 @@ function App() {
         const credential = await createUserWithEmailAndPassword(auth, email.trim(), password)
         await sendEmailVerification(credential.user)
         setPassword(''); setConfirmPassword(''); setAuthOpen(false)
-        setAuthNotice('Your free account has been created. A verification email has been sent. You can complete your student setup now.')
+        setAuthNotice('Your free account has been created. A verification email has been sent.')
+        navigateToMyClass()
       } else {
         await signInWithEmailAndPassword(auth, email.trim(), password)
         setPassword(''); setConfirmPassword(''); setAuthOpen(false)
+        navigateToMyClass()
       }
     } catch (error) {
       setAuthError(error?.message || 'Could not complete authentication. Please try again.')
@@ -187,6 +202,7 @@ function App() {
     try {
       await signInWithPopup(auth, new GoogleAuthProvider())
       setAuthOpen(false)
+      navigateToMyClass()
     } catch (error) {
       setAuthError(error?.message || 'Google sign-in could not be completed.')
     } finally { setBusy(false) }
