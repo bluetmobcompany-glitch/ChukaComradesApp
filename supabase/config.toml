@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.soko-store-subscription]
 verify_jwt = false
+
+[functions.chuka-clubs-payments]
+verify_jwt = false
