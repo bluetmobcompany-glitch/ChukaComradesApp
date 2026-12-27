@@ -5,7 +5,7 @@ const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sun
 const TYPES = ['Lecture','Tutorial','Practical','Seminar','Other']
 const blank = { id:'', unit_id:'', day_of_week:'1', starts_at:'08:00', ends_at:'10:00', venue:'', lecturer:'', class_type:'Lecture' }
 const blankUnit = { id:'', unit_code:'', unit_name:'' }
-const blankAnnouncement = { id:'', title:'', body:'', pinned:false }
+const blankAnnouncement = { id:'', title:'', body:'', pinned:false, attachment_path:'', attachment_name:'' }
 
 export default function ClassRepTools({ supabase, user, scope, units, onChanged }) {
   const [tab,setTab]=useState('timetable')
@@ -14,6 +14,7 @@ export default function ClassRepTools({ supabase, user, scope, units, onChanged 
   const [form,setForm]=useState(blank)
   const [unitForm,setUnitForm]=useState(blankUnit)
   const [announcementForm,setAnnouncementForm]=useState(blankAnnouncement)
+  const [announcementFile,setAnnouncementFile]=useState(null)
   const [showForm,setShowForm]=useState(false)
   const [showUnit,setShowUnit]=useState(false)
   const [showAnnouncement,setShowAnnouncement]=useState(false)
@@ -49,21 +50,35 @@ export default function ClassRepTools({ supabase, user, scope, units, onChanged 
   }
   async function saveAnnouncement(e){
     e.preventDefault();setBusy(true);setMessage('')
-    const payload={...scope,title:announcementForm.title.trim(),body:announcementForm.body.trim(),pinned:announcementForm.pinned,author_id:user.uid}
-    const q=announcementForm.id ? supabase.from('class_announcements').update(payload).eq('id',announcementForm.id) : supabase.from('class_announcements').insert(payload)
-    const {error}=await q;setBusy(false)
-    if(error){setMessage(error.message);return}
-    setAnnouncementForm(blankAnnouncement);setShowAnnouncement(false);setMessage('Announcement published.');await load();onChanged?.()
+    if(announcementFile && announcementFile.size>20*1024*1024){setBusy(false);setMessage('Files must be 20 MB or smaller.');return}
+    const id=announcementForm.id||crypto.randomUUID()
+    const previousPath=announcementForm.attachment_path||''
+    const safe=announcementFile?.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-140)
+    const nextPath=announcementFile?user.uid+'/class-announcements/'+id+'/'+safe:previousPath
+    const payload={...scope,id,title:announcementForm.title.trim(),body:announcementForm.body.trim(),pinned:announcementForm.pinned,author_id:user.uid,attachment_path:nextPath,attachment_name:announcementFile?.name||announcementForm.attachment_name||''}
+    const q=announcementForm.id?supabase.from('class_announcements').update(payload).eq('id',id):supabase.from('class_announcements').insert(payload)
+    const {error}=await q
+    if(error){setBusy(false);setMessage(error.message);return}
+    if(announcementFile){
+      const {error:fileError}=await supabase.storage.from('class-library').upload(nextPath,announcementFile,{upsert:false,contentType:announcementFile.type||'application/octet-stream'})
+      if(fileError){
+        await supabase.from('class_announcements').update({attachment_path:previousPath,attachment_name:announcementForm.attachment_name||''}).eq('id',id)
+        setBusy(false);setMessage(fileError.message);return
+      }
+      if(previousPath)await supabase.storage.from('class-library').remove([previousPath])
+    }
+    setBusy(false);setAnnouncementForm(blankAnnouncement);setAnnouncementFile(null);setShowAnnouncement(false);setMessage('Announcement published.');await load();onChanged?.()
   }
   async function remove(table,id){
     if(!window.confirm('Delete this class record?'))return
+    if(table==='class_announcements'){const item=announcements.find(x=>x.id===id);if(item?.attachment_path){const {error:fileError}=await supabase.storage.from('class-library').remove([item.attachment_path]);if(fileError){setMessage(fileError.message);return}}}
     const {error}=await supabase.from(table).delete().eq('id',id)
     setMessage(error?.message||'Record deleted.')
     if(!error){await load();onChanged?.()}
   }
   const editTimetable=x=>{setForm({...x,day_of_week:String(x.day_of_week),starts_at:x.starts_at.slice(0,5),ends_at:x.ends_at.slice(0,5)});setShowForm(true)}
   const editUnit=x=>{setUnitForm({id:x.id,unit_code:x.unit_code,unit_name:x.unit_name});setShowUnit(true)}
-  const editAnnouncement=x=>{setAnnouncementForm({id:x.id,title:x.title,body:x.body,pinned:x.pinned});setShowAnnouncement(true)}
+  const editAnnouncement=x=>{setAnnouncementForm({id:x.id,title:x.title,body:x.body,pinned:x.pinned,attachment_path:x.attachment_path||'',attachment_name:x.attachment_name||''});setAnnouncementFile(null);setShowAnnouncement(true)}
   return <section className="myclass-panel myclass-rep-tools">
     <div className="myclass-panel-heading"><div><BookOpen size={19}/><h2>Class representative tools</h2></div><span>Manage class information</span></div>
     <div className="myclass-rep-tabs">
@@ -93,8 +108,8 @@ export default function ClassRepTools({ supabase, user, scope, units, onChanged 
     </>}
     {tab==='announcements'&&<>
       <button className="myclass-primary-btn" onClick={()=>{setAnnouncementForm(blankAnnouncement);setShowAnnouncement(v=>!v)}}><Megaphone size={16}/> Add announcement</button>
-      {showAnnouncement&&<form className="myclass-upload-form" onSubmit={saveAnnouncement}><label>Title<input value={announcementForm.title} onChange={e=>setAnnouncementForm(v=>({...v,title:e.target.value}))} required maxLength={140}/></label><label className="myclass-full-field">Message<textarea value={announcementForm.body} onChange={e=>setAnnouncementForm(v=>({...v,body:e.target.value}))} rows={4} required/></label><label><span><input type="checkbox" checked={announcementForm.pinned} onChange={e=>setAnnouncementForm(v=>({...v,pinned:e.target.checked}))}/> Pin announcement</span></label><div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={busy}>{announcementForm.id?'Update announcement':'Publish announcement'}</button><button type="button" className="myclass-secondary-btn" onClick={()=>setShowAnnouncement(false)}>Cancel</button></div></form>}
-      {announcements.map(x=><div className="myclass-manage-row" key={x.id}><span>{x.pinned?'Pinned':'Update'}</span><strong>{x.title}</strong><div><button onClick={()=>editAnnouncement(x)} aria-label="Edit announcement"><Pencil size={15}/></button><button onClick={()=>remove('class_announcements',x.id)} aria-label="Delete announcement"><Trash2 size={15}/></button></div></div>)}
+      {showAnnouncement&&<form className="myclass-upload-form" onSubmit={saveAnnouncement}><label>Title<input value={announcementForm.title} onChange={e=>setAnnouncementForm(v=>({...v,title:e.target.value}))} required maxLength={140}/></label><label className="myclass-full-field">Message<textarea value={announcementForm.body} onChange={e=>setAnnouncementForm(v=>({...v,body:e.target.value}))} rows={4} required/></label><label className="myclass-full-field">Attachment (optional)<input type="file" onChange={e=>setAnnouncementFile(e.target.files?.[0]||null)}/><small>{announcementFile?.name||announcementForm.attachment_name||'Attach notes, PDF, Word or other class files · Max 20 MB'}</small></label><label><span><input type="checkbox" checked={announcementForm.pinned} onChange={e=>setAnnouncementForm(v=>({...v,pinned:e.target.checked}))}/> Pin announcement</span></label><div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={busy}>{announcementForm.id?'Update announcement':'Publish announcement'}</button><button type="button" className="myclass-secondary-btn" onClick={()=>setShowAnnouncement(false)}>Cancel</button></div></form>}
+      {announcements.map(x=><div className="myclass-manage-row" key={x.id}><span>{x.pinned?'Pinned':'Update'}</span><strong>{x.title}{x.attachment_name&&<small> · 📎 {x.attachment_name}</small>}</strong><div><button onClick={()=>editAnnouncement(x)} aria-label="Edit announcement"><Pencil size={15}/></button><button onClick={()=>remove('class_announcements',x.id)} aria-label="Delete announcement"><Trash2 size={15}/></button></div></div>)}
     </>}
   </section>
 }
