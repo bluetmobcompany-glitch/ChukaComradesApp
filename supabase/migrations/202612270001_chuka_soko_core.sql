@@ -12,6 +12,7 @@ create table if not exists public.profiles (
 alter table public.profiles enable row level security;
 revoke all on public.profiles from anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
+grant all on public.profiles to service_role;
 drop policy if exists soko_profiles_owner_select on public.profiles;
 create policy soko_profiles_owner_select on public.profiles for select to authenticated
   using (id = (select auth.jwt() ->> 'sub'));
