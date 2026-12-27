@@ -57,7 +57,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $$
+as $class_notify$
 declare
   current_row jsonb := to_jsonb(new);
   previous_row jsonb;
