@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound, CalendarDays, UsersRound } from 'lucide-react'
+import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BedDouble, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound, CalendarDays, UsersRound } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
 import LandlordWelcomePage from './pages/LandlordWelcomePage.jsx'
 import LandlordAuthPage from './pages/LandlordAuthPage.jsx'
@@ -42,6 +42,7 @@ function App() {
   const [profileError, setProfileError] = useState('')
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [hostelMenuOpen, setHostelMenuOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [currentAccountPassword, setCurrentAccountPassword] = useState('')
   const [newAccountPassword, setNewAccountPassword] = useState('')
@@ -127,7 +128,8 @@ function App() {
   if (legalRoute === '#/landlord-dashboard') return <LandlordDashboardPage />
   if (legalRoute === '#/accommodation-manager/login') return <AccommodationManagerLoginPage />
   if (legalRoute === '#/accommodation-manager') return <AccommodationManagerPage />
-  if (legalRoute === '#/my-room') return <StudentRoomLinkPage />
+  if (legalRoute === '#/hostel') return <StudentRoomLinkPage view="find" student={profile} />
+  if (legalRoute === '#/my-room') return <StudentRoomLinkPage view="my" student={profile} />
 
   if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
     return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
@@ -211,7 +213,6 @@ function App() {
     { label:'My Class', href:'#/my-class', Icon:BookOpen, detail:'Your academic home' },
     { label:'Chuka Soko', href:'#/soko', Icon:ShoppingBag, detail:'Campus marketplace' },
     { label:'Hostel', href:'#/hostel', Icon:House, detail:'Student accommodation' },
-    { label:'My Room', href:'#/my-room', Icon:House, detail:'Link your current accommodation' },
     { label:'Chuka City', href:'#/chuka-city', Icon:MapPinned, detail:'Explore the city' },
     { label:'Chuka Chat', href:'#/chat', Icon:MessageCircle, detail:'Connect with comrades' },
     { label:'Events', href:'#/events', Icon:CalendarDays, detail:'Campus happenings and meetups' },
@@ -238,7 +239,21 @@ function App() {
         </nav>
         <div className="lp-sidebar-label lp-sidebar-campus-label">CAMPUS</div>
         <nav className="lp-sidebar-links">
-          {appLinks.slice(1).map(({label,href,Icon,detail})=><a key={href} href={href} onClick={()=>setSidebarOpen(false)}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
+          {appLinks.slice(1).map(({label,href,Icon,detail})=>label==='Hostel' ? <div className="lp-sidebar-hostel-group" key={href}>
+            <button className="lp-sidebar-hostel-trigger" type="button" aria-expanded={hostelMenuOpen} onClick={()=>setHostelMenuOpen(open=>!open)}>
+              <span className="lp-sidebar-icon"><Icon size={19}/></span>
+              <span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span>
+              <ChevronDown className={'lp-sidebar-arrow'+(hostelMenuOpen?' is-expanded':'')} size={15}/>
+            </button>
+            {hostelMenuOpen && <div className="lp-sidebar-hostel-submenu">
+              <div className="lp-sidebar-hostel-student">
+                <span className="lp-sidebar-hostel-avatar"><UserRound size={16}/></span>
+                <span><strong>{profile?.full_name || (profileLoading ? 'Loading student profile…' : 'Student profile')}</strong><small>{profile?.registration_number || (profileLoading ? 'Please wait' : 'Registration number not available')}</small></span>
+              </div>
+              <a href="#/hostel" onClick={()=>setSidebarOpen(false)}><House size={15}/><span><strong>Find Hostel</strong><small>Explore approved hostels and rooms</small></span></a>
+              <a href="#/my-room" onClick={()=>setSidebarOpen(false)}><BedDouble size={15}/><span><strong>My Hostel</strong><small>Your room, requests and rent</small></span></a>
+            </div>}
+          </div> : <a key={href} href={href} onClick={()=>setSidebarOpen(false)}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
         </nav>
         <div className="lp-sidebar-settings">
           <div className="lp-sidebar-label">SYSTEM</div>

@@ -1706,3 +1706,22 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
  .acm-password-actions{grid-column:1}
  .acm-password-success,.acm-password-error{grid-column:1}
 }
+
+
+/* Student Hostel sidebar dropdown */
+.lp-sidebar-hostel-group{display:grid;gap:4px}
+.lp-sidebar-hostel-trigger{width:100%;display:flex;align-items:center;gap:11px;min-height:54px;padding:7px 9px;border:0;border-radius:12px;background:transparent;color:#263b2e;text-align:left;cursor:pointer;transition:background .15s ease}
+.lp-sidebar-hostel-trigger:hover,.lp-sidebar-hostel-trigger:focus-visible{background:#f0f6f1;outline:none}
+.lp-sidebar-hostel-trigger .lp-sidebar-arrow{transition:transform .18s ease}
+.lp-sidebar-hostel-trigger .lp-sidebar-arrow.is-expanded{transform:rotate(0)}
+.lp-sidebar-hostel-submenu{display:grid;gap:4px;margin:0 0 5px 17px;padding:7px 0 5px 12px;border-left:1px solid #dce8dd}
+.lp-sidebar-hostel-student{display:flex;align-items:center;gap:9px;min-width:0;margin:0 5px 5px 0;padding:10px 9px;border:1px solid #e3ece4;border-radius:11px;background:#f7faf7}
+.lp-sidebar-hostel-avatar{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:9px;background:#e8f1e9;color:#236442}
+.lp-sidebar-hostel-student>span:last-child,.lp-sidebar-hostel-submenu a>span{display:grid;min-width:0;gap:3px}
+.lp-sidebar-hostel-student strong{overflow:hidden;color:#23432e;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.lp-sidebar-hostel-student small{overflow-wrap:anywhere;color:#77867a;font-size:9px}
+.lp-sidebar-hostel-submenu>a{display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 9px;border-radius:9px;color:#286344;text-decoration:none}
+.lp-sidebar-hostel-submenu>a:hover,.lp-sidebar-hostel-submenu>a:focus-visible{background:#eef5ef;outline:none}
+.lp-sidebar-hostel-submenu>a>svg{flex:0 0 auto}
+.lp-sidebar-hostel-submenu>a strong{color:#2a4532;font-size:11px}
+.lp-sidebar-hostel-submenu>a small{color:#839087;font-size:9px}
