@@ -83,3 +83,11 @@
 .soko-store-service-list strong{color:#27324c;font-size:11px}
 .soko-store-service-list small{color:#8b93a2;font-size:9px}
 .soko-store-whatsapp{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;background:#168b50;color:#fff;text-decoration:none;font-size:11px;font-weight:900}
+
+/* Self-service storefront billing */
+.soko-store-billing{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 18px;padding:14px 16px;border:1px solid var(--soko-border,#dce3ed);border-radius:14px;background:var(--soko-card,#fff)}
+.soko-store-billing>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.soko-store-billing strong{font-size:14px}
+.soko-store-billing small{font-size:12px;line-height:1.45;opacity:.76}
+.soko-trial-note{padding:11px 12px;border-radius:10px;background:rgba(37,99,235,.07);font-size:13px;line-height:1.5}
+@media(max-width:560px){.soko-store-billing{align-items:stretch;flex-direction:column}.soko-store-billing .soko-service-primary{width:100%}}
