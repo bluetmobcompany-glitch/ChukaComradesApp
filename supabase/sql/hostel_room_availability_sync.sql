@@ -97,3 +97,55 @@ begin
   return v_count;
 end
 $function$;
+
+-- Prevent multiple active student links to one room and reject linking/reserving
+-- rooms that are already occupied, reserved or booked.
+create unique index if not exists hostel_resident_links_one_active_per_room
+on public.hostel_resident_links(room_id) where status='active';
+
+create or replace function public.student_request_room_link(p_room_id uuid)
+returns uuid language plpgsql security definer set search_path='pg_catalog','public'
+as $function$
+declare v_student text; v_landlord text; v_hostel uuid; v_link uuid;
+begin
+ v_student:=auth.jwt()->>'sub';
+ if auth.jwt()->>'iss'<>'https://securetoken.google.com/chuka-comrades-app'
+    or auth.jwt()->>'aud'<>'chuka-comrades-app' then raise exception 'Student authentication required'; end if;
+ if not exists(select 1 from public.student_profiles where id=v_student) then raise exception 'Complete your student profile first'; end if;
+ select h.id,h.landlord_id into v_hostel,v_landlord
+ from public.hostel_rooms r join public.hostel_room_types rt on rt.id=r.room_type_id join public.landlord_hostels h on h.id=rt.hostel_id
+ where r.id=p_room_id and r.listing_status='published' and r.availability='available'
+   and h.status='approved' and private.landlord_is_approved(h.landlord_id)
+   and not exists(select 1 from public.hostel_resident_links l where l.room_id=r.id and l.status='active')
+   and not exists(select 1 from public.hostel_student_requests q where q.room_id=r.id and q.status in ('reserved','booked'));
+ if v_hostel is null then raise exception 'Room is not available for linking'; end if;
+ insert into public.hostel_resident_links(landlord_id,hostel_id,room_id,student_id,status,initiated_by)
+ values(v_landlord,v_hostel,p_room_id,v_student,'pending','student') returning id into v_link;
+ return v_link;
+exception when unique_violation then raise exception 'You already have a pending or active room link, or this room is already linked';
+end
+$function$;
+
+create or replace function public.landlord_invite_student(p_registration_number text,p_room_id uuid)
+returns uuid language plpgsql security definer set search_path='pg_catalog','public'
+as $function$
+declare v_landlord text; v_student text; v_hostel uuid; v_link uuid;
+begin
+ v_landlord:=auth.jwt()->>'sub';
+ if auth.jwt()->>'iss'<>'https://securetoken.google.com/chuka-comrades-app'
+    or auth.jwt()->>'aud'<>'chuka-comrades-app'
+    or not private.landlord_is_approved(v_landlord) then raise exception 'Approved landlord authentication required'; end if;
+ select h.id into v_hostel
+ from public.hostel_rooms r join public.hostel_room_types rt on rt.id=r.room_type_id join public.landlord_hostels h on h.id=rt.hostel_id
+ where r.id=p_room_id and h.landlord_id=v_landlord and r.listing_status='published' and r.availability='available'
+   and not exists(select 1 from public.hostel_resident_links l where l.room_id=r.id and l.status='active')
+   and not exists(select 1 from public.hostel_student_requests q where q.room_id=r.id and q.status in ('reserved','booked'));
+ if v_hostel is null then raise exception 'Room is not available under your hostels'; end if;
+ select id into v_student from public.student_profiles where upper(registration_number)=upper(trim(p_registration_number));
+ if v_student is null then raise exception 'No student was found with that registration number'; end if;
+ insert into public.hostel_resident_links(landlord_id,hostel_id,room_id,student_id,status,initiated_by)
+ values(v_landlord,v_hostel,p_room_id,v_student,'pending','landlord') returning id into v_link;
+ return v_link;
+exception when unique_violation then raise exception 'This student already has a pending or active room link, or this room is already linked';
+end
+$function$;
