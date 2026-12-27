@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import ClassRepTools from './ClassRepTools'
 import ClassAssignments from './ClassAssignments'
-import { ArrowDownToLine, BookOpen, CalendarDays, ChevronRight, Clock3, FileText, GraduationCap, LibraryBig, Megaphone, Plus, UploadCloud } from 'lucide-react'
+import { ArrowDownToLine, BookOpen, CalendarDays, ChevronRight, Clock3, FileText, GraduationCap, LibraryBig, Megaphone, Plus, UploadCloud, Pencil, Trash2 } from 'lucide-react'
 
 const RESOURCE_CATEGORIES = ['Notes', 'Past papers', 'CATs', 'Practicals', 'Assignments']
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -83,6 +83,25 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     window.open(signed.signedUrl, '_blank', 'noopener,noreferrer')
   }
 
+  async function editResource(resource) {
+    const title = window.prompt('Resource title', resource.title)
+    if (title === null || !title.trim()) return
+    const description = window.prompt('Resource description', resource.description || '')
+    if (description === null) return
+    const { error } = await supabase.from('class_library_resources').update({ title: title.trim(), description: description.trim() }).eq('id', resource.id)
+    setNotice(error?.message || 'Library resource updated.')
+    if (!error) await loadClass()
+  }
+
+  async function deleteResource(resource) {
+    if (!window.confirm('Delete this resource from the class library?')) return
+    const { error: storageError } = await supabase.storage.from('class-library').remove([resource.storage_path])
+    if (storageError) { setNotice(storageError.message); return }
+    const { error } = await supabase.from('class_library_resources').delete().eq('id', resource.id)
+    setNotice(error?.message || 'Library resource deleted.')
+    if (!error) await loadClass()
+  }
+
   async function uploadResource(event) {
     event.preventDefault()
     if (!data.representative) { setNotice('Only a verified class representative can upload resources.'); return }
@@ -146,7 +165,7 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
       </form>}
       {!data.units.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>Your unit library is being set up</h3><p>Unit folders will appear here once the class unit list is added.</p></div> : <>
         <div className="myclass-library-filters"><label>Unit<select value={selectedUnit} onChange={e=>setSelectedUnit(e.target.value)}><option value="all">All units</option>{data.units.map(unit=><option key={unit.id} value={unit.id}>{unit.unit_code}</option>)}</select></label><label>Resource type<select value={selectedCategory} onChange={e=>setSelectedCategory(e.target.value)}><option value="all">All resources</option>{RESOURCE_CATEGORIES.map(category=><option key={category}>{category}</option>)}</select></label></div>
-        <div className="myclass-unit-groups">{resourcesByUnit.map(unit=><article className="myclass-unit-card" key={unit.id}><div className="myclass-unit-heading"><span className="myclass-unit-code">{unit.unit_code}</span><div><h3>{unit.unit_name}</h3><small>{unit.resources.length} resource{unit.resources.length===1?'':'s'}</small></div></div>{unit.resources.length ? <div className="myclass-resource-list">{unit.resources.map(resource=><div className="myclass-resource-row" key={resource.id}><span className="myclass-resource-icon"><FileText size={18}/></span><div className="myclass-resource-copy"><strong>{resource.title}</strong><small>{resource.category}{resource.academic_year ? ` · ${resource.academic_year}` : ''}{resource.description ? ` · ${resource.description}` : ''}</small></div><button type="button" aria-label={`Download ${resource.title}`} onClick={()=>downloadResource(resource)}><ArrowDownToLine size={18}/></button></div>)}</div> : <p className="myclass-no-resources">No resources in this unit yet.</p>}</article>)}</div>
+        <div className="myclass-unit-groups">{resourcesByUnit.map(unit=><article className="myclass-unit-card" key={unit.id}><div className="myclass-unit-heading"><span className="myclass-unit-code">{unit.unit_code}</span><div><h3>{unit.unit_name}</h3><small>{unit.resources.length} resource{unit.resources.length===1?'':'s'}</small></div></div>{unit.resources.length ? <div className="myclass-resource-list">{unit.resources.map(resource=><div className="myclass-resource-row" key={resource.id}><span className="myclass-resource-icon"><FileText size={18}/></span><div className="myclass-resource-copy"><strong>{resource.title}</strong><small>{resource.category}{resource.academic_year ? ` · ${resource.academic_year}` : ''}{resource.description ? ` · ${resource.description}` : ''}</small></div><button type="button" aria-label={`Download ${resource.title}`} onClick={()=>downloadResource(resource)}><ArrowDownToLine size={18}/></button>{data.representative && <><button type="button" aria-label={`Edit ${resource.title}`} onClick={()=>editResource(resource)}><Pencil size={16}/></button><button type="button" aria-label={`Delete ${resource.title}`} onClick={()=>deleteResource(resource)}><Trash2 size={16}/></button></>}</div>)}</div> : <p className="myclass-no-resources">No resources in this unit yet.</p>}</article>)}</div>
       </>}
       {!data.representative && <p className="myclass-rep-note">{profile.is_class_rep ? 'Your class representative access activates automatically from your student profile selection.' : 'Only the class representative can upload or manage class resources. Students can browse and download shared materials.'}</p>}
     </div> : <div className="myclass-home-grid">
