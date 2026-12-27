@@ -4,7 +4,7 @@ import {supabase} from '../lib/supabase.js'
 import './EventsOrganizerCheckinPage.css'
 
 export default function EventsOrganizerCheckinPage({user}){
- const eventId=new URLSearchParams(location.search).get('event_id')||''
+ const eventId=new URLSearchParams(location.hash.split('?')[1]||'').get('event_id')||''
  const [event,setEvent]=useState(null),[attendees,setAttendees]=useState([]),[loading,setLoading]=useState(true)
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[code,setCode]=useState(''),[checking,setChecking]=useState(false)
  const [camera,setCamera]=useState(false),[cameraError,setCameraError]=useState('')

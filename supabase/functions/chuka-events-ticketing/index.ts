@@ -150,7 +150,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(body.action==="event_attendees"){
    const eventId=clean(body.event_id,50);
-   const {data:event,error:eventError}=await db.from("events").select("id,title,venue,starts_at,status").eq("id",eventId).eq("owner_id",uid).maybeSingle();
+   const {data:event,error:eventError}=await db.from("events").select("id,title,slug,venue,starts_at,status").eq("id",eventId).eq("owner_id",uid).maybeSingle();
    if(eventError||!event)return json({error:"Event not found for this organiser account."},404);
    const {data:orders,error:ordersError}=await db.from("event_ticket_orders").select("id,buyer_name,buyer_email,quantity,created_at,event_ticket_types(name),event_tickets(id,ticket_code,status,created_at)").eq("event_id",eventId).in("status",["paid","free"]).order("created_at",{ascending:false});
    if(ordersError)return json({error:"Could not load the attendee list."},500);
