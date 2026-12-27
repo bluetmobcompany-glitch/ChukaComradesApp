@@ -73,10 +73,21 @@ function App() {
   const [installed, setInstalled] = useState(false)
 
   useEffect(() => {
-    const syncRoute = () => setLegalRoute(window.location.hash || (new URLSearchParams(window.location.search).get('room_payment') === '1' ? '#/landlord-dashboard' : new URLSearchParams(window.location.search).get('hostel_subscription') === '1' ? '#/hostel' : ''))
+    const syncRoute = () => {
+      const route = window.location.hash
+      // Signed-in students should always return to their academic home,
+      // never to the retired student-account welcome/setup landing page.
+      if (user && (!route || route === '#home')) {
+        window.location.hash = '#/my-class'
+        setLegalRoute('#/my-class')
+        setClassMenuOpen(true)
+        return
+      }
+      setLegalRoute(route || (new URLSearchParams(window.location.search).get('room_payment') === '1' ? '#/landlord-dashboard' : new URLSearchParams(window.location.search).get('hostel_subscription') === '1' ? '#/hostel' : ''))
+    }
     window.addEventListener('hashchange', syncRoute)
     return () => window.removeEventListener('hashchange', syncRoute)
-  }, [])
+  }, [user])
 
   useEffect(() => {
     if (!auth) return
