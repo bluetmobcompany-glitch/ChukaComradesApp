@@ -7,6 +7,7 @@ on:
       - release/club-logo-fix
       - feature/my-class-home-library
       - feature/class-rep-management-assignment-tracker
+      - feature/class-attachments-library-home
   workflow_dispatch:
 
 permissions:
