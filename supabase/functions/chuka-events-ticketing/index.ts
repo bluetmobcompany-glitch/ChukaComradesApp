@@ -72,11 +72,14 @@ Deno.serve(async(req:Request)=>{
    if(businessName.length<2||!bankCode||!/^[0-9]{5,20}$/.test(accountNumber))return json({error:"Enter the organiser name, bank and valid account number."},400);
    const {data:existing}=await db.from("event_organizer_payouts").select("owner_id,account_last4,account_name,bank_name").eq("owner_id",uid).maybeSingle();
    if(existing)return json({error:"A payout account is already configured. Contact Chuka Comrades support to change it."},409);
+   const resolved=await paystack("/bank/resolve?account_number="+encodeURIComponent(accountNumber)+"&bank_code="+encodeURIComponent(bankCode));
+   const resolvedName=clean(resolved.account_name,120);
+   if(resolvedName.length<2)return json({error:"Paystack could not verify the bank account holder. Check the bank and account number."},400);
    const result=await paystack("/subaccount",{method:"POST",body:JSON.stringify({business_name:businessName,bank_code:bankCode,account_number:accountNumber,percentage_charge:5,currency:"KES",primary_contact_email:email})});
    const sub=result.subaccount_code;
    if(!sub)return json({error:"Paystack did not return a payout account code."},502);
    const details=result.details||{};
-   const accountName=clean(details.account_name||result.account_name||businessName,120);
+   const accountName=clean(details.account_name||result.account_name||resolvedName,120);
    const bankName=clean(details.bank_name||body.bank_name,120);
    const {error:saveError}=await db.from("event_organizer_payouts").insert({owner_id:uid,subaccount_code:sub,business_name:businessName,bank_code:bankCode,bank_name:bankName,account_last4:accountNumber.slice(-4),account_name:accountName,commission_percent:5,status:"active"});
    if(saveError)return json({error:"Paystack created the payout account, but saving its setup failed. Contact support before creating another account."},500);

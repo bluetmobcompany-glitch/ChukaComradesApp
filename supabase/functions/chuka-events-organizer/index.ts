@@ -78,8 +78,11 @@ Deno.serve(async(req:Request)=>{
   if(lookupError||!existing)return json({error:"Event not found for this account."},404);
   if(!["published","draft"].includes(existing.status))return json({error:"This event cannot be edited while its status is "+existing.status+"."},409);
   if(existing.is_free!==isFree)return json({error:"Changing an event between free and paid is not available yet. Create a new listing instead."},400);
+  const {data:defaultTicket}=await admin.from("event_ticket_types").select("id,price_kes,quantity_sold,quantity_reserved").eq("event_id",eventId).eq("is_default",true).maybeSingle();
+  if(defaultTicket&&(Number(defaultTicket.quantity_sold)>0||Number(defaultTicket.quantity_reserved)>0)&&Number(defaultTicket.price_kes)!==price)return json({error:"The General Admission price cannot change after tickets have been sold or reserved."},409);
   const {data:event,error:updateError}=await admin.from("events").update({organizer_type:organizerType,organizer_name:organizerName,title,description,category,location_scope:scope,venue,starts_at:startDate.toISOString(),ends_at:endDate?.toISOString()||null,poster_url:posterUrl,ticket_price_kes:price,updated_at:new Date().toISOString()}).eq("id",eventId).eq("owner_id",uid).select("id,slug,status").single();
   if(updateError||!event)return json({error:"Could not update this event."},500);
+  if(defaultTicket)await admin.from("event_ticket_types").update({price_kes:price,updated_at:new Date().toISOString()}).eq("id",defaultTicket.id);
   return json({success:true,event,requires_payment:false});
  }
  return json({error:"Unknown event organiser action."},400);

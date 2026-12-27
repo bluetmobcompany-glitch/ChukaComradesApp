@@ -93,7 +93,7 @@ export default function EventsPage({ user }) {
     if (supabaseReady && supabase) {
       const {data,error:ticketError}=await supabase.from('event_ticket_types').select('id,name,description,price_kes,quantity_total,quantity_sold,quantity_reserved').eq('event_id',event.id).eq('is_active',true).order('created_at',{ascending:true})
       if (ticketError) setBookingError('Ticket options could not be loaded. Please try again.')
-      else { setTicketTypes(data||[]); setTicketTypeId(data?.[0]?.id||'') }
+      else { setTicketTypes(data||[]); setTicketTypeId(data?.find(t=>t.quantity_total==null||t.quantity_total-t.quantity_sold-t.quantity_reserved>0)?.id||data?.[0]?.id||'') }
     }
   }
   function closeEvent() {
