@@ -143,6 +143,7 @@ export default function LandlordRoomManagement({ user, hostel, onBack }) {
   }
 
   function openEditType(type) {
+    setActiveType(null)
     setEditingType(type)
     const isPreset = PRESET_TYPES.includes(type.name)
     setTypeName(isPreset ? type.name : 'Custom')
