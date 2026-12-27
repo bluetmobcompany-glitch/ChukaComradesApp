@@ -8,6 +8,7 @@ import LandlordDashboardPage from './pages/LandlordDashboardPage.jsx'
 import AccommodationManagerPage from './pages/AccommodationManagerPage.jsx'
 import AccommodationManagerLoginPage from './pages/AccommodationManagerLoginPage.jsx'
 import StudentRoomLinkPage from './pages/StudentRoomLinkPage.jsx'
+import StudentHostelAccessGate from './pages/StudentHostelAccessGate.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
 import {
@@ -22,7 +23,7 @@ const CITY_IMAGE = 'https://raw.githubusercontent.com/bluetmobcompany-glitch/Chu
 const emptyStudent = { full_name:'', registration_number:'', faculty:'', course:'', year_of_study:'', semester:'', phone:'', whatsapp:'', is_class_rep:false }
 
 function App() {
-  const [legalRoute, setLegalRoute] = useState(() => window.location.hash || (new URLSearchParams(window.location.search).get('room_payment') === '1' ? '#/landlord-dashboard' : ''))
+  const [legalRoute, setLegalRoute] = useState(() => window.location.hash || (new URLSearchParams(window.location.search).get('room_payment') === '1' ? '#/landlord-dashboard' : new URLSearchParams(window.location.search).get('hostel_subscription') === '1' ? '#/hostel' : ''))
   const [accountRole, setAccountRole] = useState('Student')
   const [authMode, setAuthMode] = useState('signup')
   const [authOpen, setAuthOpen] = useState(false)
@@ -54,7 +55,7 @@ function App() {
   const [installed, setInstalled] = useState(false)
 
   useEffect(() => {
-    const syncRoute = () => setLegalRoute(window.location.hash || (new URLSearchParams(window.location.search).get('room_payment') === '1' ? '#/landlord-dashboard' : ''))
+    const syncRoute = () => setLegalRoute(window.location.hash || (new URLSearchParams(window.location.search).get('room_payment') === '1' ? '#/landlord-dashboard' : new URLSearchParams(window.location.search).get('hostel_subscription') === '1' ? '#/hostel' : ''))
     window.addEventListener('hashchange', syncRoute)
     return () => window.removeEventListener('hashchange', syncRoute)
   }, [])
@@ -128,8 +129,8 @@ function App() {
   if (legalRoute === '#/landlord-dashboard') return <LandlordDashboardPage />
   if (legalRoute === '#/accommodation-manager/login') return <AccommodationManagerLoginPage />
   if (legalRoute === '#/accommodation-manager') return <AccommodationManagerPage />
-  if (legalRoute === '#/hostel') return <StudentRoomLinkPage view="find" student={profile} />
-  if (legalRoute === '#/my-room') return <StudentRoomLinkPage view="my" student={profile} />
+  if (legalRoute === '#/hostel') return <StudentHostelAccessGate view="find" student={profile} user={user} />
+  if (legalRoute === '#/my-room') return <StudentHostelAccessGate view="my" student={profile} user={user} />
 
   if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
     return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
