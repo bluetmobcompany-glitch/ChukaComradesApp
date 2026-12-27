@@ -247,14 +247,14 @@ function App() {
       </button>
       <aside className={`lp-sidebar${sidebarOpen?' is-open':''}`} aria-label="Main navigation" aria-hidden={!sidebarOpen} inert={!sidebarOpen}>
         <div className="lp-sidebar-heading">
-          <a className="lp-sidebar-brand" href="#home" onClick={()=>setSidebarOpen(false)} aria-label="Chuka Comrades home">
+          <a className="lp-sidebar-brand" href="#home" onClick={closeSidebar} aria-label="Chuka Comrades home">
             <img src={`${BASE}chukalogo.png`} alt="Chuka University logo"/>
             <span><strong>Chuka Comrades</strong><small>Your campus space</small></span>
           </a>
         </div>
         <div className="lp-sidebar-label">HOME</div>
         <nav className="lp-sidebar-links">
-          {appLinks.slice(0,1).map(({label,href,Icon,detail})=><a className="lp-sidebar-home-link" key={href} href={href} onClick={()=>setSidebarOpen(false)} aria-current="page"><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><span className="lp-sidebar-home-tag">HOME</span></a>)}
+          {appLinks.slice(0,1).map(({label,href,Icon,detail})=><a className="lp-sidebar-home-link" key={href} href={href} onClick={closeSidebar} aria-current="page"><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><span className="lp-sidebar-home-tag">HOME</span></a>)}
         </nav>
         <div className="lp-sidebar-label lp-sidebar-campus-label">CAMPUS</div>
         <nav className="lp-sidebar-links">
@@ -269,10 +269,10 @@ function App() {
                 <span className="lp-sidebar-hostel-avatar"><UserRound size={16}/></span>
                 <span><strong>{profile?.full_name || (profileLoading ? 'Loading student profile…' : 'Student profile')}</strong><small>{profile?.registration_number || (profileLoading ? 'Please wait' : 'Registration number not available')}</small></span>
               </div>
-              <a href="#/hostel" onClick={()=>setSidebarOpen(false)}><House size={15}/><span><strong>Find Hostel</strong><small>Explore approved hostels and rooms</small></span></a>
-              <a href="#/my-room" onClick={()=>setSidebarOpen(false)}><BedDouble size={15}/><span><strong>My Hostel</strong><small>Your room, requests and rent</small></span></a>
+              <a href="#/hostel" onClick={closeSidebar}><House size={15}/><span><strong>Find Hostel</strong><small>Explore approved hostels and rooms</small></span></a>
+              <a href="#/my-room" onClick={closeSidebar}><BedDouble size={15}/><span><strong>My Hostel</strong><small>Your room, requests and rent</small></span></a>
             </div>}
-          </div> : <a key={href} href={href} onClick={()=>setSidebarOpen(false)}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
+          </div> : <a key={href} href={href} onClick={closeSidebar}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
         </nav>
         <div className="lp-sidebar-settings">
           <div className="lp-sidebar-label">SYSTEM</div>
