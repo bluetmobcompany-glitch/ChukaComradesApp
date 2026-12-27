@@ -4,8 +4,10 @@ import './academic-library.css'
 
 const TYPES = ['Notes', 'Past papers', 'CATs', 'Practicals']
 const EMPTY = { search: '', course: '', year: '', semester: '', category: '' }
+const unitKey = item => [item.faculty, item.course, item.year_of_study, item.semester, item.unit_code].join('|')
 
 export default function AcademicLibrary({ supabase, user, profile, units = [], isRep = false }) {
+  const [catalogueUnits, setCatalogueUnits] = useState([])
   const [resources, setResources] = useState([])
   const [filters, setFilters] = useState(EMPTY)
   const [libraryMode, setLibraryMode] = useState('my-class')
@@ -21,29 +23,53 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   const load = useCallback(async () => {
     if (!supabase || !user) return
     setLoading(true); setError('')
-    let q = supabase.from('academic_library_resources').select('*').order('created_at', { ascending: false }).limit(500)
-    if (libraryMode === 'my-class') q = q.eq('faculty', profile.faculty).eq('course', profile.course).eq('year_of_study', Number(profile.year_of_study)).eq('semester', Number(profile.semester))
-    const term = applied.search.trim().replace(/[,%()]/g, ' ')
-    if (term) q = q.or('title.ilike.%' + term + '%,description.ilike.%' + term + '%,unit_code.ilike.%' + term + '%,unit_name.ilike.%' + term + '%,course.ilike.%' + term + '%,faculty.ilike.%' + term + '%')
-    if (applied.course.trim()) q = q.ilike('course', '%' + applied.course.trim() + '%')
-    if (applied.year) q = q.eq('year_of_study', Number(applied.year))
-    if (applied.semester) q = q.eq('semester', Number(applied.semester))
-    if (applied.category) q = q.eq('category', applied.category)
-    const { data, error: err } = await q
-    if (err) setError(err.message); else setResources(data || [])
-    setLoading(false)
-  }, [supabase, user, profile, applied, libraryMode])
+    try {
+      let unitQuery = supabase.from('class_units').select('*').order('course').order('year_of_study').order('semester').order('unit_code').limit(5000)
+      let resourceQuery = supabase.from('academic_library_resources').select('*').order('created_at', { ascending: false }).limit(5000)
+      if (libraryMode === 'my-class') {
+        unitQuery = unitQuery.eq('faculty', profile.faculty).eq('course', profile.course).eq('year_of_study', Number(profile.year_of_study)).eq('semester', Number(profile.semester))
+        resourceQuery = resourceQuery.eq('faculty', profile.faculty).eq('course', profile.course).eq('year_of_study', Number(profile.year_of_study)).eq('semester', Number(profile.semester))
+      }
+      const [unitResult, resourceResult] = await Promise.all([unitQuery, resourceQuery])
+      if (unitResult.error) throw unitResult.error
+      if (resourceResult.error) throw resourceResult.error
+      setCatalogueUnits(unitResult.data || [])
+      setResources(resourceResult.data || [])
+    } catch (err) { setError(err?.message || 'Could not load the academic catalogue.') }
+    finally { setLoading(false) }
+  }, [supabase, user, profile, libraryMode])
   useEffect(() => { load() }, [load])
 
   const groups = useMemo(() => {
     const map = new Map()
-    resources.forEach(r => {
-      const key = [r.faculty, r.course, r.year_of_study, r.semester, r.unit_code].join('|')
-      if (!map.has(key)) map.set(key, { ...r, items: [] })
-      map.get(key).items.push(r)
+    const addUnit = item => {
+      const key = unitKey(item)
+      if (!map.has(key)) map.set(key, { ...item, items: [] })
+      return map.get(key)
+    }
+    catalogueUnits.forEach(addUnit)
+    resources.forEach(resource => {
+      const key = unitKey(resource)
+      if (!map.has(key)) map.set(key, { ...resource, items: [] })
+      map.get(key).items.push(resource)
     })
-    return [...map.values()]
-  }, [resources])
+    const term = applied.search.trim().toLowerCase()
+    return [...map.values()].map(group => {
+      const courseMatches = !applied.course.trim() || group.course?.toLowerCase().includes(applied.course.trim().toLowerCase())
+      const yearMatches = !applied.year || Number(group.year_of_study) === Number(applied.year)
+      const semesterMatches = !applied.semester || Number(group.semester) === Number(applied.semester)
+      const unitText = [group.unit_code, group.unit_name, group.course, group.faculty].join(' ').toLowerCase()
+      const unitMatches = !term || unitText.includes(term)
+      const matchingResources = group.items.filter(r => (!applied.category || r.category === applied.category) &&
+        (!term || unitMatches || [r.title, r.description, r.category, r.academic_year, r.file_name].join(' ').toLowerCase().includes(term)))
+      return { ...group, items: matchingResources, unitMatches }
+    }).filter(group => {
+      const basic = (!applied.course.trim() || group.course?.toLowerCase().includes(applied.course.trim().toLowerCase())) &&
+        (!applied.year || Number(group.year_of_study) === Number(applied.year)) &&
+        (!applied.semester || Number(group.semester) === Number(applied.semester))
+      return basic && (!term || group.unitMatches || group.items.length > 0)
+    }).sort((a,b) => String(a.course).localeCompare(String(b.course)) || Number(a.year_of_study)-Number(b.year_of_study) || Number(a.semester)-Number(b.semester) || String(a.unit_code).localeCompare(String(b.unit_code)))
+  }, [catalogueUnits, resources, applied])
 
   async function download(r) {
     const { data, error: err } = await supabase.storage.from('class-library').createSignedUrl(r.storage_path, 300, { download: r.file_name })
@@ -87,7 +113,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   }
 
   return <div className="academic-library">
-    <header className="academic-library-heading"><div><span>CHUKA UNIVERSITY · SHARED ACADEMIC REPOSITORY</span><h2>Academic Library</h2><p>Find learning materials from every course, year, semester and previous student generation.</p></div>
+    <header className="academic-library-heading"><div><span>CHUKA UNIVERSITY · SHARED ACADEMIC REPOSITORY</span><h2>Academic Library</h2><p>Every listed unit stays visible, with its resources grouped underneath.</p></div>
       {isRep && <button className="myclass-primary-btn" type="button" onClick={() => setUploadOpen(v => !v)}><Plus size={17}/> Contribute resource</button>}
     </header>
     {notice && <p className="myclass-notice" role="status">{notice}</p>}
@@ -111,12 +137,12 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <div className="academic-library-search-actions"><button className="myclass-primary-btn">Search library</button><button className="myclass-secondary-btn" type="button" onClick={() => { setFilters(EMPTY); setApplied(EMPTY) }}>Clear</button></div>
     </form>
     {error && <div className="myclass-alert" role="alert">{error}</div>}
-    <div className="academic-library-results-heading"><strong>{loading ? 'Searching…' : resources.length + ' resource' + (resources.length === 1 ? '' : 's') + ' found'}</strong><small>{libraryMode==='my-class'?'Showing your current class first':'Searching the university-wide library'}</small></div>
-    {loading ? <div className="myclass-loading">Loading academic resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No matching resources yet</h3><p>Try another course, unit code, year or resource type.</p></div> :
-      <div className="academic-library-groups">{groups.map(g => <article className="academic-library-group" key={g.id}>
+    <div className="academic-library-results-heading"><strong>{loading ? 'Loading…' : groups.length + ' unit' + (groups.length === 1 ? '' : 's') + ' found'}</strong><small>{libraryMode==='my-class'?'All units in your current class':'All units available in the university catalogue'}</small></div>
+    {loading ? <div className="myclass-loading">Loading academic units and resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No units found in this scope</h3><p>{libraryMode === 'all' ? 'No other course units have been added to the university catalogue yet.' : 'Your class units will appear here once they are added by your class representative.'}</p></div> :
+      <div className="academic-library-groups">{groups.map(g => <article className="academic-library-group" key={unitKey(g)}>
         <div className="academic-library-group-head"><span>{g.unit_code}</span><div><strong>{g.unit_name}</strong><small>{g.course} · Year {g.year_of_study} · Semester {g.semester}</small><small>{g.faculty}{g.academic_year ? ' · ' + g.academic_year : ''}</small></div></div>
-        <div className="academic-library-items">{g.items.map(r => <div className="academic-library-item" key={r.id}><FileText size={18}/><div><strong>{r.title}</strong><small>{r.category}{r.academic_year ? ' · ' + r.academic_year : ''}{r.description ? ' · ' + r.description : ''}</small></div><button type="button" aria-label={'Download ' + r.title} onClick={() => download(r)}><ArrowDownToLine size={18}/></button>{r.uploaded_by === user.uid && <button type="button" aria-label={'Delete ' + r.title} onClick={() => remove(r)}><Trash2 size={16}/></button>}</div>)}</div>
+        <div className="academic-library-items">{g.items.length ? g.items.map(r => <div className="academic-library-item" key={r.id}><FileText size={18}/><div><strong>{r.title}</strong><small>{r.category}{r.academic_year ? ' · ' + r.academic_year : ''}{r.description ? ' · ' + r.description : ''}</small></div><button type="button" aria-label={'Download ' + r.title} onClick={() => download(r)}><ArrowDownToLine size={18}/></button>{r.uploaded_by === user.uid && <button type="button" aria-label={'Delete ' + r.title} onClick={() => remove(r)}><Trash2 size={16}/></button>}</div>) : <div className="academic-library-no-resources">No resources uploaded for this unit yet.</div>}</div>
       </article>)}</div>}
-    {!isRep && <p className="myclass-rep-note">Browse materials for your current class immediately, or switch to all courses and years to discover resources shared by other classes and previous student generations.</p>}
+    {!isRep && <p className="myclass-rep-note">All units remain visible even before resources are uploaded. Switch to Explore all courses & years to browse the wider university catalogue and resources from previous student generations.</p>}
   </div>
 }
