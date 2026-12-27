@@ -26,7 +26,7 @@ const CITY_IMAGE = 'https://raw.githubusercontent.com/bluetmobcompany-glitch/Chu
 const emptyStudent = { full_name:'', registration_number:'', faculty:'', course:'', year_of_study:'', semester:'', phone:'', whatsapp:'', is_class_rep:false }
 
 function App() {
-  const [legalRoute, setLegalRoute] = useState(() => window.location.hash || (new URLSearchParams(window.location.search).get('room_payment') === '1' ? '#/landlord-dashboard' : new URLSearchParams(window.location.search).get('hostel_subscription') === '1' ? '#/hostel' : ''))
+  const [legalRoute, setLegalRoute] = useState(() => window.location.hash && window.location.hash !== '#home' ? window.location.hash : (new URLSearchParams(window.location.search).get('room_payment') === '1' ? '#/landlord-dashboard' : new URLSearchParams(window.location.search).get('hostel_subscription') === '1' ? '#/hostel' : '#/my-class'))
   const [accountRole, setAccountRole] = useState('Student')
   const [authMode, setAuthMode] = useState('signup')
   const [authOpen, setAuthOpen] = useState(false)
@@ -73,7 +73,19 @@ function App() {
   const [installed, setInstalled] = useState(false)
 
   useEffect(() => {
-    const syncRoute = () => setLegalRoute(window.location.hash || (new URLSearchParams(window.location.search).get('room_payment') === '1' ? '#/landlord-dashboard' : new URLSearchParams(window.location.search).get('hostel_subscription') === '1' ? '#/hostel' : ''))
+    const syncRoute = () => {
+      const route = window.location.hash
+      // The legacy homepage is retired for everyone. My Class is the app entry;
+      // signed-out visitors can authenticate directly from its welcome panel.
+      if (!route || route === '#home') {
+        window.location.hash = '#/my-class'
+        setLegalRoute('#/my-class')
+        setClassMenuOpen(true)
+        return
+      }
+      setLegalRoute(route)
+    }
+    syncRoute()
     window.addEventListener('hashchange', syncRoute)
     return () => window.removeEventListener('hashchange', syncRoute)
   }, [])
@@ -150,7 +162,7 @@ function App() {
 
   useEffect(() => {
     // Returning students who open the app root should land in their academic home.
-    if (user && (!window.location.hash || window.location.hash === '#home')) {
+    if (!window.location.hash || window.location.hash === '#home') {
       navigateToMyClass()
     }
   }, [user])
@@ -267,7 +279,7 @@ function App() {
       </button>
       <aside className={`lp-sidebar${sidebarOpen?' is-open':''}`} aria-label="Main navigation" inert={!sidebarOpen ? '' : undefined}>
         <div className="lp-sidebar-heading">
-          <a className="lp-sidebar-brand" href="#home" onClick={closeSidebar} aria-label="Chuka Comrades home">
+          <a className="lp-sidebar-brand" href="#/my-class" onClick={closeSidebar} aria-label="Chuka Comrades home">
             <img src={`${BASE}chukalogo.png`} alt="Chuka University logo"/>
             <span><strong>Chuka Comrades</strong><small>Your campus space</small></span>
           </a>
@@ -358,7 +370,7 @@ function App() {
           </div>}
       </header>
       <main>
-        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library') ? <MyClassPage user={user} profile={profile} profileLoading={profileLoading} profileError={profileError} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : 'home'} /> : <>
+        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library') ? <MyClassPage user={user} profile={profile} profileLoading={profileLoading} profileError={profileError} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : 'home'} authMode={authMode} setAuthMode={setAuthMode} authOpen={authOpen} setAuthOpen={setAuthOpen} email={email} setEmail={setEmail} password={password} setPassword={setPassword} confirmPassword={confirmPassword} setConfirmPassword={setConfirmPassword} showPassword={showPassword} setShowPassword={setShowPassword} showConfirmPassword={showConfirmPassword} setShowConfirmPassword={setShowConfirmPassword} busy={busy} authNotice={authNotice} authError={authError} handleAuth={handleAuth} handleGoogle={handleGoogle} handleForgotPassword={handleForgotPassword} /> : <>
         {!user && <section id="community" className="landing-chat-logo" aria-label="Chuka community apps">
           <div className="chuka-city-brand">
             <a href="#/chuka-city" aria-label="Open Chuka City game"><img src={CITY_IMAGE} alt="Chuka City"/></a>
