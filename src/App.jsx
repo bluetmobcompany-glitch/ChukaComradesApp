@@ -9,6 +9,7 @@ import AccommodationManagerPage from './pages/AccommodationManagerPage.jsx'
 import AccommodationManagerLoginPage from './pages/AccommodationManagerLoginPage.jsx'
 import StudentRoomLinkPage from './pages/StudentRoomLinkPage.jsx'
 import StudentHostelAccessGate from './pages/StudentHostelAccessGate.jsx'
+import Soko from './pages/Soko.tsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
 import {
@@ -131,6 +132,7 @@ function App() {
   if (legalRoute === '#/accommodation-manager') return <AccommodationManagerPage />
   if (legalRoute === '#/hostel') return <StudentHostelAccessGate view="find" student={profile} user={user} />
   if (legalRoute === '#/my-room') return <StudentHostelAccessGate view="my" student={profile} user={user} />
+  if (legalRoute.startsWith('#/soko')) return <Soko user={user} />
 
   if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
     return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
