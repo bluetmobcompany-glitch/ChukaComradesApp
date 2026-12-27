@@ -126,8 +126,9 @@ export default function ClubsPage({ user, student }) {
     if (!selected || !user) return
     setSaving(true); setError('')
     try {
-      const {error:e}=await supabase.rpc('review_club_membership_application',{p_application_id:application.id,p_approved:approved})
+      const {data,error:e}=await supabase.functions.invoke('chuka-clubs-payments',{body:{action:'review_application',application_id:application.id,approved}})
       if(e) throw e
+      if(!data?.success) throw new Error(data?.error||'Could not review this application.')
       await openManagement(selected)
     } catch(e) { setError(e.message||'Could not review this application.') }
     finally { setSaving(false) }
