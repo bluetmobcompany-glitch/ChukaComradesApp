@@ -53,7 +53,7 @@ export default function ClassAssignments({supabase,user,profile,scope,units,isRe
  return <section className="myclass-panel myclass-assignments">
   <div className="myclass-panel-heading"><div><ClipboardList size={19}/><h2>Assignments & tracker</h2></div><span>{items.length} assignments</span></div>
   <p className="myclass-assignment-intro">See class assignments, deadlines and keep your own progress up to date.</p>
-  {isRep&&<button className="myclass-primary-btn" onClick={()=>{setForm(blank);setOpen(v=>!v)}}><Plus size={16}/> Add assignment</button>}
+  {isRep&&<button className="myclass-primary-btn" onClick={()=>{setForm(blank);setFile(null);setOpen(v=>!v)}}><Plus size={16}/> Add assignment</button>}
   {open&&isRep&&<form className="myclass-upload-form" onSubmit={save}>
    <label>Unit<select value={form.unit_id} onChange={e=>setForm(v=>({...v,unit_id:e.target.value}))}><option value="">General assignment</option>{units.map(u=><option key={u.id} value={u.id}>{u.unit_code} · {u.unit_name}</option>)}</select></label>
    <label>Title<input value={form.title} onChange={e=>setForm(v=>({...v,title:e.target.value}))} maxLength={180} required/></label>
@@ -61,7 +61,7 @@ export default function ClassAssignments({supabase,user,profile,scope,units,isRe
    <label>Attachment link (optional)<input type="url" value={form.attachment_url} onChange={e=>setForm(v=>({...v,attachment_url:e.target.value}))} placeholder="https://…"/></label>
    <label>Upload assignment file (optional)<input type="file" onChange={e=>setFile(e.target.files?.[0]||null)}/><small>{file?.name||form.attachment_name||'Attach a PDF, document or other file · Max 20 MB'}</small></label>
    <label className="myclass-full-field">Instructions<textarea rows={3} value={form.description} onChange={e=>setForm(v=>({...v,description:e.target.value}))}/></label>
-   <div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={busy}>{busy?'Saving…':form.id?'Update assignment':'Publish assignment'}</button><button type="button" className="myclass-secondary-btn" onClick={()=>setOpen(false)}>Cancel</button></div>
+   <div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={busy}>{busy?'Saving…':form.id?'Update assignment':'Publish assignment'}</button><button type="button" className="myclass-secondary-btn" onClick={()=>{setOpen(false);setFile(null)}}>Cancel</button></div>
   </form>}
   {message&&<p className="myclass-notice" role="status">{message}</p>}
   {!items.length?<div className="myclass-panel-empty">No assignments have been published for this class yet.</div>:<div className="myclass-assignment-list">{items.map(item=>{
