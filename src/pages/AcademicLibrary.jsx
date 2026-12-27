@@ -1,10 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2 } from 'lucide-react'
+import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2, Youtube, Play, ChevronDown, ExternalLink } from 'lucide-react'
 import './academic-library.css'
 
 const TYPES = ['Notes', 'Past papers', 'CATs', 'Practicals']
 const EMPTY = { search: '', course: '', year: '', semester: '', category: '' }
 const unitKey = item => [item.faculty, item.course, item.year_of_study, item.semester, item.unit_code].join('|')
+const YOUTUBE_SERVICE_URL = 'https://script.google.com/macros/s/AKfycbytmptHTK5qLxULJkNNsOHHcHfilh703FSArU4yAwJ5ugZLzKe5lVJnshSSTZEfCeIi/exec'
+
+function formatVideoDuration(value = '') {
+  const match = String(value).match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/)
+  if (!match) return ''
+  const hours = Number(match[1] || 0), minutes = Number(match[2] || 0), seconds = Number(match[3] || 0)
+  return hours ? `${hours}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}` : `${minutes}:${String(seconds).padStart(2,'0')}`
+}
+
+function formatVideoViews(value) {
+  const count = Number(value || 0)
+  return count >= 1e6 ? `${(count/1e6).toFixed(1)}M views` : count >= 1e3 ? `${(count/1e3).toFixed(1)}K views` : `${count.toLocaleString()} views`
+}
 
 export default function AcademicLibrary({ supabase, user, profile, units = [], isRep = false }) {
   const [catalogueUnits, setCatalogueUnits] = useState([])
@@ -19,6 +32,11 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   const [uploading, setUploading] = useState(false)
   const [file, setFile] = useState(null)
   const [draft, setDraft] = useState({ unit_id: '', category: 'Notes', title: '', description: '', academic_year: '' })
+  const [videoPanelUnit, setVideoPanelUnit] = useState('')
+  const [videoTopics, setVideoTopics] = useState({})
+  const [videosByUnit, setVideosByUnit] = useState({})
+  const [videoLoadingUnit, setVideoLoadingUnit] = useState('')
+  const [videoErrors, setVideoErrors] = useState({})
 
   const load = useCallback(async () => {
     if (!supabase || !user) return
@@ -70,6 +88,31 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       return basic && (!term || group.unitMatches || group.items.length > 0)
     }).sort((a,b) => String(a.course).localeCompare(String(b.course)) || Number(a.year_of_study)-Number(b.year_of_study) || Number(a.semester)-Number(b.semester) || String(a.unit_code).localeCompare(String(b.unit_code)))
   }, [catalogueUnits, resources, applied])
+
+  async function searchUnitVideos(unit) {
+    const topic = (videoTopics[unitKey(unit)] || '').trim()
+    // The Apps Script search works best with one natural-language query.
+    // Do not add unitCode/unitName parameters: the service already combines
+    // query terms, and the separate filters previously produced zero results.
+    const query = [unit.unit_name, topic].filter(Boolean).join(' ').trim()
+    const params = new URLSearchParams({ action: 'search', q: query, limit: '10' })
+    setVideoLoadingUnit(unitKey(unit))
+    setVideoErrors(current => ({ ...current, [unitKey(unit)]: '' }))
+    try {
+      const response = await fetch(`${YOUTUBE_SERVICE_URL}?${params.toString()}`, { method: 'GET' })
+      if (!response.ok) throw new Error(`Video service returned HTTP ${response.status}.`)
+      const result = await response.json()
+      if (!result?.success) throw new Error(result?.error || 'The video service could not complete this search.')
+      setVideosByUnit(current => ({ ...current, [unitKey(unit)]: Array.isArray(result.videos) ? result.videos : [] }))
+    } catch (err) {
+      setVideoErrors(current => ({
+        ...current,
+        [unitKey(unit)]: err?.message?.includes('Failed to fetch')
+          ? 'Could not reach the video service from this browser. Check Apps Script web-app access or enable a server-side proxy.'
+          : err?.message || 'Could not load videos. Please try again.'
+      }))
+    } finally { setVideoLoadingUnit('') }
+  }
 
   async function download(r) {
     const { data, error: err } = await supabase.storage.from('class-library').createSignedUrl(r.storage_path, 300, { download: r.file_name })
@@ -142,6 +185,26 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <div className="academic-library-groups">{groups.map(g => <article className="academic-library-group" key={unitKey(g)}>
         <div className="academic-library-group-head"><span>{g.unit_code}</span><div><strong>{g.unit_name}</strong><small>{g.course} · Year {g.year_of_study} · Semester {g.semester}</small><small>{g.faculty}{g.academic_year ? ' · ' + g.academic_year : ''}</small></div></div>
         <div className="academic-library-items">{g.items.length ? g.items.map(r => <div className="academic-library-item" key={r.id}><FileText size={18}/><div><strong>{r.title}</strong><small>{r.category}{r.academic_year ? ' · ' + r.academic_year : ''}{r.description ? ' · ' + r.description : ''}</small></div><button type="button" aria-label={'Download ' + r.title} onClick={() => download(r)}><ArrowDownToLine size={18}/></button>{r.uploaded_by === user.uid && <button type="button" aria-label={'Delete ' + r.title} onClick={() => remove(r)}><Trash2 size={16}/></button>}</div>) : <div className="academic-library-no-resources">No resources uploaded for this unit yet.</div>}</div>
+        <div className="academic-library-video-area">
+          <button type="button" className="academic-library-video-toggle" aria-expanded={videoPanelUnit === unitKey(g)} onClick={() => setVideoPanelUnit(current => current === unitKey(g) ? '' : unitKey(g))}>
+            <span><Youtube size={17}/> Find YouTube learning videos</span><ChevronDown size={17} className={videoPanelUnit === unitKey(g) ? 'is-open' : ''}/>
+          </button>
+          {videoPanelUnit === unitKey(g) && <div className="academic-library-video-panel">
+            <form className="academic-library-video-search" onSubmit={event => { event.preventDefault(); searchUnitVideos(g) }}>
+              <input aria-label={`Search YouTube videos for ${g.unit_name}`} value={videoTopics[unitKey(g)] || ''} onChange={event => setVideoTopics(current => ({ ...current, [unitKey(g)]: event.target.value }))} placeholder="Optional topic, e.g. transformer calculations"/>
+              <button type="submit" disabled={videoLoadingUnit === unitKey(g)}><Search size={15}/>{videoLoadingUnit === unitKey(g) ? 'Searching…' : 'Search videos'}</button>
+            </form>
+            <small className="academic-library-video-hint">Search is combined with {g.unit_name}. Results are sourced from YouTube.</small>
+            {videoErrors[unitKey(g)] && <p className="academic-library-video-error" role="alert">{videoErrors[unitKey(g)]}</p>}
+            {videosByUnit[unitKey(g)] && <div className="academic-library-video-results">
+              <strong>{videosByUnit[unitKey(g)].length ? `${videosByUnit[unitKey(g)].length} learning videos found` : 'No videos found. Try a more specific topic.'}</strong>
+              {videosByUnit[unitKey(g)].map(video => <a className="academic-library-video-card" key={video.videoId} href={video.url || `https://www.youtube.com/watch?v=${video.videoId}`} target="_blank" rel="noopener noreferrer">
+                <span className="academic-library-video-thumb"><img src={video.thumbnail || `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`} alt="" loading="lazy"/><span><Play size={17} fill="currentColor"/></span>{formatVideoDuration(video.duration) && <small>{formatVideoDuration(video.duration)}</small>}</span>
+                <span className="academic-library-video-copy"><strong>{video.title}</strong><small>{video.channel || 'YouTube'} · {formatVideoViews(video.views)}</small><span>{video.description || 'Open this video on YouTube.'}</span><em>Watch on YouTube <ExternalLink size={12}/></em></span>
+              </a>)}
+            </div>}
+          </div>}
+        </div>
       </article>)}</div>}
     {!isRep && <p className="myclass-rep-note">All units remain visible even before resources are uploaded. Switch to Explore all courses & years to browse the wider university catalogue and resources from previous student generations.</p>}
   </div>
