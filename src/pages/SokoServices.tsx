@@ -19,7 +19,7 @@ type ServiceWithProvider = Service & { provider: Provider }
 const SERVICE_CATEGORIES = ['Laundry & Cleaning','Beauty & Barber','Repairs & Technology','Printing & Cyber','Food & Catering','Photography & Media','Tutoring & Academic','Delivery & Errands','Transport','Fashion & Design','Events & Entertainment','Other']
 
 function normalizePhone(value: string) {
-  const digits = value.replace(/\\D/g, '')
+  const digits = value.replace(/\D/g, '')
   if (digits.startsWith('254') && digits.length === 12) return digits
   if (digits.startsWith('0') && digits.length === 10) return '254' + digits.slice(1)
   if (digits.length === 9 && /^[17]/.test(digits)) return '254' + digits
