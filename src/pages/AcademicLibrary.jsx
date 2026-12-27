@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2, Youtube, Play, ChevronDown, ExternalLink } from 'lucide-react'
+import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2, Youtube, Play, ChevronDown, ExternalLink, X } from 'lucide-react'
 import './academic-library.css'
 
 const TYPES = ['Notes', 'Past papers', 'CATs', 'Practicals']
@@ -37,6 +37,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   const [videosByUnit, setVideosByUnit] = useState({})
   const [videoLoadingUnit, setVideoLoadingUnit] = useState('')
   const [videoErrors, setVideoErrors] = useState({})
+  const [activeVideo, setActiveVideo] = useState(null)
 
   const load = useCallback(async () => {
     if (!supabase || !user) return
@@ -198,10 +199,28 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
             {videoErrors[unitKey(g)] && <p className="academic-library-video-error" role="alert">{videoErrors[unitKey(g)]}</p>}
             {videosByUnit[unitKey(g)] && <div className="academic-library-video-results">
               <strong>{videosByUnit[unitKey(g)].length ? `${videosByUnit[unitKey(g)].length} learning videos found` : 'No videos found. Try a more specific topic.'}</strong>
-              {videosByUnit[unitKey(g)].map(video => <a className="academic-library-video-card" key={video.videoId} href={video.url || `https://www.youtube.com/watch?v=${video.videoId}`} target="_blank" rel="noopener noreferrer">
+              {activeVideo?.unitKey === unitKey(g) && <div className="academic-library-inline-player" id="academic-library-video-player">
+                <div className="academic-library-player-heading"><div><strong>Now watching</strong><small>{activeVideo.video.title}</small></div><button type="button" aria-label="Close video player" onClick={() => setActiveVideo(null)}><X size={18}/></button></div>
+                <div className="academic-library-player-frame">
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(activeVideo.video.videoId)}?autoplay=1&rel=0&modestbranding=1`}
+                    title={activeVideo.video.title || 'Academic learning video'}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                </div>
+                <small className="academic-library-player-note">Video playback is embedded from YouTube.</small>
+              </div>}
+              {videosByUnit[unitKey(g)].map(video => <article className={activeVideo?.video?.videoId === video.videoId ? 'academic-library-video-card is-playing' : 'academic-library-video-card'} key={video.videoId}>
                 <span className="academic-library-video-thumb"><img src={video.thumbnail || `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`} alt="" loading="lazy"/><span><Play size={17} fill="currentColor"/></span>{formatVideoDuration(video.duration) && <small>{formatVideoDuration(video.duration)}</small>}</span>
-                <span className="academic-library-video-copy"><strong>{video.title}</strong><small>{video.channel || 'YouTube'} · {formatVideoViews(video.views)}</small><span>{video.description || 'Open this video on YouTube.'}</span><em>Watch on YouTube <ExternalLink size={12}/></em></span>
-              </a>)}
+                <span className="academic-library-video-copy"><strong>{video.title}</strong><small>{video.channel || 'YouTube'} · {formatVideoViews(video.views)}</small><span>{video.description || 'Learning video from YouTube.'}</span>
+                  <span className="academic-library-video-actions">
+                    {video.videoId && <button type="button" onClick={() => setActiveVideo({ unitKey: unitKey(g), video })}><Play size={13} fill="currentColor"/> Watch in app</button>}
+                    <a href={video.url || `https://www.youtube.com/watch?v=${video.videoId}`} target="_blank" rel="noopener noreferrer">YouTube <ExternalLink size={12}/></a>
+                  </span>
+                </span>
+              </article>)}
             </div>}
           </div>}
         </div>
