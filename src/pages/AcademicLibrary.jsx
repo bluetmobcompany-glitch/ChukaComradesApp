@@ -8,6 +8,7 @@ const EMPTY = { search: '', course: '', year: '', semester: '', category: '' }
 export default function AcademicLibrary({ supabase, user, profile, units = [], isRep = false }) {
   const [resources, setResources] = useState([])
   const [filters, setFilters] = useState(EMPTY)
+  const [libraryMode, setLibraryMode] = useState('my-class')
   const [applied, setApplied] = useState(EMPTY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -21,6 +22,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     if (!supabase || !user) return
     setLoading(true); setError('')
     let q = supabase.from('academic_library_resources').select('*').order('created_at', { ascending: false }).limit(500)
+    if (libraryMode === 'my-class') q = q.eq('faculty', profile.faculty).eq('course', profile.course).eq('year_of_study', Number(profile.year_of_study)).eq('semester', Number(profile.semester))
     const term = applied.search.trim().replace(/[,%()]/g, ' ')
     if (term) q = q.or('title.ilike.%' + term + '%,description.ilike.%' + term + '%,unit_code.ilike.%' + term + '%,unit_name.ilike.%' + term + '%,course.ilike.%' + term + '%,faculty.ilike.%' + term + '%')
     if (applied.course.trim()) q = q.ilike('course', '%' + applied.course.trim() + '%')
@@ -30,7 +32,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     const { data, error: err } = await q
     if (err) setError(err.message); else setResources(data || [])
     setLoading(false)
-  }, [supabase, user, applied])
+  }, [supabase, user, profile, applied, libraryMode])
   useEffect(() => { load() }, [load])
 
   const groups = useMemo(() => {
@@ -99,6 +101,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <label className="myclass-file-field">Choose file<input required type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={e => setFile(e.target.files?.[0] || null)}/><small>{file ? file.name : 'PDF, Word, PowerPoint, Excel or image · Max 20 MB'}</small></label>
       <div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={uploading}>{uploading ? 'Publishing…' : 'Publish resource'}</button><button className="myclass-secondary-btn" type="button" onClick={() => setUploadOpen(false)}>Cancel</button></div>
     </form>}
+    <div className="academic-library-scope-switch" role="group" aria-label="Library scope"><button type="button" className={libraryMode==='my-class'?'is-active':''} onClick={()=>setLibraryMode('my-class')}>My class materials</button><button type="button" className={libraryMode==='all'?'is-active':''} onClick={()=>setLibraryMode('all')}>Explore all courses & years</button></div>
     <form className="academic-library-search" onSubmit={e => { e.preventDefault(); setApplied({ ...filters }) }}>
       <label className="academic-library-query"><Search size={18}/><input value={filters.search} onChange={e => setFilters(v => ({ ...v, search: e.target.value }))} placeholder="Search unit code, unit name, notes, course or topic…"/></label>
       <label>Course<input value={filters.course} onChange={e => setFilters(v => ({ ...v, course: e.target.value }))} placeholder="Any course"/></label>
@@ -108,12 +111,12 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <div className="academic-library-search-actions"><button className="myclass-primary-btn">Search library</button><button className="myclass-secondary-btn" type="button" onClick={() => { setFilters(EMPTY); setApplied(EMPTY) }}>Clear</button></div>
     </form>
     {error && <div className="myclass-alert" role="alert">{error}</div>}
-    <div className="academic-library-results-heading"><strong>{loading ? 'Searching…' : resources.length + ' resource' + (resources.length === 1 ? '' : 's') + ' found'}</strong><small>Across all courses and academic years</small></div>
+    <div className="academic-library-results-heading"><strong>{loading ? 'Searching…' : resources.length + ' resource' + (resources.length === 1 ? '' : 's') + ' found'}</strong><small>{libraryMode==='my-class'?'Showing your current class first':'Searching the university-wide library'}</small></div>
     {loading ? <div className="myclass-loading">Loading academic resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No matching resources yet</h3><p>Try another course, unit code, year or resource type.</p></div> :
       <div className="academic-library-groups">{groups.map(g => <article className="academic-library-group" key={g.id}>
         <div className="academic-library-group-head"><span>{g.unit_code}</span><div><strong>{g.unit_name}</strong><small>{g.course} · Year {g.year_of_study} · Semester {g.semester}</small><small>{g.faculty}{g.academic_year ? ' · ' + g.academic_year : ''}</small></div></div>
         <div className="academic-library-items">{g.items.map(r => <div className="academic-library-item" key={r.id}><FileText size={18}/><div><strong>{r.title}</strong><small>{r.category}{r.academic_year ? ' · ' + r.academic_year : ''}{r.description ? ' · ' + r.description : ''}</small></div><button type="button" aria-label={'Download ' + r.title} onClick={() => download(r)}><ArrowDownToLine size={18}/></button>{r.uploaded_by === user.uid && <button type="button" aria-label={'Delete ' + r.title} onClick={() => remove(r)}><Trash2 size={16}/></button>}</div>)}</div>
       </article>)}</div>}
-    {!isRep && <p className="myclass-rep-note">Browse and download materials from all courses and generations. Your class representative can contribute resources for your current class.</p>}
+    {!isRep && <p className="myclass-rep-note">Browse materials for your current class immediately, or switch to all courses and years to discover resources shared by other classes and previous student generations.</p>}
   </div>
 }
