@@ -18,6 +18,10 @@ export default function StudentRoomLinkPage({view='my',student}){
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
   useEffect(()=>{if(!auth){setChecking(false);return}return onAuthStateChanged(auth,u=>{setUser(u??null);setChecking(false)})},[])
+  function mediaUrl(path,bucket){
+    if(!path||!supabase)return ''
+    return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
+  }
   async function load(){
     if(!user||!supabase)return
     setLoading(true);setError('')
@@ -25,7 +29,7 @@ export default function StudentRoomLinkPage({view='my',student}){
       const {data:profile,error:profileError}=await supabase.from('student_profiles').select('id').eq('id',user.uid).maybeSingle()
       if(profileError)throw profileError
       if(!profile)throw new Error('Complete your student profile before requesting a hostel link.')
-      const {data:properties,error:hostelError}=await supabase.from('landlord_hostels').select('id,name,area,landmark,hostel_room_types(id,name,rent_amount,rent_period,deposit_amount,hostel_rooms(id,room_number,availability,listing_status))').eq('status','approved').order('name')
+      const {data:properties,error:hostelError}=await supabase.from('landlord_hostels').select('id,name,area,landmark,image_paths,hostel_room_types(id,name,description,rent_amount,rent_period,deposit_amount,provided_items,included_in_rent,image_paths,video_path,hostel_rooms(id,room_number,availability,listing_status))').eq('status','approved').order('name')
       if(hostelError)throw hostelError
       setHostels(properties||[])
       const {data:links,error:linkError}=await supabase.from('hostel_resident_links').select('id,room_id,status,initiated_by,created_at,landlord_hostels(name),hostel_rooms(room_number)').order('created_at',{ascending:false})
@@ -61,7 +65,21 @@ export default function StudentRoomLinkPage({view='my',student}){
     {error&&<div className="srl-error">{error}</div>}
     {view==='find' && <section className="srl-panel">
       <div className="srl-title"><div><h2>Available hostels</h2><p>Choose the hostel and room where you currently live.</p></div><button onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
-      {loading?<p className="srl-empty">Loading verified hostels…</p>:hostels.length===0?<p className="srl-empty">No published hostels are available yet.</p>:<div className="srl-list">{hostels.map(hostel=><article className="srl-hostel" key={hostel.id}><div className="srl-hostel-head"><House size={18}/><div><b>{hostel.name}</b><small>{hostel.area} · {hostel.landmark}</small></div></div>{(hostel.hostel_room_types||[]).map(type=><div className="srl-type" key={type.id}><div><strong>{type.name}</strong><small>KSh {money(type.rent_amount)} / {type.rent_period} · Deposit KSh {money(type.deposit_amount)}</small></div><div className="srl-room-pills">{(type.hostel_rooms||[]).filter(room=>room.listing_status==='published').map(room=><button type="button" key={room.id} className={selectedRoom===room.id?'selected':''} onClick={()=>setSelectedRoom(room.id)}><BedDouble size={13}/>{room.room_number}<small>{room.availability}</small></button>)}</div></div>)}</article>)}</div>}
+      {loading?<p className="srl-empty">Loading verified hostels…</p>:hostels.length===0?<p className="srl-empty">No published hostels are available yet.</p>:<div className="srl-list">{hostels.map(hostel=><article className="srl-hostel" key={hostel.id}>
+        {hostel.image_paths?.length>0&&<div className="srl-hostel-gallery">{hostel.image_paths.map((path,index)=><img key={path} src={mediaUrl(path,'hostel-images')} alt={`${hostel.name} photo ${index+1}`} loading="lazy"/>)}</div>}
+        <div className="srl-hostel-head"><House size={18}/><div><b>{hostel.name}</b><small>{hostel.area} · {hostel.landmark}</small></div></div>
+        {(hostel.hostel_room_types||[]).map(type=><div className="srl-type" key={type.id}>
+          <div><strong>{type.name}</strong><small>KSh {money(type.rent_amount)} / {type.rent_period} · Deposit KSh {money(type.deposit_amount)}</small>
+            {type.description&&<p className="srl-type-description">{type.description}</p>}
+            {!!type.provided_items?.length&&<small><b>Provided:</b> {type.provided_items.join(', ')}</small>}
+            {!!type.included_in_rent?.length&&<small><b>Included:</b> {type.included_in_rent.join(', ')}</small>}
+          </div>
+          <div className="srl-type-media">
+            {!!type.image_paths?.length&&<div className="srl-room-gallery">{type.image_paths.map((path,index)=><img key={path} src={mediaUrl(path,'hostel-room-media')} alt={`${type.name} photo ${index+1}`} loading="lazy"/>)}</div>}
+            {type.video_path&&<video className="srl-room-video" src={mediaUrl(type.video_path,'hostel-room-media')} controls playsInline preload="metadata" aria-label={`${type.name} room video`}/>}
+          </div>
+          <div className="srl-room-pills">{(type.hostel_rooms||[]).filter(room=>room.listing_status==='published').map(room=><button type="button" key={room.id} className={selectedRoom===room.id?'selected':''} onClick={()=>setSelectedRoom(room.id)}><BedDouble size={13}/>{room.room_number}<small>{room.availability}</small></button>)}</div>
+        </div>)}</article>)}</div>}
       <button className="srl-submit" disabled={!selectedRoom||loading} onClick={requestLink}>{loading?'Please wait…':'Request to link this room'}</button>
     </section>}
     {view==='my' && <section className="srl-panel"><div className="srl-title"><div><h2>Your hostel activity</h2><p>Track requests and invitations connected to your account.</p></div></div>{requests.length===0?<p className="srl-empty">You do not have a linked hostel yet. <a href="#/hostel">Find an approved hostel</a> to get started.</p>:requests.map(item=><div className="srl-request" key={item.id}><div><b>{item.landlord_hostels?.name||'Hostel'} · Room {item.hostel_rooms?.room_number||'—'}</b><small>{item.initiated_by==='student'?'You requested this link':'Landlord invited you'}</small></div>{item.status==='pending'&&item.initiated_by==='landlord'?<div className="srl-invite-actions"><button onClick={()=>respondInvite(item,'active')} disabled={loading}>Accept</button><button onClick={()=>respondInvite(item,'rejected')} disabled={loading}>Decline</button></div>:<span className={'srl-status '+item.status}>{item.status.replace('_',' ')}</span>}</div>)}</section>}
