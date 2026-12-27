@@ -71,3 +71,15 @@
 
 .soko-store-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:9px;object-fit:cover}
 .soko-provider-logo-preview{width:76px;height:76px;object-fit:cover;border-radius:13px;border:1px solid #e5e8ef;background:#f5f6f9}
+
+.soko-service-provider button{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;padding:0;border:0;background:transparent;color:#33405b;font-size:11px;font-weight:900;text-align:left;cursor:pointer}
+.soko-service-provider button:hover{color:#c87528}
+.soko-store-detail-head{display:flex;align-items:center;gap:12px;margin-bottom:15px;color:#e28a36}
+.soko-store-detail-head>img{width:58px;height:58px;flex:0 0 58px;border-radius:13px;object-fit:cover}
+.soko-store-detail-head h2{margin:4px 0 0}
+.soko-store-detail>h3{margin:20px 0 8px;color:#27324c;font:800 15px 'Manrope',sans-serif}
+.soko-store-service-list{display:grid;gap:7px;margin-bottom:15px}
+.soko-store-service-list>div{display:grid;gap:4px;padding:10px 12px;border:1px solid #e7e9f0;border-radius:9px;background:#fbfcfe}
+.soko-store-service-list strong{color:#27324c;font-size:11px}
+.soko-store-service-list small{color:#8b93a2;font-size:9px}
+.soko-store-whatsapp{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;background:#168b50;color:#fff;text-decoration:none;font-size:11px;font-weight:900}
