@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { ArrowLeft, BedDouble, CheckCircle2, House, RefreshCw, CalendarClock, Clock3, TicketCheck } from 'lucide-react'
+import { ArrowLeft, BedDouble, CheckCircle2, House, RefreshCw, CalendarClock, Clock3, TicketCheck, Search } from 'lucide-react'
 import { auth } from '../lib/firebase.js'
 import { supabase } from '../lib/supabase.js'
 import './student-room-link.css'
@@ -38,7 +38,7 @@ export default function StudentRoomLinkPage({view='my',student}){
       const {data:profile,error:profileError}=await supabase.from('student_profiles').select('id').eq('id',user.uid).maybeSingle()
       if(profileError)throw profileError
       if(!profile)throw new Error('Complete your student profile before requesting a hostel link.')
-      const {data:properties,error:hostelError}=await supabase.from('landlord_hostels').select('id,name,area,landmark,image_paths,landlord:landlord_profiles!landlord_hostels_landlord_id_fkey(full_name,phone,whatsapp),hostel_room_types(id,name,description,rent_amount,rent_period,deposit_amount,provided_items,included_in_rent,image_paths,video_path,hostel_rooms(id,room_number,availability,listing_status))').eq('status','approved').order('name')
+      const {data:properties,error:hostelError}=await supabase.from('landlord_hostels').select('id,name,area,landmark,image_paths,hostel_room_types(id,name,description,rent_amount,rent_period,deposit_amount,provided_items,included_in_rent,image_paths,video_path,hostel_rooms(id,room_number,availability,listing_status))').eq('status','approved').order('name')
       if(hostelError)throw hostelError
       setHostels(properties||[])
       const {data:bookingRows,error:bookingError}=await supabase.from('hostel_student_requests').select('id,hostel_id,room_type_id,request_type,status,preferred_visit_at,scheduled_visit_at,room_id,reservation_expires_at,student_note,landlord_note,mpesa_transaction_code,mpesa_code_entered_by,payment_status,payment_submitted_at,payment_reviewed_at,created_at').eq('student_id',user.uid).order('created_at',{ascending:false})
@@ -104,7 +104,7 @@ export default function StudentRoomLinkPage({view='my',student}){
     }catch(e){setError(e.message||'Could not send your room link request.')}finally{setLoading(false)}
   }
   const searchTerm=hostelSearch.trim().toLocaleLowerCase()
-  const visibleHostels=hostels.filter(hostel=>!searchTerm||[hostel.name,hostel.area,hostel.landmark,hostel.landlord?.full_name,hostel.landlord?.phone,hostel.landlord?.whatsapp].some(value=>String(value||'').toLocaleLowerCase().includes(searchTerm)))
+  const visibleHostels=hostels.filter(hostel=>!searchTerm||String(hostel.name||'').toLocaleLowerCase().includes(searchTerm))
   if(checking)return <main className="srl-page"><p>Checking your account…</p></main>
   if(!user)return <main className="srl-page"><section className="srl-panel"><h1>Sign in required</h1><p>Sign in to your Chuka Comrades student account to request a room link.</p><a href="#home">Return to Chuka Comrades</a></section></main>
   return <main className="srl-page">
@@ -113,11 +113,11 @@ export default function StudentRoomLinkPage({view='my',student}){
     {notice&&<div className="srl-notice"><CheckCircle2 size={17}/>{notice}</div>}
     {error&&<div className="srl-error">{error}</div>}
     {view==='find' && <section className="srl-panel">
-      <div className="srl-title"><div><h2>Available hostels</h2><p>Search by hostel name, landlord name, phone number or location.</p></div><button onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
-      <label className="srl-hostel-search"><Search size={18}/><input type="search" value={hostelSearch} onChange={e=>setHostelSearch(e.target.value)} placeholder="Search hostel, landlord, phone or area…" aria-label="Search hostels and landlords"/><button type="button" onClick={()=>setHostelSearch('')} disabled={!hostelSearch}>Clear</button></label>
-      {loading?<p className="srl-empty">Loading verified hostels…</p>:hostels.length===0?<p className="srl-empty">No published hostels are available yet.</p>:visibleHostels.length===0?<p className="srl-empty">No approved hostels or landlords match “{hostelSearch}”. Try another name, phone number or location.</p>:<div className="srl-list">{visibleHostels.map(hostel=><article className="srl-hostel" key={hostel.id}>
+      <div className="srl-title"><div><h2>Available hostels</h2><p>Search using the hostel name.</p></div><button onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
+      <label className="srl-hostel-search"><Search size={18}/><input type="search" value={hostelSearch} onChange={e=>setHostelSearch(e.target.value)} placeholder="Search hostel name…" aria-label="Search hostel name"/><button type="button" onClick={()=>setHostelSearch('')} disabled={!hostelSearch}>Clear</button></label>
+      {loading?<p className="srl-empty">Loading verified hostels…</p>:hostels.length===0?<p className="srl-empty">No published hostels are available yet.</p>:visibleHostels.length===0?<p className="srl-empty">No hostels match “{hostelSearch}”. Try another hostel name.</p>:<div className="srl-list">{visibleHostels.map(hostel=><article className="srl-hostel" key={hostel.id}>
         {hostel.image_paths?.length>0&&<div className="srl-hostel-gallery">{hostel.image_paths.map((path,index)=><img key={path} src={mediaUrl(path,'hostel-images')} alt={`${hostel.name} photo ${index+1}`} loading="lazy"/>)}</div>}
-        <div className="srl-hostel-head"><House size={18}/><div><b>{hostel.name}</b><small>{hostel.area} · {hostel.landmark}</small>{hostel.landlord?.full_name&&<small className="srl-hostel-landlord">Landlord: {hostel.landlord.full_name}{hostel.landlord.phone?' · Phone: '+hostel.landlord.phone:''}{hostel.landlord.whatsapp?' · WhatsApp: '+hostel.landlord.whatsapp:''}</small>}</div></div>
+        <div className="srl-hostel-head"><House size={18}/><div><b>{hostel.name}</b><small>{hostel.area} · {hostel.landmark}</small></div></div>
         <div className="srl-hostel-request">
           <button type="button" className="srl-hostel-request-toggle" aria-expanded={expandedRequestHostelId===hostel.id} onClick={()=>{
             const opening=expandedRequestHostelId!==hostel.id;
