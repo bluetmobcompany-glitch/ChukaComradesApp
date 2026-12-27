@@ -3,7 +3,7 @@ import ClassRepTools from './ClassRepTools'
 import ClassAssignments from './ClassAssignments'
 import { ArrowDownToLine, BookOpen, CalendarDays, ChevronRight, Clock3, FileText, GraduationCap, LibraryBig, Megaphone, Plus, UploadCloud, Pencil, Trash2 } from 'lucide-react'
 
-const RESOURCE_CATEGORIES = ['Notes', 'Past papers', 'CATs', 'Practicals', 'Assignments']
+const RESOURCE_CATEGORIES = ['Notes', 'Past papers', 'CATs', 'Practicals']
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const EMPTY = { units: [], timetable: [], announcements: [], resources: [], representative: null }
 
