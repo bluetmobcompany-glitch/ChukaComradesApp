@@ -31,6 +31,12 @@ export default function EventsPage({ user }) {
   const [priceFilter,setPriceFilter] = useState('All')
   const [sort,setSort] = useState('for-you')
   const [selected,setSelected] = useState(null)
+  const [ticketTypes,setTicketTypes] = useState([])
+  const [ticketTypeId,setTicketTypeId] = useState('')
+  const [quantity,setQuantity] = useState(1)
+  const [buyerName,setBuyerName] = useState(user?.displayName || '')
+  const [booking,setBooking] = useState(false)
+  const [bookingError,setBookingError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -54,8 +60,10 @@ export default function EventsPage({ user }) {
 
   useEffect(() => {
     const match = window.location.hash.match(/^#\/events\/([^/?]+)/)
-    if (match && events.length) setSelected(events.find(event=>event.slug===decodeURIComponent(match[1])) || null)
+    if (match && events.length) { const event=events.find(item=>item.slug===decodeURIComponent(match[1])); if(event) openEvent(event) }
   },[events])
+
+  useEffect(() => { if(user?.displayName&&!buyerName) setBuyerName(user.displayName) },[user?.uid,user?.displayName])
 
   const filtered = useMemo(() => {
     let list = events.filter(event => {
@@ -79,14 +87,34 @@ export default function EventsPage({ user }) {
     return list
   },[events,search,category,place,dateFilter,priceFilter,sort])
 
-  function openEvent(event) {
-    setSelected(event)
+  async function openEvent(event) {
+    setSelected(event); setTicketTypes([]); setTicketTypeId(''); setQuantity(1); setBookingError('')
     window.history.replaceState({},'',`#${event.slug ? '/events/'+encodeURIComponent(event.slug) : '/events'}`)
+    if (supabaseReady && supabase) {
+      const {data,error:ticketError}=await supabase.from('event_ticket_types').select('id,name,description,price_kes,quantity_total,quantity_sold,quantity_reserved').eq('event_id',event.id).eq('is_active',true).order('created_at',{ascending:true})
+      if (ticketError) setBookingError('Ticket options could not be loaded. Please try again.')
+      else { setTicketTypes(data||[]); setTicketTypeId(data?.find(t=>t.quantity_total==null||t.quantity_total-t.quantity_sold-t.quantity_reserved>0)?.id||data?.[0]?.id||'') }
+    }
   }
   function closeEvent() {
-    setSelected(null)
+    setSelected(null); setTicketTypes([]); setBookingError('')
     window.history.replaceState({},'','#/events')
   }
+  async function bookTickets() {
+    if (!user) { setBookingError('Sign in to Chuka Comrades before booking a ticket.'); return }
+    if (!ticketTypeId) { setBookingError('Choose an available ticket type.'); return }
+    if (!buyerName.trim()) { setBookingError('Enter the name for your ticket booking.'); return }
+    setBooking(true); setBookingError('')
+    try {
+      const {data,error:invoke}=await supabase.functions.invoke('chuka-events-ticketing',{body:{action:'purchase_ticket',ticket_type_id:ticketTypeId,quantity:Number(quantity),buyer_name:buyerName.trim()}})
+      if (invoke) throw invoke
+      if (!data?.success) throw new Error(data?.error||'Could not complete ticket booking.')
+      if (data.authorization_url) { window.location.assign(data.authorization_url); return }
+      window.location.hash='#/events/tickets'
+    } catch (e) { setBookingError(e.message||'Ticket booking failed. Please try again.') }
+    finally { setBooking(false) }
+  }
+
   async function shareEvent(event) {
     const url = `${window.location.origin}${window.location.pathname}#/events/${encodeURIComponent(event.slug || event.id)}`
     const shareData = {title:event.title,text:`Check out ${event.title} on Chuka Events`,url}
@@ -101,7 +129,7 @@ export default function EventsPage({ user }) {
     <header className="events-header">
       <a className="events-back" href="#/my-class"><ArrowLeft size={17}/> Chuka Comrades</a>
       <a className="events-wordmark" href="#/events"><span className="events-mark"><CalendarDays size={20}/></span><span><small>CHUKA</small><b>EVENTS</b></span></a>
-      <a className="events-organise-link" href="#/events/manage">Organise an event</a>
+      <div className="events-header-actions"><a href="#/events/tickets">My tickets</a><a className="events-organise-link" href="#/events/manage">Organise an event</a></div>
     </header>
     <main className="events-main">
       <section className="events-hero">
@@ -139,7 +167,7 @@ export default function EventsPage({ user }) {
     {selected&&<div className="events-modal-backdrop" onClick={closeEvent}><section className="events-modal" onClick={e=>e.stopPropagation()}>
       <button className="events-modal-close" onClick={closeEvent} aria-label="Close event details"><X size={19}/></button>
       {selected.poster_url?<img className="events-modal-poster" src={selected.poster_url} alt={`${selected.title} poster`}/>:<div className="events-modal-placeholder"><CalendarDays size={42}/></div>}
-      <div className="events-modal-content"><span className="events-eyebrow dark">{selected.category}</span><h2>{selected.title}</h2><div className="events-modal-facts"><span><CalendarDays size={16}/>{dateText(selected.starts_at)}</span><span><Clock3 size={16}/>{timeText(selected.starts_at)}</span><span><MapPin size={16}/>{selected.venue || 'Chuka'}</span></div><p>{selected.description || 'More event information will be shared by the organiser.'}</p><div className="events-modal-organiser"><span>Organised by</span><b>{selected.organizer_name || 'Event organiser'}</b></div><div className="events-modal-bottom"><strong>{money(selected.ticket_price_kes)} <small>{selected.is_free?'entry':'per ticket'}</small></strong><button onClick={()=>shareEvent(selected)}><Share2 size={16}/> Share event</button><button className="events-book" disabled title="Ticket booking is being built in the next section">Ticket booking coming next</button></div></div>
+      <div className="events-modal-content"><span className="events-eyebrow dark">{selected.category}</span><h2>{selected.title}</h2><div className="events-modal-facts"><span><CalendarDays size={16}/>{dateText(selected.starts_at)}</span><span><Clock3 size={16}/>{timeText(selected.starts_at)}</span><span><MapPin size={16}/>{selected.venue || 'Chuka'}</span></div><p>{selected.description || 'More event information will be shared by the organiser.'}</p><div className="events-modal-organiser"><span>Organised by</span><b>{selected.organizer_name || 'Event organiser'}</b></div><div className="events-ticket-booking"><div className="events-ticket-heading"><div><b>Choose your ticket</b><small>Secure your place at this event.</small></div><button onClick={()=>shareEvent(selected)}><Share2 size={15}/> Share</button></div>{bookingError&&<p className="events-booking-error">{bookingError}</p>}{ticketTypes.length===0?<p className="events-ticket-unavailable">{bookingError?'':'No ticket options are available for this event yet.'}</p>:<><label>Ticket type<select value={ticketTypeId} onChange={e=>setTicketTypeId(e.target.value)}>{ticketTypes.map(t=>{const left=t.quantity_total==null?null:Math.max(0,t.quantity_total-t.quantity_sold-t.quantity_reserved);return <option key={t.id} value={t.id} disabled={left===0}>{t.name} · {money(t.price_kes)}{left===0?' · Sold out':left!==null?` · ${left} left`:''}</option>})}</select></label><div className="events-booking-fields"><label>Your name<input value={buyerName} onChange={e=>setBuyerName(e.target.value)} placeholder="Name on ticket" maxLength={120}/></label><label>Quantity<input type="number" min="1" max="10" value={quantity} onChange={e=>setQuantity(Math.max(1,Math.min(10,Number(e.target.value)||1)))}/></label></div><div className="events-booking-total"><span>{quantity} × {money(ticketTypes.find(t=>t.id===ticketTypeId)?.price_kes||0)}</span><b>{money((ticketTypes.find(t=>t.id===ticketTypeId)?.price_kes||0)*quantity)}</b></div><button className="events-book" onClick={bookTickets} disabled={booking||!ticketTypeId||ticketTypes.every(t=>t.quantity_total!=null&&t.quantity_total-t.quantity_sold-t.quantity_reserved<=0)}>{booking?'Preparing checkout…':(ticketTypes.find(t=>t.id===ticketTypeId)?.price_kes||0)>0?'Continue to secure payment':'Reserve free ticket'}</button><small className="events-ticket-note">For paid tickets, the organiser receives their payout through Paystack. Chuka Comrades retains 5%; payment processing fees are charged to the organiser.</small></>}</div></div>
     </section></div>}
   </div>
 }
