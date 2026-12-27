@@ -11,7 +11,7 @@ async function verify(reference:string,secret:string){const r=await fetch("https
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:CORS});if(req.method!=="POST")return json({error:"Method not allowed"},405);
  const token=(req.headers.get("Authorization")||"").match(/^Bearer\s+(.+)$/i)?.[1];if(!token)return json({error:"Sign in first"},401);
- let claims:any;try{claims=(await jwtVerify(token,JWKS,{issuer:"https://securetoken.google.com/"+PROJECT,audience:PROJECT,algorithms:["RS256"],clockTolerance:5})).payload;if(typeof claims.sub!=="string"||claims.role!=="authenticated")throw 0;}catch{return json({error:"Your session is invalid or expired. Sign in again."},401);}
+ let claims:any;try{claims=(await jwtVerify(token,JWKS,{issuer:"https://securetoken.google.com/"+PROJECT,audience:PROJECT,algorithms:["RS256"],clockTolerance:5})).payload;if(typeof claims.sub!=="string")throw 0;}catch{return json({error:"Your session is invalid or expired. Sign in again."},401);}
  const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),secret=Deno.env.get("PAYSTACK_SECRET_KEY");if(!url||!key||!secret)return json({error:"Club payments are not configured."},503);
  const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});let body:any;try{body=await req.json();}catch{return json({error:"Invalid request"},400);}
  const uid=claims.sub as string,email=typeof claims.email==="string"?claims.email:"";if(!email)return json({error:"Your account needs an email address for checkout."},400);
