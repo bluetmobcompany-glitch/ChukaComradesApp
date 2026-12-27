@@ -1912,3 +1912,41 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .myclass-assessment-tag{display:inline-flex;align-items:center;padding:4px 7px;border-radius:6px;background:#eaf5ee;color:#176b4b;font-size:9px;font-weight:850;letter-spacing:.04em}
 .myclass-assessment-tag.is-exam{background:#fff1e8;color:#a44c22}
 @media(max-width:420px){.myclass-assessment-row{grid-template-columns:48px minmax(0,1fr);gap:10px;padding:10px}.myclass-assessment-date{min-height:52px}.myclass-assessment-date strong{font-size:19px}}
+
+
+/* My Class daily reminders and notification centre */
+.myclass-notifications{grid-column:1/-1;display:grid;gap:13px}
+.myclass-notification-actions{display:flex;gap:8px;flex-wrap:wrap}
+.myclass-notification-actions .myclass-secondary-btn{padding:8px 11px}
+.myclass-notification-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:14px;border:1px solid #e4ece8;border-radius:12px;background:#f8fbf9}
+.myclass-notification-settings>label{display:flex;align-items:center;gap:8px;color:#52636c;font-size:11px;line-height:1.4}
+.myclass-notification-settings input[type=checkbox]{accent-color:#147660}
+.myclass-notification-settings .myclass-reminder-time{display:grid;grid-template-columns:1fr auto;align-items:center}
+.myclass-notification-settings .myclass-reminder-time input,.myclass-notification-settings .myclass-reminder-time select{max-width:150px;padding:8px;border:1px solid #dfe7e9;border-radius:8px;background:#fff;color:#344653;font:inherit;font-size:11px}
+.myclass-browser-notice{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:9px;border-top:1px solid #e7eeea;color:#77858c;font-size:10px}
+.myclass-browser-notice button{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #dce8e1;border-radius:8px;background:#fff;color:#147660;font-size:10px;font-weight:800;cursor:pointer}
+.myclass-today-summary{padding:13px;border-radius:12px;background:#f5faf7}
+.myclass-today-summary>div{display:flex;align-items:center;gap:8px;color:#147660}
+.myclass-today-summary>div strong{font-size:12px;color:#2a3b34}
+.myclass-today-summary>div span{margin-left:auto;color:#82918a;font-size:10px}
+.myclass-today-summary article{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid #e5eee8;margin-top:8px}
+.myclass-today-summary article time{min-width:48px;color:#147660;font-size:11px;font-weight:900}
+.myclass-today-summary article>span{display:grid;gap:3px}
+.myclass-today-summary article strong{color:#35473e;font-size:11px}
+.myclass-today-summary article small{color:#87938c;font-size:10px}
+.myclass-today-summary>p{margin:10px 0 0;color:#89958e;font-size:11px}
+.myclass-notification-list{display:grid;gap:8px}
+.myclass-notification-list-heading{display:grid;gap:3px}
+.myclass-notification-list-heading strong{color:#293b43;font-size:12px}
+.myclass-notification-list-heading small{color:#8b989f;font-size:10px}
+.myclass-notification-list article{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:start;gap:10px;padding:11px;border:1px solid #edf1f2;border-radius:10px;background:#fff}
+.myclass-notification-list article.is-unread{border-color:#cfe7dc;background:#fbfefc}
+.myclass-notification-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#edf7f3;color:#147660}
+.myclass-notification-list article>div{min-width:0}
+.myclass-notification-list article>div strong{color:#344650;font-size:11px}
+.myclass-notification-list article>div p{margin:4px 0;color:#71818a;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.myclass-notification-list article>div small{color:#9aa5aa;font-size:9px}
+.myclass-notification-list article>button{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:7px;background:#edf7f3;color:#147660;cursor:pointer}
+.myclass-notification-empty{margin:0;padding:16px;text-align:center;color:#89969d;font-size:11px}
+.myclass-notification-message{margin:0;color:#147660;font-size:10px}
+@media(max-width:600px){.myclass-notification-settings{grid-template-columns:1fr}.myclass-notification-settings .myclass-reminder-time{grid-template-columns:1fr auto}.myclass-browser-notice{align-items:flex-start;flex-direction:column}.myclass-notification-actions .myclass-secondary-btn{flex:1}}
