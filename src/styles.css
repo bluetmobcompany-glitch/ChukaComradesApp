@@ -2142,3 +2142,26 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
   .myclass-auth-entry h2{font-size:25px}
   .myclass-auth-entry>p{font-size:12px}
 }
+
+
+/* Make both primary landing-page account actions visually consistent. */
+.myclass-auth-entry > .myclass-auth-text{
+  width:100%;
+  min-height:49px;
+  padding:0 16px;
+  border:1px solid #111;
+  border-radius:10px;
+  background:#111;
+  color:#fff;
+  box-shadow:0 5px 14px #00000020;
+  font-size:13px;
+  font-weight:750;
+}
+.myclass-auth-entry > .myclass-auth-text:hover{
+  transform:translateY(-1px);
+  border-color:#777;
+  background:#777;
+  color:#fff;
+  text-decoration:none;
+  box-shadow:0 8px 18px #00000024;
+}

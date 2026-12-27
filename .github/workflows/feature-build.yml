@@ -19,6 +19,7 @@ on:
       - fix/soko-hero-mobile-sizing
       - fix/myclass-auth-and-soko-hero-sizing
       - style/google-auth-and-black-button
+      - style/black-signin-and-create-buttons
       - feature/class-reminders-notifications-rebased
   workflow_dispatch:
 
