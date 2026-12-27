@@ -62,3 +62,5 @@
 .srl-hostel-request-body .srl-submit{margin-top:2px}
 .srl-hostel-request-body .srl-booking-hint{margin-bottom:0}
 @media(max-width:650px){.srl-hostel-request-toggle{padding:12px 10px}.srl-toggle-indicator{font-size:9px;gap:5px}.srl-hostel-request-body{padding:11px}.srl-hostel-request-body .srl-booking-form{grid-template-columns:1fr}}
+
+.srl-hostel-search{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 16px;padding:0 12px;border:1px solid #dce5ec;border-radius:11px;background:#f9fbfd;color:#64748b}.srl-hostel-search input{flex:1;min-width:0;height:46px;border:0;outline:0;background:transparent;color:#20364b;font:inherit;font-size:13px}.srl-hostel-search button{border:1px solid #dce5ec;border-radius:7px;background:#fff;color:#53677b;padding:6px 9px;font-size:11px}.srl-hostel-search button:disabled{opacity:.4}.srl-hostel-landlord{color:#526b83!important;font-weight:700}.srl-hostel-search input::-webkit-search-cancel-button{cursor:pointer}@media(max-width:520px){.srl-hostel-search{gap:7px;padding:0 9px}.srl-hostel-search input{font-size:12px}}
