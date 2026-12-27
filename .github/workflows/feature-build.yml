@@ -11,6 +11,7 @@ on:
       - fix/library-show-all-units
       - fix/mobile-class-card-auth-landing
       - feature/class-exam-cat-timetable
+      - feature/class-reminders-notifications
   workflow_dispatch:
 
 permissions:
