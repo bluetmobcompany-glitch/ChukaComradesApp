@@ -18,6 +18,7 @@ export default function StudentRoomLinkPage({view='my',student}){
   const [requestKind,setRequestKind]=useState('visit')
   const [preferredVisitAt,setPreferredVisitAt]=useState('')
   const [requestNote,setRequestNote]=useState('')
+  const [expandedRequestHostelId,setExpandedRequestHostelId]=useState('')
   const [mpesaCodes,setMpesaCodes]=useState({})
   const [paymentInfo,setPaymentInfo]=useState(null)
   const [selectedRoom,setSelectedRoom]=useState('')
@@ -70,7 +71,7 @@ export default function StudentRoomLinkPage({view='my',student}){
       const {error:insertError}=await supabase.from('hostel_student_requests').insert(values)
       if(insertError)throw insertError
       setNotice(requestKind==='visit'?'Your hostel visit request has been sent. The landlord will respond with a visit schedule.':'Your room booking request has been sent. The landlord will contact you and may reserve a specific room.')
-      setRequestNote('');setPreferredVisitAt('');setRequestRoomTypeId('')
+      setRequestNote('');setPreferredVisitAt('');setRequestRoomTypeId('');setExpandedRequestHostelId('')
       await load()
     }catch(e){setError(e.message||'Could not send your hostel request.')}
     finally{setLoading(false)}
@@ -108,23 +109,34 @@ export default function StudentRoomLinkPage({view='my',student}){
     <section className="srl-hero"><span><House size={20}/> CHUKA HOUSE CONNECT</span><h1>{view==='find'?'Find a hostel':'My Hostel'}</h1><p>{view==='find'?'Explore approved hostels, compare room types and request a link to your chosen room.':'View your hostel room link, invitations and rent information.'}</p><div className="srl-student-identity"><div><small>STUDENT NAME</small><strong>{student?.full_name||'Profile name unavailable'}</strong></div><div><small>REGISTRATION NUMBER</small><strong>{student?.registration_number||'Not available'}</strong></div></div><nav className="srl-view-switch"><a className={view==='find'?'active':''} href="#/hostel">Find Hostel</a><a className={view==='my'?'active':''} href="#/my-room">My Hostel</a></nav></section>
     {notice&&<div className="srl-notice"><CheckCircle2 size={17}/>{notice}</div>}
     {error&&<div className="srl-error">{error}</div>}
-    {view==='find' && <section className="srl-panel srl-request-panel">
-      <div className="srl-title"><div><h2>Request a visit or book a room</h2><p>This is separate from linking a room you already occupy.</p></div><CalendarClock size={20}/></div>
-      <form className="srl-booking-form" onSubmit={createVisitOrBooking}>
-        <label>What would you like to do?<select value={requestKind} onChange={e=>{setRequestKind(e.target.value);setPreferredVisitAt('')}}><option value="visit">Request a hostel visit</option><option value="booking">Request to book a room</option></select></label>
-        <label>Choose hostel<select value={requestHostelId} onChange={e=>{setRequestHostelId(e.target.value);setRequestRoomTypeId('')}} required><option value="">Select an approved hostel</option>{hostels.map(h=><option key={h.id} value={h.id}>{h.name} · {h.area}</option>)}</select></label>
-        <label>Room type {requestKind==='booking'?'(required)':'(optional)'}<select value={requestRoomTypeId} onChange={e=>setRequestRoomTypeId(e.target.value)} required={requestKind==='booking'}><option value=""> {requestKind==='booking'?'Choose room type':'Any room type'} </option>{(hostels.find(h=>h.id===requestHostelId)?.hostel_room_types||[]).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-        {requestKind==='visit'&&<label>Preferred visit date and time (optional)<input type="datetime-local" min={new Date().toISOString().slice(0,16)} value={preferredVisitAt} onChange={e=>setPreferredVisitAt(e.target.value)}/></label>}
-        <label className="srl-wide">Message to landlord (optional)<textarea rows="3" maxLength="1000" value={requestNote} onChange={e=>setRequestNote(e.target.value)} placeholder={requestKind==='visit'?'Tell the landlord when you would like to view the hostel.':'Share any room requirements or questions.'}/></label>
-        <button className="srl-submit srl-wide" type="submit" disabled={loading||!hostels.length}>{loading?'Sending request…':requestKind==='visit'?'Send visit request':'Send booking request'}</button>
-      </form>
-      <p className="srl-booking-hint">No payment is made in the app. If a landlord temporarily reserves a room, pay the deposit directly to the landlord and submit your M-Pesa transaction code here.</p>
-    </section>}
     {view==='find' && <section className="srl-panel">
       <div className="srl-title"><div><h2>Available hostels</h2><p>Choose the hostel and room where you currently live.</p></div><button onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
       {loading?<p className="srl-empty">Loading verified hostels…</p>:hostels.length===0?<p className="srl-empty">No published hostels are available yet.</p>:<div className="srl-list">{hostels.map(hostel=><article className="srl-hostel" key={hostel.id}>
         {hostel.image_paths?.length>0&&<div className="srl-hostel-gallery">{hostel.image_paths.map((path,index)=><img key={path} src={mediaUrl(path,'hostel-images')} alt={`${hostel.name} photo ${index+1}`} loading="lazy"/>)}</div>}
         <div className="srl-hostel-head"><House size={18}/><div><b>{hostel.name}</b><small>{hostel.area} · {hostel.landmark}</small></div></div>
+        <div className="srl-hostel-request">
+          <button type="button" className="srl-hostel-request-toggle" aria-expanded={expandedRequestHostelId===hostel.id} onClick={()=>{
+            const opening=expandedRequestHostelId!==hostel.id;
+            setExpandedRequestHostelId(opening?hostel.id:'');
+            setRequestHostelId(hostel.id);
+            setRequestRoomTypeId('');
+            setRequestNote('');
+            setPreferredVisitAt('');
+          }}>
+            <span><CalendarClock size={16}/><span><b>Request visit / book a room</b><small>Send a request directly to this landlord</small></span></span>
+            <span className="srl-toggle-indicator">{expandedRequestHostelId===hostel.id?'Hide form':'Show form'} <b>{expandedRequestHostelId===hostel.id?'−':'+'}</b></span>
+          </button>
+          {expandedRequestHostelId===hostel.id&&<div className="srl-hostel-request-body">
+            <form className="srl-booking-form" onSubmit={createVisitOrBooking}>
+              <label>What would you like to do?<select value={requestKind} onChange={e=>{setRequestKind(e.target.value);setPreferredVisitAt('')}}><option value="visit">Request a hostel visit</option><option value="booking">Request to book a room</option></select></label>
+              <label>Room type {requestKind==='booking'?'(required)':'(optional)'}<select value={requestRoomTypeId} onChange={e=>setRequestRoomTypeId(e.target.value)} required={requestKind==='booking'}><option value="">{requestKind==='booking'?'Choose room type':'Any room type'}</option>{(hostel.hostel_room_types||[]).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+              {requestKind==='visit'&&<label>Preferred visit date and time (optional)<input type="datetime-local" min={new Date().toISOString().slice(0,16)} value={preferredVisitAt} onChange={e=>setPreferredVisitAt(e.target.value)}/></label>}
+              <label className="srl-wide">Message to landlord (optional)<textarea rows="3" maxLength="1000" value={requestNote} onChange={e=>setRequestNote(e.target.value)} placeholder={requestKind==='visit'?'Tell the landlord when you would like to view the hostel.':'Share any room requirements or questions.'}/></label>
+              <button className="srl-submit srl-wide" type="submit" disabled={loading}>{loading?'Sending request…':requestKind==='visit'?'Send visit request':'Send booking request'}</button>
+            </form>
+            <p className="srl-booking-hint">No payment is made in the app. If the landlord reserves a room, pay the deposit directly and submit only your M-Pesa transaction code here.</p>
+          </div>}
+        </div>
         {(hostel.hostel_room_types||[]).map(type=><div className="srl-type" key={type.id}>
           <div><strong>{type.name}</strong><small>KSh {money(type.rent_amount)} / {type.rent_period} · Deposit KSh {money(type.deposit_amount)}</small>
             {type.description&&<p className="srl-type-description">{type.description}</p>}
