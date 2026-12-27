@@ -85,10 +85,10 @@ revoke all on function public.student_list_room_issues(uuid) from public,anon;
 revoke all on function public.student_create_room_issue(uuid,uuid,text,text,text,text[]) from public,anon;
 revoke all on function public.landlord_list_room_issues() from public,anon;
 revoke all on function public.landlord_update_room_issue(uuid,text,text) from public,anon;
-grant execute on function public.student_list_room_issues(uuid) to authenticated;
-grant execute on function public.student_create_room_issue(uuid,uuid,text,text,text,text[]) to authenticated;
-grant execute on function public.landlord_list_room_issues() to authenticated;
-grant execute on function public.landlord_update_room_issue(uuid,text,text) to authenticated;
+grant execute on function public.student_list_room_issues(uuid) to anon, authenticated;
+grant execute on function public.student_create_room_issue(uuid,uuid,text,text,text,text[]) to anon, authenticated;
+grant execute on function public.landlord_list_room_issues() to anon, authenticated;
+grant execute on function public.landlord_update_room_issue(uuid,text,text) to anon, authenticated;
 
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('hostel-room-issues','hostel-room-issues',false,5242880,array['image/jpeg','image/png','image/webp'])
