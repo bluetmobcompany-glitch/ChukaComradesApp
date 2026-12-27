@@ -16,6 +16,7 @@ on:
       - fix/academic-videos-in-app-only
       - fix/react-hook-order-sidebar-navigation
       - fix/soko-return-to-student-dashboard
+      - fix/soko-hero-mobile-sizing
       - feature/class-reminders-notifications-rebased
   workflow_dispatch:
 
