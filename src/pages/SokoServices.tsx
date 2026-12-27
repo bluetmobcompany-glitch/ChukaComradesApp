@@ -33,7 +33,7 @@ function distanceKm(aLat: number | null, aLng: number | null, bLat: number | nul
   return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x))
 }
 function searchTerms(value: string) {
-  const raw = value.toLowerCase().replace(/[^a-z0-9\\s]/g, ' ').split(/\\s+/).filter(x => x.length > 1)
+  const raw = value.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(x => x.length > 1)
   const synonyms: Record<string, string[]> = {
     wash: ['laundry','washing','clean','cleaning'], clothes: ['laundry','washing','ironing'],
     duvet: ['bedding','laundry','washing','cleaning'], iron: ['ironing','laundry'],
