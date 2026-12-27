@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react'
 import {ArrowLeft,CalendarDays,CheckCircle2,Edit3,ImagePlus,MapPin,Plus,Ticket,UploadCloud,X} from 'lucide-react'
 import {supabase,supabaseReady} from '../lib/supabase.js'
 import './EventsOrganizerPage.css'
+import EventsOrganizerTicketing from './EventsOrganizerTicketing.jsx'
 const CATS=['Music, parties & entertainment','Sports & gaming','Academic & career','Business & entrepreneurship','Church & religious','Clubs & social meetups','Food, offers & promotions','Conferences & workshops','Community & charity']
 const TYPES=[['student','Individual student'],['club','Chuka club / student organisation'],['business','Chuka town business / venue'],['external','External event organiser']]
 const EMPTY={organizer_type:'student',organizer_name:'',title:'',category:CATS[0],location_scope:'campus',venue:'',starts_at:'',ends_at:'',description:'',is_free:true,ticket_price_kes:''}
@@ -26,7 +27,7 @@ export default function EventsOrganizerPage({user}){
  <section className="eow-hero"><div><small>YOUR EVENT WORKSPACE</small><h1>Bring people<br/><em>together.</em></h1><p>Create events for Chuka University and Chuka town. Paid events publish immediately; free events activate for KSh 200.</p></div><CalendarDays size={65}/></section>
  {error&&<p className="eow-alert error">{error}</p>}{notice&&<p className="eow-alert success"><CheckCircle2 size={16}/>{notice}</p>}
  {!user?<section className="eow-empty"><h2>Sign in to organise an event</h2><p>Students, clubs, businesses and external organisers can publish events.</p><a href="#/my-class">Go to sign in</a></section>:<>
- <div className="eow-toolbar"><div><small>ORGANISER DASHBOARD</small><h2>Your events</h2><p>Manage your public event listings.</p></div><button onClick={create}><Plus size={16}/> Create event</button></div>
+ <div className="eow-toolbar"><div><small>ORGANISER DASHBOARD</small><h2>Your events</h2><p>Manage your public event listings.</p></div><button onClick={create}><Plus size={16}/> Create event</button></div><EventsOrganizerTicketing user={user} events={events} onNotice={setNotice} onError={setError}/>
  {loading?<div className="eow-empty">Loading your events…</div>:!events.length?<section className="eow-empty"><CalendarDays size={36}/><h3>No events yet</h3><p>Create your first campus or Chuka town event.</p><button onClick={create}><Plus size={16}/> Create event</button></section>:<div className="eow-list">{events.map(e=><article key={e.id} className="eow-card"><div className="eow-poster">{e.poster_url?<img src={e.poster_url} alt=""/>:<CalendarDays size={27}/>}</div><div className="eow-card-info"><span className={'eow-status '+e.status}>{e.status.replace('_',' ')}</span><h3>{e.title}</h3><p><MapPin size={13}/>{e.venue} · {new Date(e.starts_at).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})}</p><small>{e.organizer_name} · {e.category}</small></div><div className="eow-actions">{['published','draft'].includes(e.status)&&<button onClick={()=>edit(e)}><Edit3 size={14}/> Edit</button>}<a href={'#/events/'+encodeURIComponent(e.slug)}>View</a></div></article>)}</div>}
  </>}
  </main>

@@ -47,9 +47,11 @@ Deno.serve(async(req:Request)=>{
  const venue=clean(body.venue,180),organizerName=clean(body.organizer_name,120),organizerType=clean(body.organizer_type,20);
  const scope=clean(body.location_scope,10),starts=clean(body.starts_at,50),ends=clean(body.ends_at,50);
  const isFree=body.is_free===true,price=isFree?0:Number(body.ticket_price_kes);
+ const ticketQuantity=body.ticket_quantity===null||body.ticket_quantity===undefined||body.ticket_quantity===""?null:Number(body.ticket_quantity);
  const startDate=new Date(starts),endDate=ends?new Date(ends):null;
  if(title.length<3||!CATEGORIES.includes(category)||!TYPES.includes(organizerType)||organizerName.length<2||venue.length<2||!["campus","town","both"].includes(scope)||!Number.isFinite(startDate.getTime())||startDate<=new Date()||(ends&&(!endDate||!Number.isFinite(endDate.getTime())||endDate<=startDate)))return json({error:"Check the event title, organiser, category, venue and future event dates."},400);
  if(!isFree&&(!Number.isFinite(price)||price<1||price>1000000))return json({error:"Enter a valid ticket price in KSh."},400);
+ if(ticketQuantity!==null&&(!Number.isInteger(ticketQuantity)||ticketQuantity<1||ticketQuantity>100000))return json({error:"Ticket quantity must be between 1 and 100,000, or left blank for unlimited capacity."},400);
  const posterPath=clean(body.poster_path,500);
  if(posterPath&&(!posterPath.startsWith(uid+"/events/")||!/\.(png|jpe?g|webp)$/i.test(posterPath)))return json({error:"Invalid event poster upload."},400);
  const posterUrl=posterPath?url+"/storage/v1/object/public/event-posters/"+posterPath:null;
@@ -58,6 +60,8 @@ Deno.serve(async(req:Request)=>{
   const slug=slugify(title)+"-"+crypto.randomUUID().slice(0,8);
   const {data:event,error:eventError}=await admin.from("events").insert({owner_id:uid,organizer_type:organizerType,organizer_name:organizerName,title,slug,description,category,location_scope:scope,venue,starts_at:startDate.toISOString(),ends_at:endDate?.toISOString()||null,poster_url:posterUrl,ticket_price_kes:price,is_free:isFree,status:isFree?"pending_payment":"published"}).select("id,slug,status").single();
   if(eventError||!event)return json({error:"Could not create this event. Please check the details and try again."},500);
+  const {error:ticketTypeError}=await admin.from("event_ticket_types").insert({event_id:event.id,name:"General Admission",description:"Standard event entry",price_kes:price,quantity_total:ticketQuantity,is_default:true,is_active:true});
+  if(ticketTypeError){await admin.from("events").delete().eq("id",event.id);return json({error:"Could not create the default event ticket type."},500);}
   if(!isFree)return json({success:true,event,requires_payment:false});
   const reference="events-act-"+crypto.randomUUID().replaceAll("-","");
   const {error:paymentError}=await admin.from("event_payments").insert({event_id:event.id,owner_id:uid,payment_type:"free_event_activation",reference,amount_subunits:20000,status:"pending"});
