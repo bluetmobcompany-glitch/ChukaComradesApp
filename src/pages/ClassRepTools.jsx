@@ -54,7 +54,7 @@ export default function ClassRepTools({ supabase, user, scope, units, onChanged 
     const id=announcementForm.id||crypto.randomUUID()
     const previousPath=announcementForm.attachment_path||''
     const safe=announcementFile?.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-140)
-    const nextPath=announcementFile?user.uid+'/class-announcements/'+id+'/'+safe:previousPath
+    const nextPath=announcementFile?user.uid+'/class-announcements/'+id+'/'+crypto.randomUUID()+'-'+safe:previousPath
     const payload={...scope,id,title:announcementForm.title.trim(),body:announcementForm.body.trim(),pinned:announcementForm.pinned,author_id:user.uid,attachment_path:nextPath,attachment_name:announcementFile?.name||announcementForm.attachment_name||''}
     const q=announcementForm.id?supabase.from('class_announcements').update(payload).eq('id',id):supabase.from('class_announcements').insert(payload)
     const {error}=await q
