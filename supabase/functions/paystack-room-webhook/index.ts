@@ -72,6 +72,34 @@ Deno.serve(async (req: Request) => {
 
     const reference = String(event?.data?.reference || "");
 
+    // Manually paid KSh 200 Soko storefront subscriptions.
+    if (/^soko-store-[A-Za-z0-9-]{12,80}$/.test(reference)) {
+      const { data: payment, error: lookupError } = await db
+        .from("soko_store_subscription_payments")
+        .select("provider_id,owner_id,amount_subunits,currency,status")
+        .eq("reference", reference)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!payment) return json({ error: "Store subscription payment is not available yet; retry webhook." }, 500);
+      if (payment.status === "paid") return json({ received: true, already_completed: true, soko_store: true });
+      if (payment.status !== "pending") return json({ received: true, ignored: true });
+      const verified = await verifyWithPaystack(secret, reference);
+      if (
+        verified.status !== "success" || verified.reference !== reference ||
+        verified.currency !== payment.currency || Number(verified.amount) !== Number(payment.amount_subunits) ||
+        verified.metadata?.purpose !== "soko_store_subscription" ||
+        verified.metadata?.provider_id !== payment.provider_id ||
+        verified.metadata?.owner_id !== payment.owner_id
+      ) {
+        return json({ error: "Verified transaction does not match the KSh 200 store subscription." }, 400);
+      }
+      const { data: completion, error: completionError } = await db.rpc(
+        "complete_soko_store_subscription_payment", { p_reference: reference },
+      );
+      if (completionError) throw completionError;
+      return json({ received: true, paid: true, soko_store: true, subscriptionExpiresAt: completion?.subscription_expires_at });
+    }
+
     // Chuka Soko listing and buyer-request payments share this webhook with room payments.
     // Each payment is matched against its own pending database record before publication.
     const isSokoRequest = reference.startsWith("soko-request-");
