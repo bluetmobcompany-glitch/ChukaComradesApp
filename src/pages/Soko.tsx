@@ -19,6 +19,7 @@ type BuyerRequest = {
   location: string
   status: 'open' | 'fulfilled' | 'closed'
   created_at: string
+  expires_at: string
 }
 
 type Listing = {
@@ -170,9 +171,9 @@ export default function Soko({ user }: { user: User | null }) {
     let active = true
     async function loadBuyerRequests() {
       if (!ready || !user || !supabase) return
-      const columns = 'id,buyer_id,buyer_name,buyer_phone,buyer_whatsapp,title,description,category,location,status,created_at'
+      const columns = 'id,buyer_id,buyer_name,buyer_phone,buyer_whatsapp,title,description,category,location,status,created_at,expires_at'
       const [publicResult, mineResult] = await Promise.all([
-        supabase.from('soko_requests').select(columns).eq('status', 'open').order('created_at', { ascending: false }).limit(100),
+        supabase.from('soko_requests').select(columns).eq('status', 'open').gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(100),
         supabase.from('soko_requests').select(columns).eq('buyer_id', user.uid).order('created_at', { ascending: false }).limit(100),
       ])
       if (!active) return
