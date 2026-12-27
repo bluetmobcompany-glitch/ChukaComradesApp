@@ -77,6 +77,13 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     resources: filteredResources.filter(resource => resource.unit_id === unit.id)
   })).filter(unit => unit.resources.length || (selectedUnit === 'all' && selectedCategory === 'all')), [data.units, filteredResources, selectedUnit, selectedCategory])
 
+  async function downloadAnnouncement(item) {
+    if(!item.attachment_path)return
+    const {data,error}=await supabase.storage.from('class-library').createSignedUrl(item.attachment_path,300,{download:item.attachment_name||true})
+    if(error){setNotice(error.message);return}
+    window.open(data.signedUrl,'_blank','noopener,noreferrer')
+  }
+
   async function downloadResource(resource) {
     setNotice('')
     const { data: signed, error: signedError } = await supabase.storage.from('class-library').createSignedUrl(resource.storage_path, 300, { download: resource.file_name })
@@ -158,7 +165,7 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
           {data.timetable.length ? <div className="myclass-timetable">{data.timetable.map(item=><div className="myclass-timetable-row" key={item.id}><span className="myclass-day">{DAYS[item.day_of_week-1]}</span><span className="myclass-time"><Clock3 size={14}/>{formatTime(item.starts_at)} – {formatTime(item.ends_at)}</span><div><strong>{data.units.find(unit=>unit.id===item.unit_id)?.unit_code || 'Class session'}</strong><small>{item.venue || 'Venue to be confirmed'} · {item.class_type}</small>{item.lecturer && <small>{item.lecturer}</small>}</div></div>)}</div> : <div className="myclass-panel-empty">Your class timetable will appear here when it is published.</div>}
         </section>
         <section className="myclass-panel"><div className="myclass-panel-heading"><div><Megaphone size={19}/><h2>Class announcements</h2></div><span>{data.announcements.length} updates</span></div>
-          {data.announcements.length ? <div className="myclass-announcements">{data.announcements.map(item=><article key={item.id}><div><strong>{item.title}</strong>{item.pinned && <span className="myclass-pinned">PINNED</span>}</div><p>{item.body}</p><small>{new Date(item.created_at).toLocaleDateString()}</small></article>)}</div> : <div className="myclass-panel-empty">Class announcements from your representative will appear here.</div>}
+          {data.announcements.length ? <div className="myclass-announcements">{data.announcements.map(item=><article key={item.id}><div><strong>{item.title}</strong>{item.pinned && <span className="myclass-pinned">PINNED</span>}</div><p>{item.body}</p>{item.attachment_path&&<button type="button" className="myclass-attachment-link" onClick={()=>downloadAnnouncement(item)}><FileText size={15}/> Download attachment · {item.attachment_name||'File'}</button>}<small>{new Date(item.created_at).toLocaleDateString()}</small></article>)}</div> : <div className="myclass-panel-empty">Class announcements from your representative will appear here.</div>}
         </section>
       </div>
       <aside className="myclass-panel myclass-units-panel"><div className="myclass-panel-heading"><div><BookOpen size={19}/><h2>Your units</h2></div><span>{data.units.length}</span></div>
