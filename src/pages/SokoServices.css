@@ -1,0 +1,70 @@
+.soko-services-wrap{width:min(100% - 40px,1220px);margin:38px auto 48px;padding-top:30px;border-top:1px solid #e7e9f0}
+.soko-services-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:18px}
+.soko-services-head h2{margin:8px 0;color:#1b2540;font:850 clamp(24px,3vw,32px)/1.2 'Manrope',sans-serif;letter-spacing:-.8px}
+.soko-services-head p{margin:0;color:#758095;font-size:13px;line-height:1.6}
+.soko-services-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.soko-service-primary,.soko-service-outline{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:9px;font-size:11px;font-weight:850;cursor:pointer}
+.soko-service-primary{border:0;background:#ed8b32;color:white;box-shadow:0 5px 14px #ed8b3228}
+.soko-service-primary:hover{background:#d97820}
+.soko-service-outline{border:1px solid #e0e4ec;background:#fff;color:#46536a}
+.soko-service-outline:hover{border-color:#f1b274;color:#bd681f}
+.soko-service-search{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);gap:10px;margin:18px 0 20px}
+.soko-service-search-input,.soko-service-area{min-width:0;min-height:48px;display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid #e0e4ec;border-radius:11px;background:#fff;color:#8b93a2}
+.soko-service-search-input:focus-within,.soko-service-area:focus-within{border-color:#f19a48;box-shadow:0 0 0 3px #f19a481c}
+.soko-service-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#26324c;font:500 12px 'DM Sans',sans-serif}
+.soko-service-search input::placeholder{color:#9aa1b1}
+.soko-service-area button{flex:0 0 auto;min-height:32px;display:inline-flex;align-items:center;gap:5px;padding:0 8px;border:0;border-radius:7px;background:#fff3e7;color:#bd681f;font-size:9px;font-weight:850;cursor:pointer}
+.soko-service-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:15px}
+.soko-service-card{min-width:0;overflow:hidden;border:1px solid #e7e9f0;border-radius:15px;background:#fff;box-shadow:0 8px 25px #202c4708}
+.soko-service-photo{position:relative;height:155px;display:grid;place-items:center;overflow:hidden;background:#f0f1f6}
+.soko-service-photo>img{width:100%;height:100%;object-fit:cover}
+.soko-service-photo>div{display:grid;justify-items:center;gap:8px;color:#9385a5}
+.soko-service-photo>div span{color:#7b8294;font-size:10px;font-weight:800}
+.soko-service-quote{position:absolute;left:10px;top:10px;padding:6px 9px;border-radius:999px;background:#fff;color:#9c581b;font-size:9px;font-weight:900;box-shadow:0 3px 9px #18233c12}
+.soko-service-card-body{padding:13px}
+.soko-service-category{color:#d47a2b;font-size:9px;font-weight:900;letter-spacing:.7px;text-transform:uppercase}
+.soko-service-card h3{margin:6px 0;color:#27324c;font:800 15px/1.35 'Manrope',sans-serif}
+.soko-service-card-body>p{min-height:52px;margin:0 0 12px;color:#717c90;font-size:11px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.soko-service-provider{display:grid;gap:3px;padding-top:10px;border-top:1px solid #eff0f4}
+.soko-service-provider strong{color:#33405b;font-size:11px}
+.soko-service-provider span{color:#8b93a2;font-size:9px}
+.soko-service-meta{display:flex;justify-content:space-between;gap:7px;margin:10px 0;color:#8790a0;font-size:9px}
+.soko-service-meta span{display:inline-flex;align-items:center;gap:4px}
+.soko-service-card-actions{display:flex;align-items:center;gap:7px}
+.soko-service-card-actions a{flex:1;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 8px;border-radius:9px;background:#168b50;color:#fff;text-decoration:none;font-size:10px;font-weight:900}
+.soko-service-card-actions a:hover{background:#107744}
+.soko-service-card-actions button,.soko-service-manage button{width:34px;height:34px;display:grid;place-items:center;border:1px solid #e3e6ed;border-radius:8px;background:#fff;color:#667188;cursor:pointer}
+.soko-service-card-actions button:hover,.soko-service-manage button:hover{border-color:#f1b274;color:#bd681f}
+.soko-service-empty{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;margin:10px 0;padding:28px;border:1px dashed #dfe3eb;border-radius:15px;background:#fff;color:#8790a0;text-align:center}
+.soko-service-empty h3{margin:0;color:#27324c;font:800 17px 'Manrope',sans-serif}
+.soko-service-empty p{max-width:440px;margin:0 0 7px;color:#7c8597;font-size:11px;line-height:1.6}
+.soko-service-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:11px 13px;border:1px solid #ccebd8;border-radius:10px;background:#f0fbf4;color:#267448;font-size:11px;font-weight:800}
+.soko-service-notice button{border:0;background:transparent;color:inherit;cursor:pointer}
+.soko-service-error{color:#a33c30;font-size:11px}
+.soko-my-store{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px;border:1px solid #e7e9f0;border-radius:12px;background:#fff}
+.soko-my-store>div:first-child{display:flex;align-items:center;gap:10px;color:#df812c}
+.soko-my-store span{display:grid;gap:4px}
+.soko-my-store strong{color:#27324c;font-size:12px}
+.soko-my-store small{color:#7c8597;font-size:10px}
+.soko-service-manage{display:grid;gap:8px;margin:25px 0}
+.soko-service-manage h3{margin:0 0 4px;color:#27324c;font:800 16px 'Manrope',sans-serif}
+.soko-service-manage>div{display:flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #e7e9f0;border-radius:10px;background:#fff}
+.soko-service-manage>div span{flex:1;display:grid;gap:4px;min-width:0}
+.soko-service-manage strong{overflow:hidden;color:#27324c;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.soko-service-manage small{color:#7c8597;font-size:9px}
+.soko-service-backdrop{position:fixed;z-index:1200;inset:0;display:grid;place-items:center;overflow-y:auto;padding:18px;background:#10172bb8;backdrop-filter:blur(5px)}
+.soko-service-modal{position:relative;width:min(100%,560px);max-height:90vh;overflow-y:auto;padding:28px;border-radius:18px;background:#fff;box-shadow:0 25px 90px #05091466}
+.soko-service-modal h2{margin:8px 0;color:#202b45;font:850 23px 'Manrope',sans-serif}
+.soko-service-modal>p{margin:0 0 15px;color:#788296;font-size:11px;line-height:1.6}
+.soko-service-close{position:absolute;right:12px;top:12px;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:#f3f4f7;color:#28334c;cursor:pointer}
+.soko-service-modal form{display:grid;gap:12px;margin-top:16px}
+.soko-service-modal label{display:grid;gap:6px;color:#293550;font-size:10px;font-weight:850}
+.soko-service-modal input:not([type=file]),.soko-service-modal select,.soko-service-modal textarea{width:100%;min-height:42px;padding:10px 11px;border:1px solid #dfe3eb;border-radius:9px;background:#fff;color:#26324c;font:500 12px 'DM Sans',sans-serif;outline:none}
+.soko-service-modal textarea{min-height:85px;resize:vertical}
+.soko-service-modal input:focus,.soko-service-modal select:focus,.soko-service-modal textarea:focus{border-color:#f19a48;box-shadow:0 0 0 3px #f19a481c}
+.soko-service-modal small{color:#8b93a2;font-size:9px;line-height:1.5}
+.soko-service-file{display:flex!important;align-items:center;gap:8px;padding:11px;border:1px dashed #d8dce6;border-radius:9px;background:#fafbfc}
+.soko-service-file input{max-width:100%;font-size:10px}
+.soko-service-quote-note{padding:10px 12px;border-radius:9px;background:#fff5e9;color:#a45e20;font-size:10px;font-weight:850}
+@media(max-width:700px){.soko-services-wrap{width:calc(100% - 20px);margin:25px auto 35px;padding-top:22px}.soko-services-head{align-items:flex-start;flex-direction:column;gap:12px}.soko-services-head-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.soko-services-head-actions button{width:100%;min-height:42px;padding:0 8px;font-size:10px}.soko-service-search{grid-template-columns:1fr}.soko-service-search-input,.soko-service-area{min-height:45px}.soko-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.soko-service-photo{height:125px}.soko-service-card{border-radius:12px}.soko-service-card-body{padding:10px}.soko-service-card h3{font-size:12px}.soko-service-card-body>p{min-height:50px;font-size:10px}.soko-service-card-actions a{min-height:39px;font-size:9px}.soko-service-card-actions{gap:5px}.soko-service-card-actions button{width:30px;height:30px}.soko-service-meta{flex-wrap:wrap}.soko-service-modal{padding:24px 16px}.soko-my-store{align-items:flex-start;flex-direction:column}.soko-my-store>div:last-child{width:100%}.soko-my-store .soko-service-outline{width:100%}}
+@media(max-width:380px){.soko-service-grid{grid-template-columns:1fr}.soko-service-photo{height:165px}.soko-service-card-body>p{min-height:0}.soko-service-search-area button{font-size:8px}}
