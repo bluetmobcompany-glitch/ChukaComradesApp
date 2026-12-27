@@ -99,12 +99,12 @@ export default function ClubsPage({ user, student }) {
     setSaving(true); setError(''); setNotice('')
     try {
       if (club.joining_method==='instant') {
-        const {error:e}=await supabase.from('club_memberships').upsert({club_id:club.id,student_id:user.uid,status:'active'},{onConflict:'club_id,student_id'})
-        if(e) throw e
+        const {error:e}=await supabase.from('club_memberships').insert({club_id:club.id,student_id:user.uid,status:'active'})
+        if(e&&e.code!=='23505') throw e
         setNotice('You are now a member of this club.')
       } else {
-        const {error:e}=await supabase.from('club_membership_applications').upsert({club_id:club.id,student_id:user.uid,status:'pending'},{onConflict:'club_id,student_id'})
-        if(e) throw e
+        const {error:e}=await supabase.from('club_membership_applications').insert({club_id:club.id,student_id:user.uid,status:'pending'})
+        if(e&&e.code!=='23505') throw e
         setNotice('Your membership application has been submitted.')
       }
       await refresh()
@@ -126,12 +126,8 @@ export default function ClubsPage({ user, student }) {
     if (!selected || !user) return
     setSaving(true); setError('')
     try {
-      const {error:e}=await supabase.from('club_membership_applications').update({status:approved?'approved':'rejected',reviewed_at:new Date().toISOString(),reviewed_by:user.uid}).eq('id',application.id)
+      const {error:e}=await supabase.rpc('review_club_membership_application',{p_application_id:application.id,p_approved:approved})
       if(e) throw e
-      if(approved) {
-        const {error:memberError}=await supabase.from('club_memberships').upsert({club_id:selected.id,student_id:application.student_id,status:'active'},{onConflict:'club_id,student_id'})
-        if(memberError) throw memberError
-      }
       await openManagement(selected)
     } catch(e) { setError(e.message||'Could not review this application.') }
     finally { setSaving(false) }
