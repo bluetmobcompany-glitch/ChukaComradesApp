@@ -6,7 +6,7 @@ import { ArrowDownToLine, BookOpen, CalendarDays, ChevronRight, Clock3, FileText
 
 const RESOURCE_CATEGORIES = ['Notes', 'Past papers', 'CATs', 'Practicals']
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-const EMPTY = { units: [], timetable: [], announcements: [], resources: [], representative: null }
+const EMPTY = { units: [], timetable: [], assessments: [], announcements: [], resources: [], representative: null }
 
 function classScope(profile) {
   return {
@@ -44,19 +44,20 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
       .eq('faculty', scope.faculty).eq('course', scope.course)
       .eq('year_of_study', scope.year_of_study).eq('semester', scope.semester)
     try {
-      const [units, timetable, announcements, resources, representative] = await Promise.all([
+      const [units, timetable, assessments, announcements, resources, representative] = await Promise.all([
         base('class_units').order('unit_code'),
         base('class_timetable').order('day_of_week').order('starts_at'),
+        base('class_assessment_timetable').order('assessment_date').order('starts_at'),
         base('class_announcements').order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(20),
         base('class_library_resources').order('created_at', { ascending: false }),
         supabase.from('class_representatives').select('id')
           .eq('student_id', user.uid).eq('faculty', scope.faculty).eq('course', scope.course)
           .eq('year_of_study', scope.year_of_study).eq('semester', scope.semester).maybeSingle()
       ])
-      const failed = [units, timetable, announcements, resources, representative].find(result => result.error)
+      const failed = [units, timetable, assessments, announcements, resources, representative].find(result => result.error)
       if (failed) throw failed.error
       setData({
-        units: units.data || [], timetable: timetable.data || [],
+        units: units.data || [], timetable: timetable.data || [], assessments: assessments.data || [],
         announcements: announcements.data || [], resources: resources.data || [],
         representative: representative.data || null
       })
@@ -161,6 +162,9 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     {notice && <div className="myclass-notice" role="status">{notice}</div>}
     {loading ? <div className="myclass-loading">Loading your class…</div> : view === 'library' ? <AcademicLibrary supabase={supabase} user={user} profile={profile} units={data.units} isRep={Boolean(data.representative)} /> : <div className="myclass-home-grid">
       <div className="myclass-main-column">
+        <section className="myclass-panel"><div className="myclass-panel-heading"><div><CalendarDays size={19}/><h2>Exams &amp; CAT timetable</h2></div><span>{data.assessments.length} assessments</span></div>
+          {data.assessments.length ? <div className="myclass-assessment-list">{data.assessments.map(item=><article className="myclass-assessment-row" key={item.id}><div className="myclass-assessment-date"><strong>{new Date(item.assessment_date+'T00:00:00').toLocaleDateString([], {day:'2-digit'})}</strong><small>{new Date(item.assessment_date+'T00:00:00').toLocaleDateString([], {month:'short',year:'numeric'})}</small></div><div className="myclass-assessment-details"><div><span className={item.assessment_type==='Exam'?'myclass-assessment-tag is-exam':'myclass-assessment-tag'}>{item.assessment_type}</span><strong>{data.units.find(unit=>unit.id===item.unit_id)?.unit_code || item.title || 'Class assessment'}</strong></div><small>{item.title || data.units.find(unit=>unit.id===item.unit_id)?.unit_name || 'Assessment'}</small><small>{formatTime(item.starts_at)} – {formatTime(item.ends_at)} · {item.venue || 'Venue to be confirmed'}</small>{item.instructions && <p>{item.instructions}</p>}</div></article>)}</div> : <div className="myclass-panel-empty">Your class representative will publish CAT and examination dates here.</div>}
+        </section>
         <section className="myclass-panel"><div className="myclass-panel-heading"><div><CalendarDays size={19}/><h2>Class timetable</h2></div><span>{data.timetable.length} sessions</span></div>
           {data.timetable.length ? <div className="myclass-timetable">{data.timetable.map(item=><div className="myclass-timetable-row" key={item.id}><span className="myclass-day">{DAYS[item.day_of_week-1]}</span><span className="myclass-time"><Clock3 size={14}/>{formatTime(item.starts_at)} – {formatTime(item.ends_at)}</span><div><strong>{data.units.find(unit=>unit.id===item.unit_id)?.unit_code || 'Class session'}</strong><small>{item.venue || 'Venue to be confirmed'} · {item.class_type}</small>{item.lecturer && <small>{item.lecturer}</small>}</div></div>)}</div> : <div className="myclass-panel-empty">Your class timetable will appear here when it is published.</div>}
         </section>

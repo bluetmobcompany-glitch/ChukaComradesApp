@@ -1896,3 +1896,19 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
   .myclass-class-card h2{font-size:15px}
   .myclass-class-card p{font-size:10px}
 }
+
+
+/* Student-facing CAT and examination timetable */
+.myclass-assessment-list{display:grid;gap:10px}
+.myclass-assessment-row{display:grid;grid-template-columns:58px minmax(0,1fr);gap:13px;align-items:start;padding:13px;border:1px solid #e6edef;border-radius:13px;background:#fff}
+.myclass-assessment-date{display:grid;justify-items:center;align-content:center;min-height:58px;padding:7px;border-radius:11px;background:#edf6f1;color:#176b4b}
+.myclass-assessment-date strong{font:800 22px/1 'Manrope',sans-serif}
+.myclass-assessment-date small{margin-top:4px;font-size:9px;font-weight:750;text-transform:uppercase}
+.myclass-assessment-details{min-width:0;display:grid;gap:5px}
+.myclass-assessment-details>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.myclass-assessment-details>div>strong{color:#263d32;font-size:12px;overflow-wrap:anywhere}
+.myclass-assessment-details>small{color:#6d7d74;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.myclass-assessment-details>p{margin:2px 0 0;color:#607168;font-size:11px;line-height:1.5;white-space:pre-wrap}
+.myclass-assessment-tag{display:inline-flex;align-items:center;padding:4px 7px;border-radius:6px;background:#eaf5ee;color:#176b4b;font-size:9px;font-weight:850;letter-spacing:.04em}
+.myclass-assessment-tag.is-exam{background:#fff1e8;color:#a44c22}
+@media(max-width:420px){.myclass-assessment-row{grid-template-columns:48px minmax(0,1fr);gap:10px;padding:10px}.myclass-assessment-date{min-height:52px}.myclass-assessment-date strong{font-size:19px}}
