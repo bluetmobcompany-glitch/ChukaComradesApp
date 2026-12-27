@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2, Youtube, Play, ChevronDown, ExternalLink, X } from 'lucide-react'
+import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2, Youtube, Play, ChevronDown, X } from 'lucide-react'
 import './academic-library.css'
 
 const TYPES = ['Notes', 'Past papers', 'CATs', 'Practicals']
@@ -188,14 +188,14 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
         <div className="academic-library-items">{g.items.length ? g.items.map(r => <div className="academic-library-item" key={r.id}><FileText size={18}/><div><strong>{r.title}</strong><small>{r.category}{r.academic_year ? ' · ' + r.academic_year : ''}{r.description ? ' · ' + r.description : ''}</small></div><button type="button" aria-label={'Download ' + r.title} onClick={() => download(r)}><ArrowDownToLine size={18}/></button>{r.uploaded_by === user.uid && <button type="button" aria-label={'Delete ' + r.title} onClick={() => remove(r)}><Trash2 size={16}/></button>}</div>) : <div className="academic-library-no-resources">No resources uploaded for this unit yet.</div>}</div>
         <div className="academic-library-video-area">
           <button type="button" className="academic-library-video-toggle" aria-expanded={videoPanelUnit === unitKey(g)} onClick={() => setVideoPanelUnit(current => current === unitKey(g) ? '' : unitKey(g))}>
-            <span><Youtube size={17}/> Find YouTube learning videos</span><ChevronDown size={17} className={videoPanelUnit === unitKey(g) ? 'is-open' : ''}/>
+            <span><Youtube size={17}/> Find learning videos</span><ChevronDown size={17} className={videoPanelUnit === unitKey(g) ? 'is-open' : ''}/>
           </button>
           {videoPanelUnit === unitKey(g) && <div className="academic-library-video-panel">
             <form className="academic-library-video-search" onSubmit={event => { event.preventDefault(); searchUnitVideos(g) }}>
               <input aria-label={`Search YouTube videos for ${g.unit_name}`} value={videoTopics[unitKey(g)] || ''} onChange={event => setVideoTopics(current => ({ ...current, [unitKey(g)]: event.target.value }))} placeholder="Optional topic, e.g. transformer calculations"/>
               <button type="submit" disabled={videoLoadingUnit === unitKey(g)}><Search size={15}/>{videoLoadingUnit === unitKey(g) ? 'Searching…' : 'Search videos'}</button>
             </form>
-            <small className="academic-library-video-hint">Search is combined with {g.unit_name}. Results are sourced from YouTube.</small>
+            <small className="academic-library-video-hint">Search is combined with {g.unit_name}. Videos open and play inside Chuka Comrades.</small>
             {videoErrors[unitKey(g)] && <p className="academic-library-video-error" role="alert">{videoErrors[unitKey(g)]}</p>}
             {videosByUnit[unitKey(g)] && <div className="academic-library-video-results">
               <strong>{videosByUnit[unitKey(g)].length ? `${videosByUnit[unitKey(g)].length} learning videos found` : 'No videos found. Try a more specific topic.'}</strong>
@@ -207,17 +207,19 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
                     title={activeVideo.video.title || 'Academic learning video'}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
+                    sandbox="allow-scripts allow-same-origin allow-presentation"
                     allowFullScreen
                   />
                 </div>
-                <small className="academic-library-player-note">Video playback is embedded from YouTube.</small>
+                <small className="academic-library-player-note">Playing inside Chuka Comrades. Videos that do not permit embedded playback cannot be opened externally.</small>
               </div>}
               {videosByUnit[unitKey(g)].map(video => <article className={activeVideo?.video?.videoId === video.videoId ? 'academic-library-video-card is-playing' : 'academic-library-video-card'} key={video.videoId}>
                 <span className="academic-library-video-thumb"><img src={video.thumbnail || `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`} alt="" loading="lazy"/><span><Play size={17} fill="currentColor"/></span>{formatVideoDuration(video.duration) && <small>{formatVideoDuration(video.duration)}</small>}</span>
                 <span className="academic-library-video-copy"><strong>{video.title}</strong><small>{video.channel || 'YouTube'} · {formatVideoViews(video.views)}</small><span>{video.description || 'Learning video from YouTube.'}</span>
                   <span className="academic-library-video-actions">
-                    {video.videoId && <button type="button" onClick={() => setActiveVideo({ unitKey: unitKey(g), video })}><Play size={13} fill="currentColor"/> Watch in app</button>}
-                    <a href={video.url || `https://www.youtube.com/watch?v=${video.videoId}`} target="_blank" rel="noopener noreferrer">YouTube <ExternalLink size={12}/></a>
+                    {video.videoId
+                      ? <button type="button" onClick={() => setActiveVideo({ unitKey: unitKey(g), video })}><Play size={13} fill="currentColor"/> Watch in app</button>
+                      : <small>In-app playback unavailable for this result.</small>}
                   </span>
                 </span>
               </article>)}
