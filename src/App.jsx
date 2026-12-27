@@ -128,7 +128,8 @@ function App() {
   if (legalRoute === '#/landlord-dashboard') return <LandlordDashboardPage />
   if (legalRoute === '#/accommodation-manager/login') return <AccommodationManagerLoginPage />
   if (legalRoute === '#/accommodation-manager') return <AccommodationManagerPage />
-  if (legalRoute === '#/my-room') return <StudentRoomLinkPage />
+  if (legalRoute === '#/hostel') return <StudentRoomLinkPage view="find" student={profile} />
+  if (legalRoute === '#/my-room') return <StudentRoomLinkPage view="my" student={profile} />
 
   if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
     return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
