@@ -47,5 +47,23 @@ Deno.serve(async(req:Request)=>{
   const tx=await verify(ref,secret);if(tx.status!=="success"||tx.reference!==ref||tx.currency!==p.currency||Number(tx.amount)!==Number(p.amount_subunits))return json({error:"Paystack payment does not match the expected amount."},409);
   const {data:done,error}=await admin.rpc("complete_club_platform_payment",{p_reference:ref});if(error)return json({error:"Payment verified but activation needs a retry. Do not pay again."},500);return json({success:true,...done});
  }
+
+ if(body.action==="review_application"){
+  const applicationId=String(body.application_id||"");
+  const approved=body.approved===true;
+  if(!/^[0-9a-f-]{36}$/i.test(applicationId))return json({error:"Invalid membership application."},400);
+  const {data:application,error:appError}=await admin.from("club_membership_applications").select("id,club_id,student_id,status").eq("id",applicationId).maybeSingle();
+  if(appError||!application)return json({error:"Membership application not found."},404);
+  const {data:permission,error:permissionError}=await admin.from("club_leadership").select("id,clubs!inner(status,subscription_expires_at)").eq("club_id",application.club_id).eq("student_id",uid).eq("can_manage_members",true).is("ends_at",null).eq("clubs.status","active").gt("clubs.subscription_expires_at",new Date().toISOString()).limit(1);
+  if(permissionError||!permission?.length)return json({error:"You do not have active permission to review applications for this club."},403);
+  if(application.status!=="pending")return json({error:"This application has already been reviewed."},409);
+  const {error:updateError}=await admin.from("club_membership_applications").update({status:approved?"approved":"rejected",reviewed_at:new Date().toISOString(),reviewed_by:uid}).eq("id",applicationId).eq("status","pending");
+  if(updateError)return json({error:"Could not update the application."},500);
+  if(approved){
+    const {error:memberError}=await admin.from("club_memberships").upsert({club_id:application.club_id,student_id:application.student_id,status:"active"},{onConflict:"club_id,student_id"});
+    if(memberError)return json({error:"Application approved but membership activation needs a retry."},500);
+  }
+  return json({success:true,status:approved?"approved":"rejected"});
+ }
  return json({error:"Unknown payment action."},400);
 });
