@@ -171,7 +171,7 @@ export default function Soko({ user }: { user: User | null }) {
     let active = true
     async function loadBuyerRequests() {
       if (!ready || !user || !supabase) return
-      const columns = 'id,buyer_id,buyer_name,buyer_phone,buyer_whatsapp,title,description,category,location,status,created_at,expires_at'
+      const columns = 'id,buyer_id,buyer_name,buyer_phone,buyer_whatsapp,title,description,category,location,status,created_at,expires_at,expires_at'
       const [publicResult, mineResult] = await Promise.all([
         supabase.from('soko_requests').select(columns).eq('status', 'open').gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(100),
         supabase.from('soko_requests').select(columns).eq('buyer_id', user.uid).order('created_at', { ascending: false }).limit(100),
@@ -189,9 +189,10 @@ export default function Soko({ user }: { user: User | null }) {
   useEffect(() => {
     if (!ready || !user || !supabase || paymentReturnHandled.current) return
     const hash = window.location.hash
-    const queryPart = hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : ''
-    const params = new URLSearchParams(queryPart)
-    const reference = params.get('reference') || params.get('trxref')
+    const hashQuery = hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : ''
+    const searchParams = new URLSearchParams(window.location.search)
+    const hashParams = new URLSearchParams(hashQuery)
+    const reference = searchParams.get('reference') || searchParams.get('trxref') || hashParams.get('reference') || hashParams.get('trxref')
     if (!reference) return
 
     paymentReturnHandled.current = true
@@ -208,10 +209,10 @@ export default function Soko({ user }: { user: User | null }) {
           setRequestError(paymentError?.message || paymentResult?.error || 'Payment confirmation is still pending.')
           return
         }
-        const columns = 'id,buyer_id,buyer_name,buyer_phone,buyer_whatsapp,title,description,category,location,status,created_at'
+        const columns = 'id,buyer_id,buyer_name,buyer_phone,buyer_whatsapp,title,description,category,location,status,created_at,expires_at'
         const [mineResult, publicResult] = await Promise.all([
           supabase.from('soko_requests').select(columns).eq('buyer_id', user.uid).order('created_at', { ascending: false }).limit(100),
-          supabase.from('soko_requests').select(columns).eq('status', 'open').order('created_at', { ascending: false }).limit(100),
+          supabase.from('soko_requests').select(columns).eq('status', 'open').gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(100),
         ])
         if (mineResult.data) setMyRequests(mineResult.data as BuyerRequest[])
         if (publicResult.data) setBuyerRequests(publicResult.data as BuyerRequest[])
