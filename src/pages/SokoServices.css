@@ -91,3 +91,11 @@
 .soko-store-billing small{font-size:12px;line-height:1.45;opacity:.76}
 .soko-trial-note{padding:11px 12px;border-radius:10px;background:rgba(37,99,235,.07);font-size:13px;line-height:1.5}
 @media(max-width:560px){.soko-store-billing{align-items:stretch;flex-direction:column}.soko-store-billing .soko-service-primary{width:100%}}
+
+/* Self-service storefront billing */
+.soko-store-billing{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 18px;padding:14px 16px;border:1px solid var(--soko-border,#dce3ed);border-radius:14px;background:var(--soko-card,#fff)}
+.soko-store-billing>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.soko-store-billing strong{font-size:14px}
+.soko-store-billing small{font-size:12px;line-height:1.45;opacity:.76}
+.soko-trial-note{padding:11px 12px;border-radius:10px;background:rgba(37,99,235,.07);font-size:13px;line-height:1.5}
+@media(max-width:560px){.soko-store-billing{align-items:stretch;flex-direction:column}.soko-store-billing .soko-service-primary{width:100%}}
