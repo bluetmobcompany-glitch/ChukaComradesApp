@@ -1,0 +1,7 @@
+project_id = "spjnrsmhqxedixgfmlkm"
+
+[functions.soko-paystack]
+verify_jwt = false
+
+[functions.soko-paystack-webhook]
+verify_jwt = false
