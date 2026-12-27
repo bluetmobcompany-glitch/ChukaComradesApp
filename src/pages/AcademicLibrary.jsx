@@ -8,7 +8,7 @@ const unitKey = item => [item.faculty, item.course, item.year_of_study, item.sem
 const YOUTUBE_SERVICE_URL = 'https://script.google.com/macros/s/AKfycbytmptHTK5qLxULJkNNsOHHcHfilh703FSArU4yAwJ5ugZLzKe5lVJnshSSTZEfCeIi/exec'
 
 function formatVideoDuration(value = '') {
-  const match = String(value).match(/^PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?$/)
+  const match = String(value).match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/)
   if (!match) return ''
   const hours = Number(match[1] || 0), minutes = Number(match[2] || 0), seconds = Number(match[3] || 0)
   return hours ? `${hours}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}` : `${minutes}:${String(seconds).padStart(2,'0')}`
