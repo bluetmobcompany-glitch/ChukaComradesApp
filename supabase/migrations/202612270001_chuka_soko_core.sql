@@ -12,10 +12,13 @@ create table if not exists public.profiles (
 alter table public.profiles enable row level security;
 revoke all on public.profiles from anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
+drop policy if exists soko_profiles_owner_select on public.profiles;
 create policy soko_profiles_owner_select on public.profiles for select to authenticated
   using (id = (select auth.jwt() ->> 'sub'));
+drop policy if exists soko_profiles_owner_insert on public.profiles;
 create policy soko_profiles_owner_insert on public.profiles for insert to authenticated
   with check (id = (select auth.jwt() ->> 'sub'));
+drop policy if exists soko_profiles_owner_update on public.profiles;
 create policy soko_profiles_owner_update on public.profiles for update to authenticated
   using (id = (select auth.jwt() ->> 'sub'))
   with check (id = (select auth.jwt() ->> 'sub'));
@@ -41,11 +44,14 @@ alter table public.soko_listings enable row level security;
 revoke all on public.soko_listings from anon, authenticated;
 grant select, update, delete on public.soko_listings to authenticated;
 grant select, insert, update, delete on public.soko_listings to service_role;
+drop policy if exists soko_listings_visible_select on public.soko_listings;
 create policy soko_listings_visible_select on public.soko_listings for select to authenticated
   using (status = 'active' or seller_id = (select auth.jwt() ->> 'sub'));
+drop policy if exists soko_listings_owner_update on public.soko_listings;
 create policy soko_listings_owner_update on public.soko_listings for update to authenticated
   using (seller_id = (select auth.jwt() ->> 'sub'))
   with check (seller_id = (select auth.jwt() ->> 'sub'));
+drop policy if exists soko_listings_owner_delete on public.soko_listings;
 create policy soko_listings_owner_delete on public.soko_listings for delete to authenticated
   using (seller_id = (select auth.jwt() ->> 'sub'));
 
@@ -83,8 +89,10 @@ alter table public.soko_requests enable row level security;
 revoke all on public.soko_requests from anon, authenticated;
 grant select, update on public.soko_requests to authenticated;
 grant select, insert, update, delete on public.soko_requests to service_role;
+drop policy if exists soko_requests_visible_select on public.soko_requests;
 create policy soko_requests_visible_select on public.soko_requests for select to authenticated
   using ((status = 'open' and expires_at > now()) or buyer_id = (select auth.jwt() ->> 'sub'));
+drop policy if exists soko_requests_owner_update on public.soko_requests;
 create policy soko_requests_owner_update on public.soko_requests for update to authenticated
   using (buyer_id = (select auth.jwt() ->> 'sub'))
   with check (buyer_id = (select auth.jwt() ->> 'sub'));
@@ -107,6 +115,7 @@ alter table public.soko_payments enable row level security;
 revoke all on public.soko_payments from anon, authenticated;
 grant select on public.soko_payments to authenticated;
 grant all on public.soko_payments to service_role;
+drop policy if exists soko_payments_owner_read on public.soko_payments;
 create policy soko_payments_owner_read on public.soko_payments for select to authenticated
   using (user_id = (select auth.jwt() ->> 'sub'));
 
@@ -136,6 +145,7 @@ alter table public.soko_request_payments enable row level security;
 revoke all on public.soko_request_payments from anon, authenticated;
 grant select on public.soko_request_payments to authenticated;
 grant all on public.soko_request_payments to service_role;
+drop policy if exists soko_request_payments_owner_read on public.soko_request_payments;
 create policy soko_request_payments_owner_read on public.soko_request_payments for select to authenticated
   using (user_id = (select auth.jwt() ->> 'sub'));
 
@@ -213,7 +223,9 @@ grant execute on function public.complete_soko_request_payment(text) to service_
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('soko-listing-images','soko-listing-images',true,5242880,array['image/jpeg','image/png','image/webp'])
 on conflict(id) do update set public=true,file_size_limit=5242880,allowed_mime_types=excluded.allowed_mime_types;
+drop policy if exists soko_listing_images_owner_insert on storage.objects;
 create policy soko_listing_images_owner_insert on storage.objects for insert to authenticated
   with check (bucket_id='soko-listing-images' and (storage.foldername(name))[1]=(select auth.jwt()->>'sub'));
+drop policy if exists soko_listing_images_owner_delete on storage.objects;
 create policy soko_listing_images_owner_delete on storage.objects for delete to authenticated
   using (bucket_id='soko-listing-images' and (storage.foldername(name))[1]=(select auth.jwt()->>'sub'));
