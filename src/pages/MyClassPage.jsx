@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import ClassRepTools from './ClassRepTools'
 import ClassAssignments from './ClassAssignments'
+import ClassNotifications from './ClassNotifications'
 import AcademicLibrary from './AcademicLibrary'
 import { ArrowDownToLine, BookOpen, CalendarDays, ChevronRight, Clock3, FileText, GraduationCap, LibraryBig, Megaphone, Plus, UploadCloud, Pencil, Trash2 } from 'lucide-react'
 
@@ -121,8 +122,14 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     const path = `${user.uid}/${id}/${safeName}`
     setUploading(true)
     setNotice('')
+    let uploaded = false
     try {
       const unit = data.units.find(item => item.id === draft.unit_id)
+      const { error: uploadError } = await supabase.storage.from('class-library').upload(path, file, {
+        upsert: false, contentType: file.type || 'application/octet-stream'
+      })
+      if (uploadError) throw uploadError
+      uploaded = true
       const { error: rowError } = await supabase.from('class_library_resources').insert({
         id, ...scope, unit_id: draft.unit_id, category: draft.category,
         title: draft.title.trim(), description: draft.description.trim(),
@@ -130,19 +137,13 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
         storage_path: path, uploaded_by: user.uid
       })
       if (rowError) throw rowError
-      const { error: uploadError } = await supabase.storage.from('class-library').upload(path, file, {
-        upsert: false, contentType: file.type || 'application/octet-stream'
-      })
-      if (uploadError) {
-        await supabase.from('class_library_resources').delete().eq('id', id)
-        throw uploadError
-      }
       setDraft({ unit_id: unit?.id || '', category: 'Notes', title: '', description: '', academic_year: '' })
       setFile(null)
       setUploadOpen(false)
       setNotice('Resource uploaded and shared with your class.')
       await loadClass()
     } catch (err) {
+      if (uploaded) await supabase.storage.from('class-library').remove([path])
       setNotice(err?.message || 'Upload failed. Please try again.')
     } finally { setUploading(false) }
   }
@@ -161,6 +162,7 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     {error && <div className="myclass-alert" role="alert">{error}</div>}
     {notice && <div className="myclass-notice" role="status">{notice}</div>}
     {loading ? <div className="myclass-loading">Loading your class…</div> : view === 'library' ? <AcademicLibrary supabase={supabase} user={user} profile={profile} units={data.units} isRep={Boolean(data.representative)} /> : <div className="myclass-home-grid">
+      <ClassNotifications supabase={supabase} user={user} scope={scope} timetable={data.timetable} assessments={data.assessments} units={data.units} />
       <div className="myclass-main-column">
         <section className="myclass-panel"><div className="myclass-panel-heading"><div><CalendarDays size={19}/><h2>Exams &amp; CAT timetable</h2></div><span>{data.assessments.length} assessments</span></div>
           {data.assessments.length ? <div className="myclass-assessment-list">{data.assessments.map(item=><article className="myclass-assessment-row" key={item.id}><div className="myclass-assessment-date"><strong>{new Date(item.assessment_date+'T00:00:00').toLocaleDateString([], {day:'2-digit'})}</strong><small>{new Date(item.assessment_date+'T00:00:00').toLocaleDateString([], {month:'short',year:'numeric'})}</small></div><div className="myclass-assessment-details"><div><span className={item.assessment_type==='Exam'?'myclass-assessment-tag is-exam':'myclass-assessment-tag'}>{item.assessment_type}</span><strong>{data.units.find(unit=>unit.id===item.unit_id)?.unit_code || item.title || 'Class assessment'}</strong></div><small>{item.title || data.units.find(unit=>unit.id===item.unit_id)?.unit_name || 'Assessment'}</small><small>{formatTime(item.starts_at)} – {formatTime(item.ends_at)} · {item.venue || 'Venue to be confirmed'}</small>{item.instructions && <p>{item.instructions}</p>}</div></article>)}</div> : <div className="myclass-panel-empty">Your class representative will publish CAT and examination dates here.</div>}
