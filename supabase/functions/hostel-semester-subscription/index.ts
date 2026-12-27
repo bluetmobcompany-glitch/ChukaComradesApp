@@ -43,9 +43,11 @@ async function staffIdentity(req: Request) {
   return { ...user, staff: data };
 }
 async function activeSemester() {
+  // An activated semester can accept advance subscriptions before its start date.
+  // Keep the end-date guard so an expired semester cannot grant hostel access.
   const today = nairobiDate();
   const { data, error } = await db.from("hostel_semesters").select("id,name,start_date,end_date,is_active")
-    .eq("is_active", true).lte("start_date", today).gte("end_date", today).maybeSingle();
+    .eq("is_active", true).gte("end_date", today).maybeSingle();
   if (error) throw error;
   return data;
 }
