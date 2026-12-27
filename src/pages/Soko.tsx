@@ -171,7 +171,7 @@ export default function Soko({ user }: { user: User | null }) {
     let active = true
     async function loadBuyerRequests() {
       if (!ready || !user || !supabase) return
-      const columns = 'id,buyer_id,buyer_name,buyer_phone,buyer_whatsapp,title,description,category,location,status,created_at,expires_at,expires_at'
+      const columns = 'id,buyer_id,buyer_name,buyer_phone,buyer_whatsapp,title,description,category,location,status,created_at,expires_at'
       const [publicResult, mineResult] = await Promise.all([
         supabase.from('soko_requests').select(columns).eq('status', 'open').gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(100),
         supabase.from('soko_requests').select(columns).eq('buyer_id', user.uid).order('created_at', { ascending: false }).limit(100),
@@ -565,7 +565,7 @@ export default function Soko({ user }: { user: User | null }) {
         {listingsLoading ? <div className="soko-empty-state"><span className="soko-spinner"/><h3>Loading listings…</h3><p>Finding the latest items around Chuka.</p></div> : listingsError ? <div className="soko-empty-state soko-load-error"><h3>We couldn't load the marketplace</h3><p>{listingsError}</p><button type="button" className="soko-secondary-button" onClick={() => setReady(false)}>Check your details and retry</button></div> : visibleListings.length ? <div className="soko-listing-grid">
           {visibleListings.map(item => <article className="soko-listing-card" key={item.id} onClick={() => setSelected(item)} tabIndex={0} onKeyDown={event => { if (event.key === 'Enter') setSelected(item) }}>
             <div className="soko-listing-image">{item.image_url ? <img src={item.image_url} alt={item.title} loading="lazy"/> : <div className="soko-image-placeholder"><ShoppingBag size={34}/><span>{item.category}</span></div>}<span className="soko-condition">{item.item_condition}</span></div>
-            <div className="soko-listing-info"><span className="soko-listing-category">{item.category}</span><h3>{item.title}</h3><strong className="soko-listing-price">{money(item.price_kes)}</strong><div className="soko-listing-meta"><span><MapPin size={13}/> {item.location}</span><span>{timeAgo(item.created_at)}</span></div><div className="soko-seller-line"><span>{item.seller_name}</span><span>View details <ArrowRight size={13}/></span></div></div>
+            <div className="soko-listing-info"><span className="soko-listing-category">{item.category}</span><h3>{item.title}</h3><strong className="soko-listing-price">{money(item.price_kes)}</strong><div className="soko-listing-meta"><span><MapPin size={13}/> {item.location}</span><span>{timeAgo(item.created_at)}</span></div><div className="soko-seller-line"><span className="soko-seller-name">{item.seller_name}</span><span className="soko-view-details">View details <ArrowRight size={13}/></span></div></div>
           </article>)}
         </div> : <div className="soko-empty-state"><div className="soko-empty-icon"><ShoppingBag size={26}/></div><h3>{query || category !== 'All items' ? 'No matching listings yet' : 'The marketplace is ready for its first listings'}</h3><p>{query || category !== 'All items' ? 'Try another search or choose a different category.' : 'New products and services posted by Chuka students will appear here. Check back soon.'}</p>{(query || category !== 'All items') && <button type="button" className="soko-secondary-button" onClick={() => { setQuery(''); setCategory('All items') }}>Clear filters</button>}</div>}
         </>}
