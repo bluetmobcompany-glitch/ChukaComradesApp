@@ -96,6 +96,20 @@ create policy "Verified class reps manage library resources" on public.class_lib
 using (exists(select 1 from public.class_representatives r where r.student_id=(select auth.jwt()->>'sub') and r.faculty=class_library_resources.faculty and r.course=class_library_resources.course and r.year_of_study=class_library_resources.year_of_study and r.semester=class_library_resources.semester))
 with check (exists(select 1 from public.class_representatives r where r.student_id=(select auth.jwt()->>'sub') and r.faculty=class_library_resources.faculty and r.course=class_library_resources.course and r.year_of_study=class_library_resources.year_of_study and r.semester=class_library_resources.semester and uploaded_by=(select auth.jwt()->>'sub')));
 
+
+-- Seed the current Year 3, Semester 1 Electrical and Electronics Engineering units.
+insert into public.class_units (faculty,course,year_of_study,semester,unit_code,unit_name)
+values
+ ('Faculty of Engineering','Bachelor of Science in Electrical and Electronics Engineering',3,1,'EENG 342','Electrical Machines II'),
+ ('Faculty of Engineering','Bachelor of Science in Electrical and Electronics Engineering',3,1,'EENG 343','Electrical Motors I'),
+ ('Faculty of Engineering','Bachelor of Science in Electrical and Electronics Engineering',3,1,'EENG 352','Circuit and Network Analysis II'),
+ ('Faculty of Engineering','Bachelor of Science in Electrical and Electronics Engineering',3,1,'EENG 361','Power Systems I'),
+ ('Faculty of Engineering','Bachelor of Science in Electrical and Electronics Engineering',3,1,'EENG 393','Analogue Electronics I'),
+ ('Faculty of Engineering','Bachelor of Science in Electrical and Electronics Engineering',3,1,'EENG 394','Digital Electronics'),
+ ('Faculty of Engineering','Bachelor of Science in Electrical and Electronics Engineering',3,1,'MATH 304','Complex Analysis I'),
+ ('Faculty of Engineering','Bachelor of Science in Electrical and Electronics Engineering',3,1,'MATH 322','Ordinary Differential Equations')
+on conflict (faculty,course,year_of_study,semester,unit_code) do update set unit_name=excluded.unit_name;
+
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('class-library','class-library',false,20971520,array['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','image/jpeg','image/png'])
 on conflict(id) do update set public=false,file_size_limit=20971520,allowed_mime_types=excluded.allowed_mime_types;
