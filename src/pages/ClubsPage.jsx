@@ -45,6 +45,30 @@ export default function ClubsPage({ user, student }) {
   }
 
   useEffect(()=>{ refresh() },[user?.uid])
+  useEffect(()=>{
+    const params=new URLSearchParams(window.location.search)
+    const reference=params.get('reference')||params.get('trxref')
+    if(params.get('club_payment')!=='1'||!reference||!user||!supabase) return
+    let active=true
+    const finish=async()=>{
+      try{
+        const action=reference.startsWith('clubs-reg-')?'verify_registration':'verify_renewal'
+        const {data,error:e}=await supabase.functions.invoke('chuka-clubs-payments',{body:{action,reference}})
+        if(e) throw e
+        if(!data?.success) throw new Error(data?.error||'Payment confirmation is still pending.')
+        if(!active)return
+        window.history.replaceState({},document.title,window.location.pathname+'#/clubs')
+        setNotice(action==='verify_registration'?'Payment confirmed. Your club profile is now active.':'Payment confirmed. Club management access has been restored.')
+        await refresh()
+      }catch(e){
+        if(!active)return
+        setError((e.message||'Payment confirmation failed.')+' Do not pay again if Paystack already charged you.')
+      }
+    }
+    finish()
+    return ()=>{active=false}
+  },[user?.uid])
+
 
   const filtered = useMemo(()=>clubs.filter(c=>
     (category==='All'||c.category===category) &&
