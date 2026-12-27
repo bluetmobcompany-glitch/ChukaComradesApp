@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { User } from 'firebase/auth'
-import { MapPin, MessageCircle, Plus, Search, Store, X, ImagePlus, Trash2, Pause, Play, Flag, Navigation } from 'lucide-react'
+import { MapPin, MessageCircle, Plus, Search, Store, X, ImagePlus, Trash2, Pause, Play, Flag, Navigation, Pencil } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './SokoServices.css'
 
@@ -65,6 +65,7 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
   const [locating, setLocating] = useState(false)
   const [showProfileForm, setShowProfileForm] = useState(false)
   const [showServiceForm, setShowServiceForm] = useState(false)
+  const [editingService, setEditingService] = useState<ServiceWithProvider|null>(null)
   const [profileSaving, setProfileSaving] = useState(false)
   const [serviceSaving, setServiceSaving] = useState(false)
   const [providerType, setProviderType] = useState<'business'|'individual'>('business')
@@ -140,7 +141,7 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
     if(!supabase || !myProvider){setError('Create your provider profile first.');return}
     if(serviceTitle.trim().length<3){setError('Enter a service name.');return}
     setServiceSaving(true);setError('')
-    let imageUrl:string|null=null
+    let imageUrl:string|null=editingService?.image_url??null
     try{
       if(serviceImage){
         if(!['image/jpeg','image/png','image/webp'].includes(serviceImage.type)||serviceImage.size>5*1024*1024) throw new Error('Choose a JPG, PNG or WebP image smaller than 5 MB.')
@@ -150,20 +151,27 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
         if(upload.error) throw upload.error
         imageUrl=supabase.storage.from('soko-listing-images').getPublicUrl(path).data.publicUrl
       }
-      const result=await supabase.from('soko_service_listings').insert({
+      const values={
         provider_id:myProvider.id,owner_id:user.uid,title:serviceTitle.trim(),description:serviceDescription.trim(),
         category:serviceCategory,price_type:'quote',location:serviceLocation.trim()||myProvider.location,
         image_url:imageUrl,keywords:serviceKeywords.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),
-        latitude:myProvider.latitude,longitude:myProvider.longitude,status:'active'
-      }).select('*').single()
+        latitude:myProvider.latitude,longitude:myProvider.longitude,status:editingService?.status==='paused'?'paused':'active'
+      }
+      const result=editingService
+        ? await supabase.from('soko_service_listings').update(values).eq('id',editingService.id).eq('owner_id',user.uid).select('*').single()
+        : await supabase.from('soko_service_listings').insert(values).select('*').single()
       if(result.error) throw result.error
-      setServiceTitle('');setServiceDescription('');setServiceKeywords('');setServiceImage(null);setShowServiceForm(false)
-      setNotice('Your service listing is live. Students can find it and enquire on WhatsApp.')
+      setServiceTitle('');setServiceDescription('');setServiceKeywords('');setServiceImage(null);setEditingService(null);setShowServiceForm(false)
+      setNotice(editingService?'Your service listing has been updated.':'Your service listing is live. Students can find it and enquire on WhatsApp.')
       await load()
     }catch(cause){setError(cause instanceof Error?cause.message:'Could not publish service.')}
     finally{setServiceSaving(false)}
   }
 
+  function startEditService(item:ServiceWithProvider) {
+    setEditingService(item);setServiceTitle(item.title);setServiceDescription(item.description);setServiceCategory(item.category);
+    setServiceLocation(item.location);setServiceKeywords(item.keywords.join(', '));setServiceImage(null);setShowServiceForm(true);setError('')
+  }
   async function changeServiceStatus(item: ServiceWithProvider,status:'active'|'paused') {
     if(!supabase)return
     const result=await supabase.from('soko_service_listings').update({status}).eq('id',item.id).eq('owner_id',user.uid)
@@ -212,7 +220,7 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
     {myProvider&&<div className="soko-my-store"><div><Store size={18}/><span><strong>{myProvider.display_name}</strong><small>{myProvider.provider_type==='business'?'Business storefront':'Individual service provider'} · {myServices.length} active service(s)</small></span></div><div><button type="button" className="soko-service-outline" onClick={()=>{setServiceLocation(myProvider.location);setShowServiceForm(true)}}><Plus size={14}/> Add listing</button></div></div>}
     {loading?<div className="soko-service-empty">Loading businesses and services…</div>:visible.length?<div className="soko-service-grid">{visible.map(({item,distance},index)=><article className="soko-service-card" key={item.id}>
       <div className="soko-service-photo">{item.image_url?<img src={item.image_url} alt={item.title}/>:<div><Store size={30}/><span>{item.category}</span></div>}<span className="soko-service-quote">Request a quote</span></div>
-      <div className="soko-service-card-body"><span className="soko-service-category">{item.category}</span><h3>{item.title}</h3><p>{item.description||'Contact this provider for service details.'}</p><div className="soko-service-provider"><strong>{item.provider.display_name}</strong><span>{item.provider.provider_type==='business'?'Business':'Independent provider'}</span></div><div className="soko-service-meta"><span><MapPin size={13}/>{item.location}</span>{distance!==null&&<span>{distance.toFixed(1)} km away</span>}</div><div className="soko-service-card-actions"><a href={waLink(item)} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Enquire on WhatsApp</a>{item.owner_id===user.uid&&<><button type="button" title="Pause listing" onClick={()=>void changeServiceStatus(item,'paused')}><Pause size={15}/></button><button type="button" title="Delete listing" onClick={()=>void deleteService(item)}><Trash2 size={15}/></button></>}<button type="button" title="Report listing" onClick={()=>{setReporting(item.provider_id);setReportReason('')}}><Flag size={15}/></button></div>
+      <div className="soko-service-card-body"><span className="soko-service-category">{item.category}</span><h3>{item.title}</h3><p>{item.description||'Contact this provider for service details.'}</p><div className="soko-service-provider"><strong>{item.provider.display_name}</strong><span>{item.provider.provider_type==='business'?'Business':'Independent provider'}</span></div><div className="soko-service-meta"><span><MapPin size={13}/>{item.location}</span>{distance!==null&&<span>{distance.toFixed(1)} km away</span>}</div><div className="soko-service-card-actions"><a href={waLink(item)} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Enquire on WhatsApp</a>{item.owner_id===user.uid&&<><button type="button" title="Edit listing" onClick={()=>startEditService(item)}><Pencil size={15}/></button>{item.status==='active'?<button type="button" title="Pause listing" onClick={()=>void changeServiceStatus(item,'paused')}><Pause size={15}/></button>:<button type="button" title="Activate listing" onClick={()=>void changeServiceStatus(item,'active')}><Play size={15}/></button>}<button type="button" title="Delete listing" onClick={()=>void deleteService(item)}><Trash2 size={15}/></button></>}<button type="button" title="Report listing" onClick={()=>{setReporting(item.provider_id);setReportReason('')}}><Flag size={15}/></button></div>
       </div>
     </article>)}</div>:<div className="soko-service-empty"><Store size={28}/><h3>{query?'No close matches found':'No service listings yet'}</h3><p>{query?'Try describing the service differently or broaden your search area.':'Be the first business or independent provider to open a store on Chuka Soko.'}</p><button type="button" className="soko-service-primary" onClick={()=>setShowProfileForm(true)}><Plus size={15}/> Open a store</button></div>}
     {myProvider&&myServices.length>0&&<div className="soko-service-manage"><h3>Manage your service listings</h3>{myServices.map(item=><div key={item.id}><span><strong>{item.title}</strong><small>{item.category} · {item.status}</small></span><button type="button" onClick={()=>void changeServiceStatus(item,item.status==='active'?'paused':'active')}>{item.status==='active'?<Pause size={15}/>:<Play size={15}/>}</button><button type="button" onClick={()=>void deleteService(item)}><Trash2 size={15}/></button></div>)}</div>}
@@ -226,7 +234,7 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
       <small>Location access is optional. It helps nearby students find you first.</small>
       <button className="soko-service-primary" type="submit" disabled={profileSaving}>{profileSaving?'Publishing…':myProvider?'Save storefront':'Publish storefront'}</button>
     </form></section></div>}
-    {showServiceForm&&<div className="soko-service-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&!serviceSaving)setShowServiceForm(false)}}><section className="soko-service-modal" role="dialog" aria-modal="true"><button className="soko-service-close" type="button" onClick={()=>setShowServiceForm(false)}><X size={19}/></button><span className="soko-eyebrow">LIST A SERVICE</span><h2>What do you offer?</h2><p>Students will contact you directly on WhatsApp to request a quote. No booking or payment happens inside Soko.</p><form onSubmit={e=>void publishService(e)}>
+    {showServiceForm&&<div className="soko-service-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&!serviceSaving)setShowServiceForm(false)}}><section className="soko-service-modal" role="dialog" aria-modal="true"><button className="soko-service-close" type="button" onClick={()=>{setShowServiceForm(false);setEditingService(null)}}><X size={19}/></button><span className="soko-eyebrow">LIST A SERVICE</span><h2>{editingService?'Edit your service':'What do you offer?'}</h2><p>Students will contact you directly on WhatsApp to request a quote. No booking or payment happens inside Soko.</p><form onSubmit={e=>void publishService(e)}>
       <label>Service name<input value={serviceTitle} onChange={e=>setServiceTitle(e.target.value)} minLength={3} maxLength={120} required placeholder="e.g. Duvet washing and collection"/></label>
       <label>Category<select value={serviceCategory} onChange={e=>setServiceCategory(e.target.value)}>{SERVICE_CATEGORIES.map(x=><option key={x}>{x}</option>)}</select></label>
       <label>Description<textarea value={serviceDescription} onChange={e=>setServiceDescription(e.target.value)} maxLength={3000} rows={4} placeholder="Explain the work, what is included, collection arrangements, and areas served."/></label>
@@ -234,7 +242,7 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
       <label>Service location<input value={serviceLocation} onChange={e=>setServiceLocation(e.target.value)} maxLength={120} placeholder="e.g. Marine, Ndagani"/></label>
       <label className="soko-service-file"><ImagePlus size={17}/> Add a photo (optional)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setServiceImage(e.target.files?.[0]||null)}/></label>
       <div className="soko-service-quote-note">Price: Request a quote · Contact happens directly on WhatsApp</div>
-      <button className="soko-service-primary" type="submit" disabled={serviceSaving}>{serviceSaving?'Publishing…':'Publish service listing'}</button>
+      <button className="soko-service-primary" type="submit" disabled={serviceSaving}>{serviceSaving?'Saving…':editingService?'Save changes':'Publish service listing'}</button>
     </form></section></div>}
     {reporting&&<div className="soko-service-backdrop"><section className="soko-service-modal" role="dialog" aria-modal="true"><button className="soko-service-close" type="button" onClick={()=>setReporting(null)}><X size={19}/></button><h2>Report this provider</h2><form onSubmit={e=>void submitReport(e)}><label>Reason for report<textarea value={reportReason} onChange={e=>setReportReason(e.target.value)} minLength={5} maxLength={1000} required placeholder="Describe the issue for the Chuka Comrades admin team."/></label><button className="soko-service-primary" type="submit">Submit report</button></form></section></div>}
   </section>
