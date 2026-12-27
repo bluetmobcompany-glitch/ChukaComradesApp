@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { User } from 'firebase/auth'
-import { MapPin, MessageCircle, Plus, Search, Store, X, ImagePlus, Trash2, Pause, Play, Flag, Navigation, Pencil } from 'lucide-react'
+import { MapPin, MessageCircle, Plus, Search, Store, X, ImagePlus, Trash2, Pause, Play, Navigation, Pencil } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './SokoServices.css'
 
@@ -8,6 +8,7 @@ type Provider = {
   id: string; owner_id: string; provider_type: 'business' | 'individual'; display_name: string
   description: string; category: string; location: string; whatsapp: string; phone: string | null
   logo_url: string | null; latitude: number | null; longitude: number | null; status: string
+  trial_ends_at: string | null; subscription_expires_at: string | null
 }
 type Service = {
   id: string; provider_id: string; owner_id: string; title: string; description: string
@@ -83,9 +84,9 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
   const [serviceLocation, setServiceLocation] = useState('Chuka')
   const [serviceKeywords, setServiceKeywords] = useState('')
   const [serviceImage, setServiceImage] = useState<File|null>(null)
-  const [reporting, setReporting] = useState<string|null>(null)
+  const [billingBusy, setBillingBusy] = useState(false)
+  const paymentReturnHandled = useRef(false)
   const [selectedProvider, setSelectedProvider] = useState<Provider|null>(null)
-  const [reportReason, setReportReason] = useState('')
 
   async function load() {
     if (!supabase) { setError('Supabase is not configured.'); setLoading(false); return }
