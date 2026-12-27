@@ -47,7 +47,12 @@ export default function ClubsPage({ user, student }) {
   }
 
   useEffect(()=>{ refresh() },[user?.uid])
-  useEffect(()=>{\n    if(!logoFile){setLogoPreview('');return}\n    const preview=URL.createObjectURL(logoFile)\n    setLogoPreview(preview)\n    return ()=>URL.revokeObjectURL(preview)\n  },[logoFile])
+  useEffect(()=>{
+    if(!logoFile){setLogoPreview('');return}
+    const preview=URL.createObjectURL(logoFile)
+    setLogoPreview(preview)
+    return ()=>URL.revokeObjectURL(preview)
+  },[logoFile])
   useEffect(()=>{
     const params=new URLSearchParams(window.location.search)
     const reference=params.get('reference')||params.get('trxref')
@@ -87,7 +92,17 @@ export default function ClubsPage({ user, student }) {
     if (!supabaseReady || !supabase) { setError('The club service is not configured yet.'); return }
     setSaving(true); setError('')
     try {
-      const slug=slugify(form.name)\n      let logo_path=null\n      if(logoFile){\n        const extension=logoFile.type==='image/png'?'png':logoFile.type==='image/webp'?'webp':'jpg'\n        logo_path=`${user.uid}/clubs/${slug}-${crypto.randomUUID()}.${extension}`\n        const {error:uploadError}=await supabase.storage.from('club-logos').upload(logo_path,logoFile,{cacheControl:'3600',contentType:logoFile.type,upsert:false})\n        if(uploadError) throw new Error(`Logo upload failed: ${uploadError.message}`)\n      }\n      const payload = {...form, logo_path, membership_fee_kes:form.membership_fee_type==='paid'?Number(form.membership_fee_kes):0, slug}\n      const {data,error:invokeError}=await supabase.functions.invoke('chuka-clubs-payments',{body:{action:'initialize_registration',club:payload}})\n      if (invokeError) throw invokeError
+      const slug=slugify(form.name)
+      let logo_path=null
+      if(logoFile){
+        const extension=logoFile.type==='image/png'?'png':logoFile.type==='image/webp'?'webp':'jpg'
+        logo_path=`${user.uid}/clubs/${slug}-${crypto.randomUUID()}.${extension}`
+        const {error:uploadError}=await supabase.storage.from('club-logos').upload(logo_path,logoFile,{cacheControl:'3600',contentType:logoFile.type,upsert:false})
+        if(uploadError) throw new Error(`Logo upload failed: ${uploadError.message}`)
+      }
+      const payload = {...form, logo_path, membership_fee_kes:form.membership_fee_type==='paid'?Number(form.membership_fee_kes):0, slug}
+      const {data,error:invokeError}=await supabase.functions.invoke('chuka-clubs-payments',{body:{action:'initialize_registration',club:payload}})
+      if (invokeError) throw invokeError
       if (!data?.authorization_url) throw new Error(data?.error||'Could not start club registration payment.')
       window.location.assign(data.authorization_url)
     } catch(e) { setError(e.message||'Registration could not be started.') }
