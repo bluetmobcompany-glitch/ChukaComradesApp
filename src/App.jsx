@@ -11,6 +11,7 @@ import StudentRoomLinkPage from './pages/StudentRoomLinkPage.jsx'
 import StudentHostelAccessGate from './pages/StudentHostelAccessGate.jsx'
 import Soko from './pages/Soko.tsx'
 import ClubsPage from './pages/ClubsPage.jsx'
+import MyClassPage from './pages/MyClassPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
 import {
@@ -60,6 +61,7 @@ function App() {
     return () => document.removeEventListener('keydown', handleEscape)
   }, [sidebarOpen])
   const [hostelMenuOpen, setHostelMenuOpen] = useState(false)
+  const [classMenuOpen, setClassMenuOpen] = useState(() => window.location.hash.startsWith('#/my-class'))
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [currentAccountPassword, setCurrentAccountPassword] = useState('')
   const [newAccountPassword, setNewAccountPassword] = useState('')
@@ -254,7 +256,17 @@ function App() {
         </div>
         <div className="lp-sidebar-label">HOME</div>
         <nav className="lp-sidebar-links">
-          {appLinks.slice(0,1).map(({label,href,Icon,detail})=><a className="lp-sidebar-home-link" key={href} href={href} onClick={closeSidebar} aria-current="page"><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><span className="lp-sidebar-home-tag">HOME</span></a>)}
+          <div className="lp-sidebar-class-group">
+            <button className="lp-sidebar-class-trigger" type="button" aria-expanded={classMenuOpen} onClick={()=>setClassMenuOpen(open=>!open)}>
+              <span className="lp-sidebar-icon"><BookOpen size={19}/></span>
+              <span className="lp-sidebar-link-copy"><strong>My Class</strong><small>Your academic home</small></span>
+              <ChevronDown className={'lp-sidebar-arrow'+(classMenuOpen?' is-expanded':'')} size={15}/>
+            </button>
+            {classMenuOpen && <div className="lp-sidebar-class-submenu">
+              <a href="#/my-class" onClick={closeSidebar} aria-current={legalRoute === '#/my-class' ? 'page' : undefined}><GraduationCap size={15}/><span><strong>Home</strong><small>Timetable, units and updates</small></span></a>
+              <a href="#/my-class/library" onClick={closeSidebar} aria-current={legalRoute === '#/my-class/library' ? 'page' : undefined}><BookOpen size={15}/><span><strong>Library</strong><small>Notes, past papers and CATs</small></span></a>
+            </div>}
+          </div>
         </nav>
         <div className="lp-sidebar-label lp-sidebar-campus-label">CAMPUS</div>
         <nav className="lp-sidebar-links">
@@ -328,6 +340,7 @@ function App() {
           </div>}
       </header>
       <main>
+        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library') ? <MyClassPage user={user} profile={profile} profileLoading={profileLoading} profileError={profileError} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : 'home'} /> : <>
         {!user && <section id="community" className="landing-chat-logo" aria-label="Chuka community apps">
           <div className="chuka-city-brand">
             <a href="#/chuka-city" aria-label="Open Chuka City game"><img src={CITY_IMAGE} alt="Chuka City"/></a>
@@ -383,6 +396,7 @@ function App() {
             {user && profileError && !profile && !profileLoading && <p className="lp-error" role="alert">Could not load student setup: {profileError}</p>}
           </div>
         </section>
+        </>}
       </main>
       <footer className="lp-footer">
         <img src={`${BASE}chukalogo.png`} alt="Chuka University crest"/>
