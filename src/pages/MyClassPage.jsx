@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import ClassRepTools from './ClassRepTools'
 import ClassAssignments from './ClassAssignments'
+import AcademicLibrary from './AcademicLibrary'
 import { ArrowDownToLine, BookOpen, CalendarDays, ChevronRight, Clock3, FileText, GraduationCap, LibraryBig, Megaphone, Plus, UploadCloud, Pencil, Trash2 } from 'lucide-react'
 
 const RESOURCE_CATEGORIES = ['Notes', 'Past papers', 'CATs', 'Practicals']
@@ -147,28 +148,11 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     <div className="myclass-class-card"><div className="myclass-class-icon"><GraduationCap size={25}/></div><div><span>YOUR CLASS</span><h2>{profile.course}</h2><p>{profile.faculty} · Year {profile.year_of_study} · Semester {profile.semester}</p></div><div className="myclass-class-status">{data.representative ? 'Class representative' : 'Student member'}</div></div>
     <nav className="myclass-tabs" aria-label="My Class sections">
       <a className={view === 'home' ? 'is-active' : ''} href="#/my-class"><GraduationCap size={17}/> Home</a>
-      <a className={view === 'library' ? 'is-active' : ''} href="#/my-class/library"><LibraryBig size={17}/> Library <span>{data.resources.length}</span></a>
+      <a className={view === 'library' ? 'is-active' : ''} href="#/my-class/library"><LibraryBig size={17}/> Library</a>
     </nav>
     {error && <div className="myclass-alert" role="alert">{error}</div>}
     {notice && <div className="myclass-notice" role="status">{notice}</div>}
-    {loading ? <div className="myclass-loading">Loading your class…</div> : view === 'library' ? <div className="myclass-library">
-      <div className="myclass-section-heading"><div><span>ACADEMIC RESOURCES</span><h2>Class Library</h2><p>Study materials shared with your class, grouped by unit.</p></div>{data.representative && <button type="button" className="myclass-primary-btn" onClick={()=>setUploadOpen(open=>!open)}><Plus size={17}/> Upload resource</button>}</div>
-      {uploadOpen && <form className="myclass-upload-form" onSubmit={uploadResource}>
-        <div className="myclass-form-heading"><UploadCloud size={20}/><div><strong>Add a class resource</strong><small>Class representatives can publish and manage class resources.</small></div></div>
-        <label>Unit<select value={draft.unit_id} onChange={e=>setDraft(v=>({...v,unit_id:e.target.value}))} required><option value="">Choose unit</option>{data.units.map(unit=><option key={unit.id} value={unit.id}>{unit.unit_code} · {unit.unit_name}</option>)}</select></label>
-        <label>Resource type<select value={draft.category} onChange={e=>setDraft(v=>({...v,category:e.target.value}))}>{RESOURCE_CATEGORIES.map(category=><option key={category}>{category}</option>)}</select></label>
-        <label>Title<input value={draft.title} onChange={e=>setDraft(v=>({...v,title:e.target.value}))} maxLength={180} placeholder="e.g. Topic 1 lecture notes" required/></label>
-        <label>Academic year (optional)<input value={draft.academic_year} onChange={e=>setDraft(v=>({...v,academic_year:e.target.value}))} placeholder="e.g. 2025/2026"/></label>
-        <label className="myclass-full-field">Description (optional)<textarea value={draft.description} onChange={e=>setDraft(v=>({...v,description:e.target.value}))} rows={2}/></label>
-        <label className="myclass-file-field">Choose file<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={e=>setFile(e.target.files?.[0] || null)} required/><small>{file ? file.name : 'PDF, Word, PowerPoint, Excel or image · Max 20 MB'}</small></label>
-        <div className="myclass-form-actions"><button className="myclass-primary-btn" type="submit" disabled={uploading}>{uploading ? 'Uploading…' : 'Publish to class library'}</button><button className="myclass-secondary-btn" type="button" onClick={()=>setUploadOpen(false)}>Cancel</button></div>
-      </form>}
-      {!data.units.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>Your unit library is being set up</h3><p>Unit folders will appear here once the class unit list is added.</p></div> : <>
-        <div className="myclass-library-filters"><label>Unit<select value={selectedUnit} onChange={e=>setSelectedUnit(e.target.value)}><option value="all">All units</option>{data.units.map(unit=><option key={unit.id} value={unit.id}>{unit.unit_code}</option>)}</select></label><label>Resource type<select value={selectedCategory} onChange={e=>setSelectedCategory(e.target.value)}><option value="all">All resources</option>{RESOURCE_CATEGORIES.map(category=><option key={category}>{category}</option>)}</select></label></div>
-        <div className="myclass-unit-groups">{resourcesByUnit.map(unit=><article className="myclass-unit-card" key={unit.id}><div className="myclass-unit-heading"><span className="myclass-unit-code">{unit.unit_code}</span><div><h3>{unit.unit_name}</h3><small>{unit.resources.length} resource{unit.resources.length===1?'':'s'}</small></div></div>{unit.resources.length ? <div className="myclass-resource-list">{unit.resources.map(resource=><div className="myclass-resource-row" key={resource.id}><span className="myclass-resource-icon"><FileText size={18}/></span><div className="myclass-resource-copy"><strong>{resource.title}</strong><small>{resource.category}{resource.academic_year ? ` · ${resource.academic_year}` : ''}{resource.description ? ` · ${resource.description}` : ''}</small></div><button type="button" aria-label={`Download ${resource.title}`} onClick={()=>downloadResource(resource)}><ArrowDownToLine size={18}/></button>{data.representative && <><button type="button" aria-label={`Edit ${resource.title}`} onClick={()=>editResource(resource)}><Pencil size={16}/></button><button type="button" aria-label={`Delete ${resource.title}`} onClick={()=>deleteResource(resource)}><Trash2 size={16}/></button></>}</div>)}</div> : <p className="myclass-no-resources">No resources in this unit yet.</p>}</article>)}</div>
-      </>}
-      {!data.representative && <p className="myclass-rep-note">{profile.is_class_rep ? 'Your class representative access activates automatically from your student profile selection.' : 'Only the class representative can upload or manage class resources. Students can browse and download shared materials.'}</p>}
-    </div> : <div className="myclass-home-grid">
+    {loading ? <div className="myclass-loading">Loading your class…</div> : view === 'library' ? <AcademicLibrary supabase={supabase} user={user} profile={profile} units={data.units} isRep={Boolean(data.representative)} /> : <div className="myclass-home-grid">
       <div className="myclass-main-column">
         <section className="myclass-panel"><div className="myclass-panel-heading"><div><CalendarDays size={19}/><h2>Class timetable</h2></div><span>{data.timetable.length} sessions</span></div>
           {data.timetable.length ? <div className="myclass-timetable">{data.timetable.map(item=><div className="myclass-timetable-row" key={item.id}><span className="myclass-day">{DAYS[item.day_of_week-1]}</span><span className="myclass-time"><Clock3 size={14}/>{formatTime(item.starts_at)} – {formatTime(item.ends_at)}</span><div><strong>{data.units.find(unit=>unit.id===item.unit_id)?.unit_code || 'Class session'}</strong><small>{item.venue || 'Venue to be confirmed'} · {item.class_type}</small>{item.lecturer && <small>{item.lecturer}</small>}</div></div>)}</div> : <div className="myclass-panel-empty">Your class timetable will appear here when it is published.</div>}
