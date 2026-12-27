@@ -19,7 +19,7 @@ function formatTime(value) {
   return new Date(`1970-01-01T${value}`).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 
-function MyClassPage({ user, profile, supabase, view = 'home' }) {
+function MyClassPage({ user, profile, profileLoading = false, profileError = '', supabase, view = 'home' }) {
   const [data, setData] = useState(EMPTY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -118,7 +118,8 @@ function MyClassPage({ user, profile, supabase, view = 'home' }) {
   }
 
   if (!user) return <section className="myclass-shell"><div className="myclass-empty"><GraduationCap size={34}/><h2>Sign in to open My Class</h2><p>Your class timetable, announcements and library are available after signing in.</p><a href="#home">Go to sign in</a></div></section>
-  if (!profile) return <section className="myclass-shell"><div className="myclass-empty"><GraduationCap size={34}/><h2>Complete your student profile</h2><p>We need your faculty, course, year and semester to connect you to the correct class.</p><a href="#home">Complete student setup</a></div></section>
+  if (profileLoading) return <section className="myclass-shell"><div className="myclass-loading">Loading your student profile…</div></section>
+  if (!profile) return <section className="myclass-shell"><div className="myclass-empty"><GraduationCap size={34}/><h2>{profileError ? 'We could not load your profile' : 'Complete your student profile'}</h2><p>{profileError || 'We need your faculty, course, year and semester to connect you to the correct class.'}</p><a href="#home">{profileError ? 'Return to account' : 'Complete student setup'}</a></div></section>
 
   return <section className="myclass-shell">
     <div className="myclass-topline"><div><span className="myclass-eyebrow">CHUKA COMRADES · ACADEMICS</span><h1>My Class</h1><p>Your academic space, organised around your current class.</p></div><div className="myclass-student-chip"><span>{(profile.full_name || 'S').slice(0,1).toUpperCase()}</span><div><strong>{profile.full_name}</strong><small>{profile.registration_number}</small></div></div></div>
