@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { EmailAuthProvider, GoogleAuthProvider, linkWithCredential, onAuthStateChanged, reauthenticateWithCredential, reauthenticateWithPopup, sendPasswordResetEmail, signOut, updatePassword } from 'firebase/auth'
 import { auth, firebaseReady } from '../lib/firebase.js'
 import { supabase, supabaseReady } from '../lib/supabase.js'
+import AccommodationDirectoryPage from './AccommodationDirectoryPage.jsx'
 import { Activity, AlertCircle, BadgeCheck, Building2, ChevronRight, ClipboardCheck, FileCheck2, House, LayoutDashboard, LogOut, Menu, MessageSquareWarning, ShieldCheck, Users, X, ExternalLink, Search, RefreshCw, Clock3, UserRound, KeyRound, Mail, CheckCircle2 } from 'lucide-react'
 
 const OFFICER_EMAIL = 'naobst88@gmail.com'
@@ -10,6 +11,7 @@ const hasVerifiedGoogleIdentity = user => Boolean(user?.providerData?.some(provi
 const sections = [
   { id:'overview', label:'Overview', Icon:LayoutDashboard },
   { id:'applications', label:'Landlord applications', Icon:ClipboardCheck },
+  { id:'directory', label:'Student & landlord search', Icon:Search },
   { id:'properties', label:'Hostel approvals', Icon:House },
   { id:'complaints', label:'Student complaints', Icon:MessageSquareWarning },
   { id:'activity', label:'Activity history', Icon:Activity },
@@ -208,6 +210,7 @@ export default function AccommodationManagerPage() {
             </section>
           </div>
         </>}
+        {active==='directory' && <AccommodationDirectoryPage />}
         {active==='applications' && <section className="acm-section-page">
           <div className="acm-page-heading"><div><span className="acm-kicker">LANDLORD VERIFICATION</span><h1>Landlord applications</h1><p>Review submitted identity and property ownership evidence. Document links are private and expire after five minutes.</p></div><button className="acm-refresh" onClick={loadData} disabled={loadingData}><RefreshCw size={15} className={loadingData?'acm-spin':''}/> Refresh</button></div>
           <div className="acm-list-toolbar"><label className="acm-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, email, phone or ID number"/></label><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All applications</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="needs_changes">Changes requested</option><option value="rejected">Rejected</option></select></div>
