@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { User } from 'firebase/auth'
-import { MapPin, MessageCircle, Plus, Search, Store, UserRound, X, ImagePlus, Trash2, Pause, Play, Flag, Navigation } from 'lucide-react'
+import { MapPin, MessageCircle, Plus, Search, Store, X, ImagePlus, Trash2, Pause, Play, Flag, Navigation } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './SokoServices.css'
 
@@ -54,7 +54,6 @@ function scoreService(item: ServiceWithProvider, query: string, area: string, st
 }
 
 export default function SokoServices({ user, phone, whatsapp }: { user: User; phone: string; whatsapp: string }) {
-  const [providers, setProviders] = useState<Provider[]>([])
   const [services, setServices] = useState<ServiceWithProvider[]>([])
   const [myProvider, setMyProvider] = useState<Provider | null>(null)
   const [loading, setLoading] = useState(true)
@@ -99,7 +98,6 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
     const providerRows = (providerResult.data || []) as Provider[]
     const mine = mineResult.data as Provider | null
     if (mine?.status === 'active') providerRows.unshift(mine)
-    setProviders(Array.from(new Map(providerRows.map(p=>[p.id,p])).values()))
     setMyProvider(mine)
     const map = new Map(providerRows.map(p=>[p.id,p]))
     setServices(((serviceResult.data || []) as Service[]).filter(s=>map.has(s.provider_id)).map(s=>({...s,provider:map.get(s.provider_id)!})))
