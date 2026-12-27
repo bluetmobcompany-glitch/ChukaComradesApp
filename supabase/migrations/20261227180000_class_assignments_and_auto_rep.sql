@@ -12,8 +12,7 @@ begin
       (student_id, faculty, course, year_of_study, semester, verified_by, verified_at)
     values
       (new.id, new.faculty, new.course, new.year_of_study, new.semester, 'profile_auto', now())
-    on conflict (faculty, course, year_of_study, semester)
-    do update set student_id = excluded.student_id, verified_by = 'profile_auto', verified_at = now();
+    on conflict (faculty, course, year_of_study, semester) do nothing;
   else
     delete from public.class_representatives
     where student_id = new.id
@@ -37,8 +36,7 @@ insert into public.class_representatives
 select id, faculty, course, year_of_study, semester, 'profile_auto', now()
 from public.student_profiles
 where coalesce(is_class_rep, false)
-on conflict (faculty, course, year_of_study, semester)
-do update set student_id = excluded.student_id, verified_by = 'profile_auto', verified_at = now();
+on conflict (faculty, course, year_of_study, semester) do nothing;
 
 create table if not exists public.class_assignments (
   id uuid primary key default gen_random_uuid(),
