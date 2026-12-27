@@ -9,6 +9,7 @@ export default function LandlordRentCollection() {
   const [residents, setResidents] = useState([])
   const [charges, setCharges] = useState({})
   const [queue, setQueue] = useState([])
+  const [history, setHistory] = useState({})
   const [loading, setLoading] = useState(false)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
@@ -26,15 +27,27 @@ export default function LandlordRentCollection() {
     setLoading(true)
     setError('')
     try {
-      const [residentResult, queueResult] = await Promise.all([
+      const [residentResult, queueResult, historyResult] = await Promise.all([
         supabase.rpc('landlord_list_active_room_residents'),
-        supabase.rpc('landlord_payment_confirmation_queue')
+        supabase.rpc('landlord_payment_confirmation_queue'),
+        supabase.rpc('landlord_room_payment_history')
       ])
       if (residentResult.error) throw residentResult.error
       if (queueResult.error) throw queueResult.error
+      if (historyResult.error) throw historyResult.error
       const people = residentResult.data || []
       setResidents(people)
       setQueue(queueResult.data || [])
+      const historyGroups = {}
+      for (const payment of historyResult.data || []) {
+        const key = payment.room_id ? payment.room_id + ':' + payment.student_id : ''
+        // The RPC returns room_number and hostel; use the active resident identity
+        // to attach each record to its matching room/student card.
+        const person = people.find(p => p.student_id === payment.student_id && p.room_number === payment.room_number && p.hostel_name === payment.hostel_name)
+        const groupKey = person ? person.room_id + ':' + person.student_id : key
+        if (groupKey) (historyGroups[groupKey] ||= []).push(payment)
+      }
+      setHistory(historyGroups)
       if (people.length) {
         const { data, error: chargeError } = await supabase.from('hostel_room_charges')
           .select('*')
@@ -49,7 +62,7 @@ export default function LandlordRentCollection() {
           ;(grouped[key] ||= []).push(charge)
         }
         setCharges(grouped)
-      } else setCharges({})
+      } else { setCharges({}); setHistory({}) }
     } catch (e) {
       setError(e.message || 'Could not load rent and deposit records.')
     } finally {
@@ -122,7 +135,7 @@ export default function LandlordRentCollection() {
 
   return <section className="lrc-wrap">
     <div className="lrc-heading">
-      <div><span>RENT & DEPOSIT TRACKER</span><h2>Collect and track payments</h2><p>Create rent or deposit charges for linked residents, record payments, and confirm student-submitted receipts.</p></div>
+      <div><span>RENT & DEPOSIT TRACKER</span><h2>Collect and track payments</h2><p>Create rent or deposit charges for linked residents, record payments, and confirm student-submitted receipts. Each room includes its complete payment history.</p></div>
       <button onClick={load} disabled={loading}>Refresh</button>
     </div>
     {notice && <p className="lrc-notice">{notice}</p>}
@@ -132,17 +145,18 @@ export default function LandlordRentCollection() {
       <h3>Payment confirmations <small>{queue.length} awaiting review</small></h3>
       {queue.length === 0 ? <p className="lrc-muted">No student payments awaiting confirmation.</p> : queue.map(item =>
         <article className="lrc-queue" key={item.submission_id}>
-          <div><b>{item.student_name} · {item.charge_type} · KSh {money(item.amount_kes)}</b><small>{item.hostel_name} · Room {item.room_number} · {item.period_label}</small><small>{item.payment_method.toUpperCase()} · Ref: {item.payment_reference || 'Not supplied'}</small></div>
+          <div><b>{item.student_name} · {item.charge_type} · KSh {money(item.amount_kes)}</b><small>{item.hostel_name} · Room {item.room_number} · {item.period_label}</small><small>{item.payment_method.toUpperCase()} · Ref: {item.payment_reference || 'Not supplied'} · Submitted {new Date(item.submitted_at).toLocaleString()}</small></div>
           <div><button disabled={busy === item.submission_id} onClick={() => review(item, true)}>Confirm</button><button disabled={busy === item.submission_id} onClick={() => review(item, false)}>Reject</button></div>
         </article>
       )}
     </section>
 
     <section className="lrc-panel">
-      <h3>Linked residents</h3>
+      <h3>Room-by-room payment history</h3>
       {loading ? <p className="lrc-muted">Loading residents…</p> : residents.length === 0 ? <p className="lrc-muted">Students appear here after they accept a room link.</p> : residents.map(person => {
         const key = person.room_id + ':' + person.student_id
         const list = charges[key] || []
+        const payments = history[key] || []
         return <article className="lrc-resident" key={key}>
           <div className="lrc-resident-head">
             <div><b>{person.student_name}</b><small>{person.registration_number} · {person.hostel_name} · Room {person.room_number}</small></div>
@@ -169,6 +183,15 @@ export default function LandlordRentCollection() {
               </form>}
             </div>
           )}
+          <div className="lrc-payment-history">
+            <h4>All recorded payments <small>{payments.length}</small></h4>
+            {payments.length === 0 ? <p className="lrc-muted">No payments recorded for this room yet.</p> : payments.map(payment =>
+              <div className="lrc-history-row" key={payment.payment_id}>
+                <div><b>KSh {money(payment.amount_kes)} · {payment.charge_type} · {payment.period_label}</b><small>{payment.payment_method.toUpperCase()} · Ref: {payment.payment_reference || 'Not supplied'}</small><small>{payment.source === 'student_submission' ? 'Student submission' : 'Recorded by landlord'} · {new Date(payment.recorded_at).toLocaleString()}</small></div>
+                <span className={'lrc-status ' + payment.status}>{payment.status.replaceAll('_', ' ')}</span>
+              </div>
+            )}
+          </div>
         </article>
       })}
     </section>
