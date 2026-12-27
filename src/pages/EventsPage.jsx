@@ -14,7 +14,7 @@ const timeText = value => new Date(value).toLocaleTimeString('en-KE',{hour:'nume
 const weekendRange = () => {
   const now = new Date()
   const day = now.getDay()
-  const toSaturday = (6 - day + 7) % 7
+  const toSaturday = day === 0 ? -1 : (6 - day + 7) % 7
   const start = new Date(now); start.setDate(now.getDate() + toSaturday); start.setHours(0,0,0,0)
   const end = new Date(start); end.setDate(start.getDate()+2); end.setHours(23,59,59,999)
   return [start,end]
@@ -139,7 +139,7 @@ export default function EventsPage({ user }) {
     {selected&&<div className="events-modal-backdrop" onClick={closeEvent}><section className="events-modal" onClick={e=>e.stopPropagation()}>
       <button className="events-modal-close" onClick={closeEvent} aria-label="Close event details"><X size={19}/></button>
       {selected.poster_url?<img className="events-modal-poster" src={selected.poster_url} alt={`${selected.title} poster`}/>:<div className="events-modal-placeholder"><CalendarDays size={42}/></div>}
-      <div className="events-modal-content"><span className="events-eyebrow dark">{selected.category}</span><h2>{selected.title}</h2><div className="events-modal-facts"><span><CalendarDays size={16}/>{dateText(selected.starts_at)}</span><span><Clock3 size={16}/>{timeText(selected.starts_at)}</span><span><MapPin size={16}/>{selected.venue || 'Chuka'}</span></div><p>{selected.description || 'More event information will be shared by the organiser.'}</p><div className="events-modal-organiser"><span>Organised by</span><b>{selected.organizer_name || 'Event organiser'}</b></div><div className="events-modal-bottom"><strong>{money(selected.ticket_price_kes)} <small>{selected.is_free?'entry':'per ticket'}</small></strong><button onClick={()=>shareEvent(selected)}><Share2 size={16}/> Share event</button><button className="events-book" onClick={()=>window.alert(user?'Ticket booking will be available in the ticketing section.':'Sign in to Chuka Comrades to book tickets.')}>{user?'Book tickets':'Sign in to book'} <ExternalLink size={15}/></button></div></div>
+      <div className="events-modal-content"><span className="events-eyebrow dark">{selected.category}</span><h2>{selected.title}</h2><div className="events-modal-facts"><span><CalendarDays size={16}/>{dateText(selected.starts_at)}</span><span><Clock3 size={16}/>{timeText(selected.starts_at)}</span><span><MapPin size={16}/>{selected.venue || 'Chuka'}</span></div><p>{selected.description || 'More event information will be shared by the organiser.'}</p><div className="events-modal-organiser"><span>Organised by</span><b>{selected.organizer_name || 'Event organiser'}</b></div><div className="events-modal-bottom"><strong>{money(selected.ticket_price_kes)} <small>{selected.is_free?'entry':'per ticket'}</small></strong><button onClick={()=>shareEvent(selected)}><Share2 size={16}/> Share event</button><button className="events-book" disabled title="Ticket booking is being built in the next section">Ticket booking coming next</button></div></div>
     </section></div>}
   </div>
 }
