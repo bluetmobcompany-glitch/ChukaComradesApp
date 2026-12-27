@@ -187,7 +187,7 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
     if(!supabase)return
     const result=await supabase.from('soko_service_listings').update({status}).eq('id',item.id).eq('owner_id',user.uid)
     if(result.error){setError(result.error.message);return}
-    setServices(current=>status==='active'?[{...item,status},...current.filter(x=>x.id!==item.id)]:current.filter(x=>x.id!==item.id))
+    setServices(current=>current.map(row=>row.id===item.id?{...row,status}:row))
   }
   async function deleteService(item:ServiceWithProvider) {
     if(!supabase||!window.confirm(`Delete "${item.title}"?`))return
