@@ -8,6 +8,7 @@ on:
       - feature/my-class-home-library
       - feature/class-rep-management-assignment-tracker
       - feature/class-attachments-library-home
+      - fix/library-show-all-units
   workflow_dispatch:
 
 permissions:
