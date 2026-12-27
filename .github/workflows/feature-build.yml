@@ -5,6 +5,7 @@ on:
     branches:
       - feature/chuka-clubs-v1
       - release/club-logo-fix
+      - feature/my-class-home-library
   workflow_dispatch:
 
 permissions:
