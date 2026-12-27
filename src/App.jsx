@@ -66,6 +66,34 @@ function App() {
     })
   }, [])
 
+  // Verify room-listing payments after Paystack redirects back to the app.
+  // The Edge Function verifies the transaction with Paystack before publishing.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const reference = params.get('reference') || params.get('trxref')
+    if (params.get('room_payment') !== '1' || !reference || !user || !supabaseReady || !supabase) return
+    let active = true
+    const verifyRoomListingPayment = async () => {
+      try {
+        const { data, error } = await supabase.functions.invoke('hostel-room-payment', {
+          body: { action: 'verify', reference }
+        })
+        if (error) throw error
+        if (!data?.success) throw new Error(data?.error || 'Paystack has not confirmed this room listing yet.')
+        if (!active) return
+        window.history.replaceState({}, document.title, `${window.location.pathname}#/landlord-dashboard`)
+        setLegalRoute('#/landlord-dashboard')
+        window.alert('Payment confirmed. Your room listing is now published.')
+      } catch (paymentError) {
+        if (!active) return
+        setLegalRoute('#/landlord-dashboard')
+        window.alert(`We could not finish publishing this room yet. Do not pay again. Your payment will be checked again when you continue the room listing payment. Details: ${paymentError?.message || 'Please try again.'}`)
+      }
+    }
+    verifyRoomListingPayment()
+    return () => { active = false }
+  }, [user])
+
   useEffect(() => {
     if (!user || !supabaseReady || !supabase) { setProfile(null); return }
     let active = true
