@@ -114,6 +114,26 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
   }
   useEffect(()=>{ void load() },[user.uid])
 
+  useEffect(()=>{
+    if(paymentReturnHandled.current || !supabase) return
+    const reference=new URLSearchParams(window.location.search).get('store_subscription')
+    if(!reference) return
+    paymentReturnHandled.current=true
+    window.history.replaceState(null,'',window.location.pathname+(window.location.hash||'#/soko'))
+    setNotice('Checking your KSh 200 store subscription payment…')
+    void (async()=>{
+      const {data,error}=await supabase.functions.invoke('soko-store-subscription',{body:{action:'verify',reference}})
+      if(error||!data?.success){
+        setError(error?.message||data?.error||'Payment confirmation is still pending. Refresh in a moment.')
+        setNotice('If you completed payment, your store will appear once Paystack confirms it.')
+        return
+      }
+      setError('')
+      setNotice('Payment confirmed. Your storefront is active for another 30 days.')
+      await load()
+    })()
+  },[user.uid])
+
   function captureLocation(target: 'provider'|'student') {
     if (!navigator.geolocation) { setError('Location is not supported by this browser.'); return }
     setLocating(true)
@@ -123,6 +143,16 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
       else setStudentCoords({lat,lng})
       setLocating(false)
     },()=>{setError('Location permission was not granted. You can still use the area name.');setLocating(false)},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})
+  }
+
+  async function beginStorePayment() {
+    if(!supabase || !myProvider) return
+    setBillingBusy(true);setError('')
+    try{
+      const {data,error}=await supabase.functions.invoke('soko-store-subscription',{body:{action:'initialize'}})
+      if(error||!data?.success||!data?.authorization_url) throw new Error(error?.message||data?.error||'Could not start Paystack checkout.')
+      window.location.assign(data.authorization_url)
+    }catch(cause){setError(cause instanceof Error?cause.message:'Could not start store payment.');setBillingBusy(false)}
   }
 
   async function saveProvider(event: FormEvent<HTMLFormElement>) {
