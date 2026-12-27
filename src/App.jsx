@@ -245,7 +245,7 @@ function App() {
       <button ref={sidebarToggleRef} className="lp-sidebar-toggle" type="button" aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={sidebarOpen} onClick={()=>setSidebarOpen(open=>!open)}>
         {sidebarOpen ? <X size={19}/> : <Menu size={19}/>}
       </button>
-      <aside className={`lp-sidebar${sidebarOpen?' is-open':''}`} aria-label="Main navigation" aria-hidden={!sidebarOpen} inert={!sidebarOpen}>
+      <aside className={`lp-sidebar${sidebarOpen?' is-open':''}`} aria-label="Main navigation" inert={!sidebarOpen ? '' : undefined}>
         <div className="lp-sidebar-heading">
           <a className="lp-sidebar-brand" href="#home" onClick={closeSidebar} aria-label="Chuka Comrades home">
             <img src={`${BASE}chukalogo.png`} alt="Chuka University logo"/>
