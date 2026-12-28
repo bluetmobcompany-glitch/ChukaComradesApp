@@ -29,6 +29,22 @@ Deno.serve(async(req:Request)=>{
  let body:any;try{body=await req.json();}catch{return json({error:"Invalid request."},400);}
  const uid=claims.sub as string;
  const clean=(v:unknown,max:number)=>String(v??"").trim().slice(0,max);
+ if(body.action==="send_event_update"){
+  const eventId=clean(body.event_id,50),announcementTitle=clean(body.title,140),announcementBody=clean(body.message,2000);
+  if(!eventId||announcementTitle.length<3||announcementBody.length<3)return json({error:"Enter an update title and message."},400);
+  const {data:event,error:eventError}=await admin.from("events").select("id,title,owner_id,status").eq("id",eventId).eq("owner_id",uid).maybeSingle();
+  if(eventError||!event)return json({error:"Event not found for this organiser."},404);
+  if(event.status!=="published")return json({error:"Updates can only be sent for published events."},409);
+  const {data:holders,error:holderError}=await admin.from("event_tickets").select("holder_id,event_ticket_orders!inner(status)").eq("event_id",eventId).eq("status","valid").in("event_ticket_orders.status",["paid","free"]);
+  if(holderError)return json({error:"Could not load ticket holders. No update was sent."},500);
+  const recipients=[...new Set((holders||[]).map((h:any)=>h.holder_id).filter((id:any)=>typeof id==="string"&&id.length>0))];
+  if(!recipients.length)return json({success:true,recipient_count:0,message:"No valid ticket holders to notify yet."});
+  const announcementId=crypto.randomUUID();
+  const rows=recipients.map(recipient_id=>({event_id:eventId,recipient_id,announcement_id:announcementId,title:announcementTitle,body:announcementBody}));
+  const {error:insertError}=await admin.from("event_notifications").insert(rows);
+  if(insertError)return json({error:"The update could not be delivered. Please try again."},500);
+  return json({success:true,recipient_count:recipients.length,announcement_id:announcementId});
+ }
  if(body.action==="verify_activation"){
   const reference=clean(body.reference,100);
   if(!/^events-act-[A-Za-z0-9-]{12,80}$/.test(reference))return json({error:"Invalid activation reference."},400);
