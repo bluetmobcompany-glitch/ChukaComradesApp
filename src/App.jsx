@@ -28,7 +28,7 @@ import { auth, firebaseReady } from './lib/firebase.js'
 import {
   EmailAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail,
   reauthenticateWithCredential, sendEmailVerification, signInWithEmailAndPassword,
-  signInWithPopup, signOut as firebaseSignOut, updatePassword
+  signInWithPopup, signInWithRedirect, signOut as firebaseSignOut, updatePassword
 } from 'firebase/auth'
 import { CHUKA_FACULTIES, CHUKA_PROGRAMMES } from './lib/chukaProgrammes.ts'
 
@@ -251,9 +251,9 @@ function App() {
     if (!firebaseReady || !auth) { setAuthError('Firebase Authentication is not configured.'); return }
     setBusy(true); setAuthError(''); setAuthNotice('')
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider())
-      setAuthOpen(false)
-      navigateToMyClass()
+      // Redirect avoids popup-window COOP restrictions in modern browsers.
+      // Firebase restores the same Google account after returning to this app.
+      await signInWithRedirect(auth, new GoogleAuthProvider())
     } catch (error) {
       setAuthError(error?.message || 'Google sign-in could not be completed.')
     } finally { setBusy(false) }
