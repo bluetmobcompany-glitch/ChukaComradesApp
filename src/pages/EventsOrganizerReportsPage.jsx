@@ -20,7 +20,7 @@ export default function EventsOrganizerReportsPage({user}){
   const processed=refunds.filter(r=>r.status==='processed').reduce((s,r)=>s+Number(r.amount_subunits||0),0)
   const tickets=orders.reduce((s,o)=>s+(['paid','free','refund_pending','refunded'].includes(o.status)?Number(o.quantity||0):0),0)
   const checked=orders.reduce((s,o)=>s+(o.event_tickets||[]).filter(t=>t.status==='redeemed').length,0)
-  const revenue=orders.filter(o=>['paid','refund_pending'].includes(o.status)).reduce((s,o)=>s+Number(o.amount_subunits||0),0)-processed
+  const revenue=gross-processed
   return{gross,processed,revenue,tickets,checked,orders:orders.filter(o=>['paid','refund_pending','refunded'].includes(o.status)).length}
  },[orders,refunds])
  const byType=useMemo(()=>{const map=new Map();for(const o of orders){const name=o.event_ticket_types?.name||'General Admission',v=map.get(name)||{name,tickets:0,revenue:0};if(['paid','free','refund_pending','refunded'].includes(o.status)){v.tickets+=Number(o.quantity||0);if(['paid','refund_pending','refunded'].includes(o.status))v.revenue+=Number(o.amount_subunits||0)}map.set(name,v)}return [...map.values()]},[orders])

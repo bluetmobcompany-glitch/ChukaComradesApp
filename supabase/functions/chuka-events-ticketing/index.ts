@@ -173,6 +173,8 @@ Deno.serve(async(req:Request)=>{
    const refundReference="CHUKAREF-"+crypto.randomUUID().replaceAll("-","");
    const {data:refund,error:insertError}=await db.from("event_ticket_refunds").insert({order_id:order.id,event_id:event.id,order_reference:order.reference,refund_reference:refundReference,amount_subunits:order.amount_subunits,currency:order.currency,status:"initiating",reason,requested_by:uid}).select("*").single();
    if(insertError||!refund)return json({error:"Could not create the refund record. No refund was sent."},500);
+   const {error:beginError}=await db.rpc("begin_event_ticket_refund",{p_order_reference:order.reference});
+   if(beginError){await db.from("event_ticket_refunds").delete().eq("id",refund.id);return json({error:beginError.message||"Tickets have already been used and cannot be refunded."},409);}
    try{
     const result=await paystack("/refund",{method:"POST",body:JSON.stringify({transaction:order.paystack_transaction_id,reference:refundReference,customer_note:"Refund for Chuka Comrades event ticket order "+order.reference,merchant_note:"Organiser-approved full ticket order refund: "+reason})});
     const status=String(result.status||"pending");
