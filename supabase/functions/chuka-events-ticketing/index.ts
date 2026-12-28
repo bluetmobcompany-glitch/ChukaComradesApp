@@ -169,12 +169,23 @@ Deno.serve(async(req:Request)=>{
    if(ticketsError)throw ticketsError;
    if(!tickets||tickets.length!==order.quantity||tickets.some((t:any)=>t.status!=="valid"))return json({error:"A refund is only available when every ticket in this order is unused and has not been checked in."},409);
    const {data:existing}=await db.from("event_ticket_refunds").select("id,status,refund_reference").eq("order_id",order.id).maybeSingle();
-   if(existing)return json({success:true,already_requested:true,refund:existing});
+   if(existing&&existing.status!=="failed")return json({success:true,already_requested:true,refund:existing});
    const refundReference="CHUKAREF-"+crypto.randomUUID().replaceAll("-","");
-   const {data:refund,error:insertError}=await db.from("event_ticket_refunds").insert({order_id:order.id,event_id:event.id,order_reference:order.reference,refund_reference:refundReference,amount_subunits:order.amount_subunits,currency:order.currency,status:"initiating",reason,requested_by:uid}).select("*").single();
-   if(insertError||!refund)return json({error:"Could not create the refund record. No refund was sent."},500);
+   let refund:any=null,recordError:any=null;
+   if(existing){
+    const result=await db.from("event_ticket_refunds").update({refund_reference:refundReference,paystack_refund_id:null,status:"initiating",reason,requested_by:uid,processed_at:null,updated_at:new Date().toISOString()}).eq("id",existing.id).select("*").single();
+    refund=result.data;recordError=result.error;
+   }else{
+    const result=await db.from("event_ticket_refunds").insert({order_id:order.id,event_id:event.id,order_reference:order.reference,refund_reference:refundReference,amount_subunits:order.amount_subunits,currency:order.currency,status:"initiating",reason,requested_by:uid}).select("*").single();
+    refund=result.data;recordError=result.error;
+   }
+   if(recordError||!refund)return json({error:"Could not create the refund record. No refund was sent."},500);
    const {error:beginError}=await db.rpc("begin_event_ticket_refund",{p_order_reference:order.reference});
-   if(beginError){await db.from("event_ticket_refunds").delete().eq("id",refund.id);return json({error:beginError.message||"Tickets have already been used and cannot be refunded."},409);}
+   if(beginError){
+    if(existing)await db.from("event_ticket_refunds").update({status:"failed",updated_at:new Date().toISOString()}).eq("id",refund.id);
+    else await db.from("event_ticket_refunds").delete().eq("id",refund.id);
+    return json({error:beginError.message||"Tickets have already been used and cannot be refunded."},409);
+   }
    try{
     const result=await paystack("/refund",{method:"POST",body:JSON.stringify({transaction:order.paystack_transaction_id,reference:refundReference,customer_note:"Refund for Chuka Comrades event ticket order "+order.reference,merchant_note:"Organiser-approved full ticket order refund: "+reason})});
     const status=String(result.status||"pending");
@@ -182,7 +193,7 @@ Deno.serve(async(req:Request)=>{
     if(updateError)throw updateError;
     return json({success:true,refund:{...refund,status:updated?.refund_status||status,refund_id:result.id},order_status:updated?.order_status});
    }catch(e){
-    return json({error:"Paystack did not return a final response. The refund request is saved and must be checked before retrying.",refund_reference:refundReference,needs_status_check:true},202);
+    return json({success:true,error:"Paystack did not return a final response. The saved refund request must be checked before retrying.",refund_reference:refundReference,needs_status_check:true},202);
    }
   }
   if(body.action==="sync_refund"){
