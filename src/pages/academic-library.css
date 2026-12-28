@@ -47,3 +47,10 @@
 .academic-library-player-frame iframe{display:block;width:100%;height:100%;border:0}
 .academic-library-player-note{margin:0}
 @media(max-width:420px){.academic-library-video-card{grid-template-columns:104px minmax(0,1fr);gap:8px;padding:6px}.academic-library-video-actions{gap:6px}.academic-library-video-actions button,.academic-library-video-actions a{padding:6px 7px}}
+
+/* Searchable programme catalogue */
+.academic-library-course-filter{min-width:0}
+.academic-library-course-filter input{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--border,#d8dee8);border-radius:10px;background:var(--background,#fff);color:inherit}
+.academic-library-course-filter input:focus{outline:2px solid var(--accent,#6366f1);outline-offset:1px}
+.academic-library-catalogue-note{margin:-6px 0 0;color:var(--muted,#718096);font-size:12px;line-height:1.55}
+.academic-library-catalogue-note strong{color:var(--text,#172033)}
