@@ -178,7 +178,7 @@ Deno.serve(async(req:Request)=>{
       const season_id=String(body.season_id||'')
       if(!name||!season_id||!['A','B'].includes(body.division))return response({error:'Team name, season and division are required.'},400)
       const coach_email=normalizeEmail(String(body.coach_email||''))
-      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(coach_email))return response({error:'Enter the team coach email. This email will be used for the coach account setup.'},400)
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(coach_email))return response({error:'Enter the team coach email. This email will be used for the coach account setup.'},400)
       const values={name,season_id,division:body.division,coach_email,acronym:String(body.acronym||'').trim().slice(0,12)||null,home_ground:String(body.home_ground||'').trim().slice(0,160)||null,contact_name:String(body.contact_name||'').trim().slice(0,120)||null,contact_phone:String(body.contact_phone||'').trim().slice(0,40)||null,status:['pending','active','suspended','withdrawn'].includes(body.status)?body.status:'pending',updated_at:new Date().toISOString()}
       if(action==='teams:update'){
         const {data:prior,error:priorError}=await admin.from('cpl_competition_teams').select('coach_email').eq('id',String(body.id||'')).maybeSingle()
