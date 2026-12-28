@@ -269,9 +269,13 @@ function App() {
     if (!firebaseReady || !auth) { setAuthError('Firebase Authentication is not configured.'); return }
     setBusy(true); setAuthError(''); setAuthNotice('')
     try {
-      // Redirect avoids popup-window COOP restrictions in modern browsers.
-      // Firebase restores the same Google account after returning to this app.
-      await signInWithRedirect(auth, new GoogleAuthProvider())
+      // Complete Google authentication in the user-initiated popup. This avoids
+      // relying on third-party redirect state being restored after returning from
+      // Google's domain, which can fail when browser storage is partitioned.
+      const credential = await signInWithPopup(auth, new GoogleAuthProvider())
+      if (!credential?.user) throw new Error('Google sign-in did not return an authenticated account.')
+      setAuthOpen(false)
+      navigateToMyClass()
     } catch (error) {
       setAuthError(error?.message || 'Google sign-in could not be completed.')
     } finally { setBusy(false) }
