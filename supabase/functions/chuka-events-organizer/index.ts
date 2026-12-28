@@ -103,7 +103,7 @@ Deno.serve(async(req:Request)=>{
    let refund:any=null,recordError:any=null;
    if(existing&&existing.status!=="failed"){refundsSkipped++;continue;}
    if(existing){
-    const result=await admin.from("event_ticket_refunds").update({refund_reference:refundReference,paystack_refund_id:null,amount_subunits:amount,status:"initiating",reason:"Event cancelled by organiser under the "+policy+" refund policy",requested_by:uid,processed_at:null,updated_at:new Date().toISOString()}).eq("id",existing.id).select("*").single();
+    const result=await admin.from("event_ticket_refunds").update({refund_reference:refundReference,paystack_refund_id:null,amount_subunits:amount,status:"initiating",reason:"Event cancelled by organiser under the "+policy+" refund policy",requested_by:uid,processed_at:null,updated_at:new Date().toISOString()}).eq("id",existing.id).eq("status","failed").select("*").maybeSingle();
     refund=result.data;recordError=result.error;
    }else{
     const result=await admin.from("event_ticket_refunds").insert({order_id:order.id,event_id:eventId,order_reference:order.reference,refund_reference:refundReference,amount_subunits:amount,currency:order.currency,status:"initiating",reason:"Event cancelled by organiser under the "+policy+" refund policy",requested_by:uid}).select("*").single();
@@ -111,7 +111,11 @@ Deno.serve(async(req:Request)=>{
    }
    if(recordError||!refund){refundsSkipped++;continue;}
    const {error:beginError}=await admin.rpc("begin_event_ticket_refund",{p_order_reference:order.reference});
-   if(beginError){await admin.from("event_ticket_refunds").update({status:"failed",updated_at:new Date().toISOString()}).eq("id",refund.id);refundsSkipped++;continue;}
+   if(beginError){
+    const {data:currentOrder}=await admin.from("event_ticket_orders").select("status").eq("id",order.id).maybeSingle();
+    if(currentOrder?.status==="paid")await admin.from("event_ticket_refunds").update({status:"failed",updated_at:new Date().toISOString()}).eq("id",refund.id).eq("status","initiating");
+    refundsSkipped++;continue;
+   }
    try{
     const payload:any={transaction:order.paystack_transaction_id,reference:refundReference,customer_note:"Refund for cancelled Chuka Comrades event "+event.title,merchant_note:"Event cancellation refund under "+policy+" policy"};
     if(amount<Number(order.amount_subunits))payload.amount=amount;
