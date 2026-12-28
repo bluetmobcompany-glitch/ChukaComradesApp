@@ -113,6 +113,11 @@ Deno.serve(async(req:Request)=>{
       if(!encoded||encoded.length>2800000)return response({error:'Logo must be 2 MB or smaller.'},400)
       const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))
       if(bytes.byteLength>2097152)return response({error:'Logo must be 2 MB or smaller.'},400)
+      const starts=(signature:number[])=>signature.every((value,index)=>bytes[index]===value)
+      const isPng=starts([137,80,78,71,13,10,26,10])
+      const isJpeg=starts([255,216,255])
+      const isWebp=bytes.length>=12&&String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP'
+      if(!(contentType==='image/png'&&isPng)&&!(contentType==='image/jpeg'&&isJpeg)&&!(contentType==='image/webp'&&isWebp))return response({error:'The uploaded file does not match its image type.'},400)
       const extension=contentType==='image/jpeg'?'jpg':contentType.split('/')[1]
       const path='league/logo.'+extension
       const {error:uploadError}=await admin.storage.from('cpl-assets').upload(path,bytes,{contentType,upsert:true,cacheControl:'3600'})
@@ -184,6 +189,8 @@ Deno.serve(async(req:Request)=>{
         const {data:prior,error:priorError}=await admin.from('cpl_competition_teams').select('coach_email').eq('id',String(body.id||'')).maybeSingle()
         if(priorError)throw priorError
         if(prior?.coach_email&&normalizeEmail(prior.coach_email)!==coach_email){
+          const {error:revokeError}=await admin.from('cpl_leadership_invitations').update({status:'revoked',revoked_at:new Date().toISOString()}).eq('team_id',String(body.id||'')).eq('role','coach').eq('status','pending')
+          if(revokeError)throw revokeError
           const {error:deactivateError}=await admin.from('cpl_role_assignments').update({active:false}).eq('role','coach').eq('team_id',String(body.id||'')).ilike('email',prior.coach_email)
           if(deactivateError)throw deactivateError
         }
@@ -200,6 +207,10 @@ Deno.serve(async(req:Request)=>{
       if(teamError)throw teamError
       if(!team||!team.coach_email)return response({error:'Save a valid coach email on this team first.'},400)
       const email=normalizeEmail(team.coach_email)
+      const {data:assigned,error:assignedError}=await admin.from('cpl_role_assignments').select('team_id').ilike('email',email).eq('role','coach').eq('active',true).maybeSingle()
+      if(assignedError)throw assignedError
+      if(assigned?.team_id===team.id)return response({error:'This coach has already accepted the team assignment.'},409)
+      if(assigned?.team_id&&assigned.team_id!==team.id)return response({error:'This email is already assigned as Coach of another team.'},409)
       const {data:existing,error:existingError}=await admin.from('cpl_leadership_invitations').select('id').eq('role','coach').eq('team_id',team.id).eq('invited_contact',email).eq('status','pending').gt('expires_at',new Date().toISOString()).maybeSingle()
       if(existingError)throw existingError
       if(existing)return response({error:'A pending coach setup link already exists for this team and email.'},409)
