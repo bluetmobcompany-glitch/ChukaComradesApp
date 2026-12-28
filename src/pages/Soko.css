@@ -309,3 +309,35 @@
 @media(max-width:380px){
   .soko-hero{min-height:286px;padding:20px 14px 68px}
 }
+
+
+/* Refined marketplace hero card: logo anchors the message, with clear reading order. */
+.soko-hero.soko-hero-card{
+  position:relative;display:flex;align-items:flex-start;flex-direction:column;gap:0;
+  min-height:390px;padding:25px clamp(24px,4vw,48px) 82px;overflow:hidden;
+  background:linear-gradient(118deg,#171b3c 0%,#292650 55%,#4b3155 100%);
+}
+.soko-hero-brandline{
+  position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-bottom:20px;
+  color:#fff;font:900 11px/1 'Manrope',sans-serif;letter-spacing:1.7px;
+}
+.soko-hero-brandline img{
+  display:block;width:48px;height:48px;padding:5px;border-radius:13px;background:#fff;
+  object-fit:contain;box-shadow:0 7px 20px #080a1d30;
+}
+.soko-hero.soko-hero-card .soko-hero-copy{position:relative;z-index:1;max-width:650px}
+.soko-hero.soko-hero-card .soko-hero-copy>p{max-width:520px}
+.soko-hero.soko-hero-card .soko-hero-mark{display:none}
+.soko-hero.soko-hero-card .soko-eyebrow{color:#f8c48e}
+.soko-hero.soko-hero-card .soko-hero-points span{color:#f4f2fb}
+.soko-hero.soko-hero-card .soko-search{background:#fff;box-shadow:0 14px 35px #090b1c38}
+@media(max-width:760px){
+ .soko-hero.soko-hero-card{min-height:350px;padding:19px 18px 72px}
+ .soko-hero-brandline{gap:8px;margin-bottom:17px;font-size:9px}
+ .soko-hero-brandline img{width:42px;height:42px;border-radius:11px}
+ .soko-hero.soko-hero-card .soko-hero-copy>p{max-width:100%}
+}
+@media(max-width:380px){
+ .soko-hero.soko-hero-card{min-height:330px;padding:17px 14px 69px}
+ .soko-hero-brandline{margin-bottom:14px}
+}
