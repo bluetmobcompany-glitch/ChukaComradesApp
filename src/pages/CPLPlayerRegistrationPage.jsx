@@ -22,8 +22,8 @@ export default function CPLPlayerRegistrationPage(){
 }
 
 export function CPLCoachPlayerPaymentsPage(){
- const [user,setUser]=useState(auth?.currentUser||null),[players,setPlayers]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
- useEffect(()=>{if(!auth)return;return auth.onAuthStateChanged(setUser)},[])
+ const [user,setUser]=useState(auth?.currentUser||null),[players,setPlayers]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('')
+ useEffect(()=>{if(!auth)return;return onAuthStateChanged(auth,setUser)},[])
  const load=useCallback(async()=>{if(!user)return;setBusy(true);setError('');try{const {data,error}=await supabase.functions.invoke('cpl-player-registration',{body:{action:'coach_players'}});if(error)throw error;if(data?.error)throw new Error(data.error);setPlayers(data.players||[])}catch(e){setError(e.message)}finally{setBusy(false)}},[user])
  useEffect(()=>{load()},[load])
  useEffect(()=>{const params=new URLSearchParams(location.search);const ref=params.get('reference')||params.get('trxref');if(!user||params.get('cpl_player_payment')!=='1'||!ref)return;supabase.functions.invoke('cpl-player-registration',{body:{action:'verify_payment',reference:ref}}).then(({data,error})=>{if(error)throw error;if(data?.error)throw new Error(data.error);history.replaceState({},document.title,location.pathname+'#/cpl/coach/players');setNotice('Player payment verified successfully.');load()}).catch(e=>setError(e.message))},[user,load])
