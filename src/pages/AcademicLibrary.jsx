@@ -55,6 +55,12 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   const [videoErrors, setVideoErrors] = useState({})
   const [activeVideo, setActiveVideo] = useState(null)
   const [courseAutocompleteOpen, setCourseAutocompleteOpen] = useState(false)
+  const [discoveryType, setDiscoveryType] = useState('papers')
+  const [discoveryQuery, setDiscoveryQuery] = useState('')
+  const [discoveryItems, setDiscoveryItems] = useState([])
+  const [discoveryLoading, setDiscoveryLoading] = useState(false)
+  const [discoveryError, setDiscoveryError] = useState('')
+  const [discoveryNotice, setDiscoveryNotice] = useState('')
 
   const load = useCallback(async () => {
     if (!supabase || !user) return
@@ -212,6 +218,28 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     if (!rowErr) await load()
   }
 
+  async function searchOfficialSources(event) {
+    event.preventDefault()
+    const query = discoveryQuery.trim()
+    if (query.length < 2) { setDiscoveryError('Enter at least two characters to search.'); return }
+    setDiscoveryLoading(true)
+    setDiscoveryError('')
+    setDiscoveryNotice('')
+    setDiscoveryItems([])
+    try {
+      let result
+      if (discoveryType === 'library') result = await pythonApi.discovery.chukaLibraryPages(query, 30)
+      else if (discoveryType === 'papers') result = await pythonApi.discovery.chukaPastPapers(query, 30)
+      else if (discoveryType === 'research') result = await pythonApi.discovery.chukaResearch(query, 30)
+      else if (discoveryType === 'units') result = await pythonApi.discovery.chukaUnits(query, 50)
+      else result = await pythonApi.discovery.webSearch(query, 10)
+      setDiscoveryItems(Array.isArray(result?.items) ? result.items : [])
+      setDiscoveryNotice(result?.notice || 'Discovery results are references only. Review each source before adding it to the permanent Library.')
+    } catch (err) {
+      setDiscoveryError(err?.message || 'Could not search this source. Please try again.')
+    } finally { setDiscoveryLoading(false) }
+  }
+
   return <div className="academic-library">
     <header className="academic-library-heading"><div><span>CHUKA UNIVERSITY · SHARED ACADEMIC REPOSITORY</span><h2>Academic Library</h2><p>Every listed unit stays visible, with its resources grouped underneath.</p></div>
       {isRep && <button className="myclass-primary-btn" type="button" onClick={() => setUploadOpen(v => !v)}><Plus size={17}/> Contribute resource</button>}
@@ -266,6 +294,45 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <div className="academic-library-search-actions"><button className="myclass-primary-btn">Search library</button><button className="myclass-secondary-btn" type="button" onClick={() => { setFilters(EMPTY); setApplied(EMPTY) }}>Clear</button></div>
     </form>
     {error && <div className="myclass-alert" role="alert">{error}</div>}
+    <section className="academic-library-discovery" aria-labelledby="academic-library-discovery-title">
+      <div className="academic-library-discovery-heading">
+        <div><span>RESEARCH BEYOND UPLOADED FILES</span><h3 id="academic-library-discovery-title">Discover academic sources</h3><p>Search Chuka University's Library, past papers, research repository and the wider web.</p></div>
+        <span className="academic-library-discovery-mark">DISCOVERY</span>
+      </div>
+      <form className="academic-library-discovery-form" onSubmit={searchOfficialSources}>
+        <label>Source
+          <select value={discoveryType} onChange={event => setDiscoveryType(event.target.value)}>
+            <option value="papers">Chuka past papers</option>
+            <option value="research">Chuka research & theses</option>
+            <option value="library">Chuka Library pages</option>
+            <option value="units">Discover unit codes</option>
+            <option value="web">Wider web search</option>
+          </select>
+        </label>
+        <label className="academic-library-discovery-query">Search topic or unit
+          <input value={discoveryQuery} onChange={event => setDiscoveryQuery(event.target.value)} placeholder="e.g. EENG 361, power systems, renewable energy…" maxLength={180}/>
+        </label>
+        <button className="myclass-primary-btn" type="submit" disabled={discoveryLoading}><Search size={16}/>{discoveryLoading ? 'Searching…' : 'Discover sources'}</button>
+      </form>
+      {discoveryError && <p className="academic-library-discovery-error" role="alert">{discoveryError}</p>}
+      {discoveryNotice && <p className="academic-library-discovery-notice">{discoveryNotice}</p>}
+      {discoveryItems.length > 0 && <div className="academic-library-discovery-results" aria-live="polite">
+        <strong>{discoveryItems.length} discovery result{discoveryItems.length === 1 ? '' : 's'}</strong>
+        {discoveryItems.map((item, index) => <article className="academic-library-discovery-result" key={item.uuid || item.url || item.unit_code || index}>
+          <div><strong>{item.title || item.unit_code || 'Untitled source'}</strong>
+            {item.unit_code && <small>{item.unit_code} · {item.paper_count || 0} repository title match(es)</small>}
+            {item.unit_codes?.length > 0 && <small>Unit codes: {item.unit_codes.join(', ')}</small>}
+            {item.authors && <small>{item.authors}</small>}
+            {item.snippet && <p>{item.snippet}</p>}
+            {item.abstract && <p>{item.abstract}</p>}
+            {item.title_examples?.length > 0 && <small>Title examples: {item.title_examples.join(' · ')}</small>}
+            <small>{item.date || item.modified_at || item.source || 'External discovery'} · Requires content review</small>
+          </div>
+          {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={'Open source: ' + (item.title || 'discovery result')}>Open source <span aria-hidden="true">↗</span></a>}
+        </article>)}
+      </div>}
+      {!discoveryLoading && discoveryNotice && discoveryItems.length === 0 && <p className="academic-library-discovery-empty">No results found. Try a shorter topic or a unit code.</p>}
+    </section>
     {libraryMode === 'all' && <p className="academic-library-catalogue-note">{selectedProgramme ? <><strong>{selectedProgramme.level}</strong> · {selectedProgramme.faculty} · Campus: {selectedProgramme.campus}</> : `Browse all ${programmeCatalogue.length} programme entries from the university catalogue (${catalogueSource}). Search by programme name, qualification level, faculty or campus; entries remain visible even when no library resources have been uploaded.`}</p>}
     <div className="academic-library-results-heading"><strong>{loading ? 'Loading…' : groups.length + ' unit' + (groups.length === 1 ? '' : 's') + ' found'}</strong><small>{libraryMode==='my-class'?'All units in your current class':'Units/resources currently available for the selected programme'}</small></div>
     {loading ? <div className="myclass-loading">Loading academic units and resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No units found in this scope</h3><p>{libraryMode === 'all' ? (selectedProgramme ? 'This programme is in the Chuka programme catalogue, but no matching units or learning resources have been added to the library yet.' : 'No matching course units have been added to the library yet. Try another programme or keyword.') : 'Your class units will appear here once they are added by your class representative.'}</p></div> :

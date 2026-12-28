@@ -189,3 +189,42 @@ def search_public_web(payload: WebSearchRequest) -> dict[str, Any]:
         "items": items,
         "notice": "Search results are discovery references. Verify source quality, relevance and reuse permissions before adding material to the Library.",
     }
+
+
+from discovery_connectors import (
+    discover_units,
+    search_library_pages,
+    search_past_papers,
+    search_research,
+)
+
+
+class ChukaSourceSearchRequest(BaseModel):
+    query: str = Field(default="", max_length=180)
+    limit: int = Field(default=20, ge=1, le=50)
+
+
+@app.post("/api/v1/discovery/chuka-library/pages")
+def discover_chuka_library_pages(payload: ChukaSourceSearchRequest) -> dict[str, Any]:
+    items = search_library_pages(payload.query.strip(), payload.limit)
+    return {"provider": "chuka_library_wordpress", "query": payload.query.strip(), "count": len(items), "items": items}
+
+
+@app.post("/api/v1/discovery/chuka-repository/papers")
+def discover_chuka_past_papers(payload: ChukaSourceSearchRequest) -> dict[str, Any]:
+    items = search_past_papers(payload.query.strip(), payload.limit)
+    return {"provider": "chuka_university_dspace", "query": payload.query.strip(), "count": len(items), "items": items}
+
+
+@app.post("/api/v1/discovery/chuka-repository/research")
+def discover_chuka_research(payload: ChukaSourceSearchRequest) -> dict[str, Any]:
+    if len(payload.query.strip()) < 2:
+        raise HTTPException(status_code=422, detail="Enter at least two characters for a research topic.")
+    items = search_research(payload.query.strip(), payload.limit)
+    return {"provider": "chuka_university_dspace", "query": payload.query.strip(), "count": len(items), "items": items}
+
+
+@app.post("/api/v1/discovery/chuka-repository/units")
+def discover_chuka_units(payload: ChukaSourceSearchRequest) -> dict[str, Any]:
+    items = discover_units(payload.query.strip(), payload.limit)
+    return {"provider": "chuka_university_dspace", "query": payload.query.strip(), "count": len(items), "items": items}
