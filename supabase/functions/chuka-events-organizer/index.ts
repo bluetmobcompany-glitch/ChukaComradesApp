@@ -54,10 +54,11 @@ Deno.serve(async(req:Request)=>{
   const eventId=clean(body.event_id,50);
   const {data:event,error:eventError}=await admin.from("events").select("id,title,owner_id,status,refund_policy,refund_deadline,refund_percent,refund_terms").eq("id",eventId).eq("owner_id",uid).maybeSingle();
   if(eventError||!event)return json({error:"Event not found for this organiser."},404);
-  if(event.status==="cancelled")return json({error:"This event is already cancelled."},409);
-  if(event.status!=="published")return json({error:"Only published events can be cancelled."},409);
-  const {data:cancelled,error:cancelError}=await admin.from("events").update({status:"cancelled",updated_at:new Date().toISOString()}).eq("id",eventId).eq("owner_id",uid).eq("status","published").select("id").maybeSingle();
-  if(cancelError||!cancelled)return json({error:"The event status changed before cancellation. Refresh and try again."},409);
+  if(!["published","cancelled"].includes(event.status))return json({error:"Only published events can be cancelled or have cancellation processing retried."},409);
+  if(event.status==="published"){
+   const {data:cancelled,error:cancelError}=await admin.from("events").update({status:"cancelled",updated_at:new Date().toISOString()}).eq("id",eventId).eq("owner_id",uid).eq("status","published").select("id").maybeSingle();
+   if(cancelError||!cancelled)return json({error:"The event status changed before cancellation. Refresh and try again."},409);
+  }
   const {data:orders,error:ordersError}=await admin.from("event_ticket_orders").select("id,reference,quantity,amount_subunits,currency,status,paystack_transaction_id,ticket_type_id").eq("event_id",eventId).in("status",["pending","paid","free","refund_pending"]);
   if(ordersError)return json({error:"Event cancelled, but ticket orders need reconciliation. Retry cancellation processing from the organiser workspace."},500);
   let refundsSubmitted=0,refundsSkipped=0,ticketsCancelled=0,pendingOrdersCancelled=0,manualPolicyOrders=0;
@@ -90,7 +91,12 @@ Deno.serve(async(req:Request)=>{
    }
    if(!order.paystack_transaction_id){refundsSkipped++;continue;}
    const {data:ticketRows,error:ticketError}=await admin.from("event_tickets").select("id,status").eq("order_id",order.id);
-   if(ticketError||!ticketRows||ticketRows.length!==order.quantity||ticketRows.some((t:any)=>t.status!=="valid")){refundsSkipped++;continue;}
+   if(ticketError||!ticketRows){refundsSkipped++;continue;}
+   if(ticketRows.length!==order.quantity||ticketRows.some((t:any)=>t.status!=="valid")){
+    const {data:invalidated}=await admin.from("event_tickets").update({status:"cancelled"}).eq("order_id",order.id).eq("status","valid").select("id");
+    const n=(invalidated||[]).length;if(n)await releaseInventory(order.ticket_type_id,n);
+    ticketsCancelled+=n;refundsSkipped++;continue;
+   }
    const amount=policy==="partial"?Math.max(1,Math.floor(Number(order.amount_subunits)*Math.min(99,Math.max(1,Number(event.refund_percent)||50))/100)):Number(order.amount_subunits);
    const refundReference="CHUKAREF-"+crypto.randomUUID().replaceAll("-","");
    const {data:existing}=await admin.from("event_ticket_refunds").select("id,status").eq("order_id",order.id).maybeSingle();
