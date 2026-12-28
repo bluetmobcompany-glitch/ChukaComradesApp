@@ -19,6 +19,7 @@ import EventsOrganizerReportsPage from './pages/EventsOrganizerReportsPage.jsx'
 import MyClassPage from './pages/MyClassPage.jsx'
 import CPLChairmanDashboard from './pages/CPLChairmanDashboard.jsx'
 import CPLPublicPage from './pages/CPLPublicPage.jsx'
+import CPLPlayerRegistrationPage, { CPLCoachPlayerPaymentsPage } from './pages/CPLPlayerRegistrationPage.jsx'
 import { CPLInvitationPage } from './pages/CPLLeagueSettings.jsx'
 import { CPLChairmanTransferPage } from './pages/CPLLeagueOperations.jsx'
 import ChukaCityPage from './pages/ChukaCityPage.jsx'
@@ -182,6 +183,8 @@ function App() {
 
   if (legalRoute.startsWith('#/cpl/invite/')) return <CPLInvitationPage user={user} />
   if (legalRoute === '#/cpl/public') return <CPLPublicPage />
+  if (legalRoute === '#/cpl/player') return <CPLPlayerRegistrationPage />
+  if (legalRoute === '#/cpl/coach/players') return <CPLCoachPlayerPaymentsPage />
   if (legalRoute.startsWith('#/cpl/transfer/')) return <CPLChairmanTransferPage user={user} />
   if (legalRoute === '#/cpl') return <CPLChairmanDashboard user={user} />
   if (legalRoute === '#/landlord' || legalRoute === '#landlord-benefits' || legalRoute === '#landlord-process') return <LandlordWelcomePage />
