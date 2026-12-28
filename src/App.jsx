@@ -70,6 +70,9 @@ function App() {
     return () => document.removeEventListener('keydown', handleEscape)
   }, [sidebarOpen])
   const [hostelMenuOpen, setHostelMenuOpen] = useState(false)
+  const [cplMenuOpen, setCplMenuOpen] = useState(() => window.location.hash.startsWith('#/cpl'))
+  const [cplPublicOpen, setCplPublicOpen] = useState(false)
+  const [cplAccountOpen, setCplAccountOpen] = useState(false)
   const [classMenuOpen, setClassMenuOpen] = useState(() => window.location.hash.startsWith('#/my-class'))
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [currentAccountPassword, setCurrentAccountPassword] = useState('')
@@ -331,6 +334,27 @@ function App() {
               </div>
               <a href="#/hostel" onClick={closeSidebar}><House size={15}/><span><strong>Find Hostel</strong><small>Explore approved hostels and rooms</small></span></a>
               <a href="#/my-room" onClick={closeSidebar}><BedDouble size={15}/><span><strong>My Hostel</strong><small>Your room, requests and rent</small></span></a>
+            </div>}
+          </div> : label==='CPL' ? <div className="lp-sidebar-cpl-group" key={href}>
+            <button className="lp-sidebar-cpl-trigger" type="button" aria-expanded={cplMenuOpen} onClick={()=>setCplMenuOpen(open=>!open)}>
+              <span className="lp-sidebar-icon"><Icon size={19}/></span>
+              <span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span>
+              <ChevronDown className={'lp-sidebar-arrow'+(cplMenuOpen?' is-expanded':'')} size={15}/>
+            </button>
+            {cplMenuOpen && <div className="lp-sidebar-cpl-submenu">
+              <div className="lp-sidebar-cpl-nested">
+                <button type="button" aria-expanded={cplPublicOpen} onClick={()=>setCplPublicOpen(open=>!open)}>
+                  <strong>Public Page</strong><ChevronDown className={'lp-sidebar-arrow'+(cplPublicOpen?' is-expanded':'')} size={14}/>
+                </button>
+                {cplPublicOpen && <a href="#/cpl" onClick={closeSidebar}>View public page</a>}
+              </div>
+              <div className="lp-sidebar-cpl-nested">
+                <button type="button" aria-expanded={cplAccountOpen} onClick={()=>setCplAccountOpen(open=>!open)}>
+                  <strong>My Account</strong><ChevronDown className={'lp-sidebar-arrow'+(cplAccountOpen?' is-expanded':'')} size={14}/>
+                </button>
+                {cplAccountOpen && <a href="#/cpl" onClick={closeSidebar}>Account details</a>}
+              </div>
+              <a href="#/cpl" onClick={closeSidebar}>CPL Dashboard</a>
             </div>}
           </div> : <a key={href} href={href} onClick={closeSidebar}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
         </nav>
