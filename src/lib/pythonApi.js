@@ -91,6 +91,11 @@ export const pythonApi = {
       const suffix = query.toString()
       return request('/api/v1/academic/programmes' + (suffix ? '?' + suffix : ''))
     },
+    webSearch: (query, maxResults = 8, options = {}) => request('/api/v1/discovery/web-search', {
+      ...options,
+      method: 'POST',
+      body: { query, max_results: maxResults },
+    }),
   },
 }
 
