@@ -2165,3 +2165,18 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
   text-decoration:none;
   box-shadow:0 8px 18px #00000024;
 }
+
+
+/* CPL dropdown in the main Chuka Comrades navigation */
+.lp-sidebar-cpl-group{display:grid;gap:4px}
+.lp-sidebar-cpl-trigger{width:100%;display:flex;align-items:center;gap:11px;min-height:54px;padding:7px 9px;border:0;border-radius:12px;background:transparent;color:#263b2e;text-align:left;cursor:pointer;font:inherit;transition:background .15s ease}
+.lp-sidebar-cpl-trigger:hover,.lp-sidebar-cpl-trigger:focus-visible,.lp-sidebar-cpl-trigger[aria-expanded="true"]{background:#f0f6f1;outline:none}
+.lp-sidebar-cpl-trigger .lp-sidebar-arrow,.lp-sidebar-cpl-nested .lp-sidebar-arrow{margin-left:auto;transition:transform .18s ease}
+.lp-sidebar-cpl-trigger .lp-sidebar-arrow.is-expanded,.lp-sidebar-cpl-nested .lp-sidebar-arrow.is-expanded{transform:rotate(180deg)}
+.lp-sidebar-cpl-submenu{display:grid;gap:5px;margin:0 0 7px 17px;padding:7px 0 5px 12px;border-left:1px solid #dce8dd}
+.lp-sidebar-cpl-nested{display:grid;gap:3px}
+.lp-sidebar-cpl-nested>button{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:#2a4532;text-align:left;cursor:pointer;font:inherit}
+.lp-sidebar-cpl-nested>button:hover,.lp-sidebar-cpl-nested>button[aria-expanded="true"]{background:#eef5ef}
+.lp-sidebar-cpl-nested>button strong{font-size:11px}
+.lp-sidebar-cpl-submenu>a,.lp-sidebar-cpl-nested>a{display:flex;align-items:center;min-height:36px;padding:7px 10px;border-radius:9px;color:#286344;text-decoration:none;font-size:11px}
+.lp-sidebar-cpl-submenu>a:hover,.lp-sidebar-cpl-nested>a:hover{background:#eef5ef}
