@@ -90,6 +90,12 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     }).sort((a,b) => String(a.course).localeCompare(String(b.course)) || Number(a.year_of_study)-Number(b.year_of_study) || Number(a.semester)-Number(b.semester) || String(a.unit_code).localeCompare(String(b.unit_code)))
   }, [catalogueUnits, resources, applied])
 
+  const availableCourses = useMemo(() => [...new Set(
+    [...catalogueUnits, ...resources]
+      .map(item => String(item.course || '').trim())
+      .filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b)), [catalogueUnits, resources])
+
   async function searchUnitVideos(unit) {
     const topic = (videoTopics[unitKey(unit)] || '').trim()
     // The Apps Script search works best with one natural-language query.
@@ -174,7 +180,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     <div className="academic-library-scope-switch" role="group" aria-label="Library scope"><button type="button" className={libraryMode==='my-class'?'is-active':''} onClick={()=>setLibraryMode('my-class')}>My class materials</button><button type="button" className={libraryMode==='all'?'is-active':''} onClick={()=>setLibraryMode('all')}>Explore all courses & years</button></div>
     <form className="academic-library-search" onSubmit={e => { e.preventDefault(); setApplied({ ...filters }) }}>
       <label className="academic-library-query"><Search size={18}/><input value={filters.search} onChange={e => setFilters(v => ({ ...v, search: e.target.value }))} placeholder="Search unit code, unit name, notes, course or topic…"/></label>
-      <label>Course<input value={filters.course} onChange={e => setFilters(v => ({ ...v, course: e.target.value }))} placeholder="Any course"/></label>
+      <label>Course<select value={filters.course} onChange={e => setFilters(v => ({ ...v, course: e.target.value }))}><option value="">All courses</option>{availableCourses.map(course => <option key={course} value={course}>{course}</option>)}</select></label>
       <label>Year<select value={filters.year} onChange={e => setFilters(v => ({ ...v, year: e.target.value }))}><option value="">All years</option>{[1,2,3,4,5,6].map(y => <option key={y} value={y}>Year {y}</option>)}</select></label>
       <label>Semester<select value={filters.semester} onChange={e => setFilters(v => ({ ...v, semester: e.target.value }))}><option value="">All semesters</option><option value="1">Semester 1</option><option value="2">Semester 2</option></select></label>
       <label>Resource type<select value={filters.category} onChange={e => setFilters(v => ({ ...v, category: e.target.value }))}><option value="">All types</option>{TYPES.map(t => <option key={t}>{t}</option>)}</select></label>
