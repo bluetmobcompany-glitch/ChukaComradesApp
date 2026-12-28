@@ -46,7 +46,7 @@ async function validSigningSecretSignature(rawBody: string, header: string, sign
     if (i < 0) continue;
     const key = part.slice(0, i).trim();
     const value = part.slice(i + 1).trim();
-    if (key === "t") { if (timestamp || !/^\\d+$/.test(value)) return false; timestamp = value; }
+if (key === "t") { if (timestamp || !/^\d+$/.test(value)) return false; timestamp = value; }
     else if (key === "v1") { const colon = value.indexOf(":"); if (colon > 0) signatures.push(value.slice(colon + 1)); }
   }
   if (!timestamp || !signatures.length || Math.abs(Math.floor(Date.now()/1000)-Number(timestamp))>300) return false;
