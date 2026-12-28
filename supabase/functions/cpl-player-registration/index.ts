@@ -38,7 +38,7 @@ Deno.serve(async(req:Request)=>{
    if(!/^\+?[0-9]{9,15}$/.test(phone.replace(/[\s()-]/g,'')))throw new Error('Enter a valid phone number.')
    const {data:season,error:seasonError}=await admin.from('cpl_seasons').select('id,name,status,is_current,registration_opens_on,registration_closes_on,player_registration_fee').eq('is_current',true).maybeSingle()
    if(seasonError)throw seasonError;if(!season||!['active','upcoming'].includes(season.status))throw new Error('Player registration is not open for the current season.')
-   const today=new Date().toISOString().slice(0,10)
+   const today=new Date(Date.now()+3*60*60*1000).toISOString().slice(0,10)
    if(season.registration_opens_on&&today<season.registration_opens_on)throw new Error('Player registration has not opened yet.')
    if(season.registration_closes_on&&today>season.registration_closes_on)throw new Error('Player registration is closed for this season.')
    const {data:team,error:teamError}=await admin.from('cpl_competition_teams').select('id,name,status,season_id').eq('id',teamId).eq('season_id',season.id).eq('status','active').maybeSingle()
