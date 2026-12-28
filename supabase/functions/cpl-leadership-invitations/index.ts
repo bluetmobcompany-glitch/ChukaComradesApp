@@ -85,7 +85,7 @@ Deno.serve(async(req:Request)=>{
     if(action==='accept'){
       const token=String(body.token||'')
       if(!/^[a-f0-9]{64}$/i.test(token))return response({error:'This invitation link is invalid.'},400)
-      const {data:invitation,error}=await admin.from('cpl_leadership_invitations').select('id,role,invited_contact_type,invited_contact,status,expires_at').eq('token_hash',await hashToken(token)).maybeSingle()
+      const {data:invitation,error}=await admin.from('cpl_leadership_invitations').select('id,role,invited_contact_type,invited_contact,team_id,status,expires_at').eq('token_hash',await hashToken(token)).maybeSingle()
       if(error)throw error
       if(!invitation||invitation.status!=='pending'||new Date(invitation.expires_at).getTime()<=Date.now())return response({error:'This invitation is invalid, expired, revoked, or already accepted.'},409)
       if(invitation.invited_contact_type==='email'){
@@ -93,7 +93,7 @@ Deno.serve(async(req:Request)=>{
       }else{
         if(!user.phone||normalizePhone(user.phone)!==invitation.invited_contact)return response({error:'Verify the exact phone number the Chairman invited.'},403)
       }
-      const {data:accepted,error:acceptError}=await admin.rpc('accept_cpl_leadership_invitation',{p_invitation_id:invitation.id,p_email:user.email,p_firebase_uid:user.uid})
+      const {data:accepted,error:acceptError}=await admin.rpc('accept_cpl_leadership_invitation',{p_invitation_id:invitation.id,p_email:user.email,p_firebase_uid:user.uid,p_team_id:invitation.team_id||null})
       if(acceptError)throw acceptError
       return response({success:true,role:accepted})
     }
@@ -103,6 +103,24 @@ Deno.serve(async(req:Request)=>{
       const {data,error}=await admin.from('cpl_league_profile').select('*').limit(1).maybeSingle()
       if(error)throw error
       return response({profile:data})
+    }
+    if(action==='profile:logo-upload'){
+      await chairman(user)
+      const contentType=String(body.content_type||'')
+      const allowed=['image/png','image/jpeg','image/webp']
+      if(!allowed.includes(contentType))return response({error:'Only PNG, JPG and WebP logos are allowed.'},400)
+      const encoded=String(body.base64||'')
+      if(!encoded||encoded.length>2800000)return response({error:'Logo must be 2 MB or smaller.'},400)
+      const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))
+      if(bytes.byteLength>2097152)return response({error:'Logo must be 2 MB or smaller.'},400)
+      const extension=contentType==='image/jpeg'?'jpg':contentType.split('/')[1]
+      const path='league/logo.'+extension
+      const {error:uploadError}=await admin.storage.from('cpl-assets').upload(path,bytes,{contentType,upsert:true,cacheControl:'3600'})
+      if(uploadError)throw uploadError
+      const {data:publicData}=admin.storage.from('cpl-assets').getPublicUrl(path)
+      const {error:saveError}=await admin.from('cpl_league_profile').update({logo_url:publicData.publicUrl,logo_path:path,updated_by_email:user.email,updated_at:new Date().toISOString()})
+      if(saveError)throw saveError
+      return response({logo_url:publicData.publicUrl,logo_path:path})
     }
     if(action==='profile:save'){
       await chairman(user)
@@ -114,7 +132,7 @@ Deno.serve(async(req:Request)=>{
         county:String(body.county||'').trim().slice(0,100),
         contact_email:String(body.contact_email||'').trim().toLowerCase().slice(0,160)||null,
         contact_phone:String(body.contact_phone||'').trim().slice(0,40)||null,
-        logo_url:String(body.logo_url||'').trim().slice(0,500)||null,
+        logo_url:String(body.logo_url||'').trim().slice(0,500)||null,logo_path:String(body.logo_path||'').trim().slice(0,300)||null,
         updated_by_email:user.email,updated_at:new Date().toISOString()
       }
       if(!values.league_name||!values.short_name)return response({error:'League name and short name are required.'},400)
@@ -134,7 +152,7 @@ Deno.serve(async(req:Request)=>{
     if(action==='seasons:create'||action==='seasons:update'){
       await chairman(user)
       const name=String(body.name||'').trim().slice(0,100)
-      const values={name,starts_on:body.starts_on||null,ends_on:body.ends_on||null,registration_opens_on:body.registration_opens_on||null,registration_closes_on:body.registration_closes_on||null,status:['draft','upcoming','active','completed'].includes(body.status)?body.status:'draft',is_current:body.is_current===true,updated_at:new Date().toISOString()}
+      const values={name,starts_on:body.starts_on||null,ends_on:body.ends_on||null,registration_opens_on:body.registration_opens_on||null,registration_closes_on:body.registration_closes_on||null,transfer_window_opens_on:body.transfer_window_opens_on||null,transfer_window_closes_on:body.transfer_window_closes_on||null,status:['draft','upcoming','active','completed'].includes(body.status)?body.status:'draft',is_current:body.is_current===true,updated_at:new Date().toISOString()}
       if(!name)return response({error:'Enter a season name.'},400)
       if(values.is_current)await admin.from('cpl_seasons').update({is_current:false}).neq('id',body.id||'00000000-0000-0000-0000-000000000000')
       const query=action==='seasons:create'?admin.from('cpl_seasons').insert({...values,created_by_email:user.email}):admin.from('cpl_seasons').update(values).eq('id',String(body.id||''))
@@ -159,11 +177,37 @@ Deno.serve(async(req:Request)=>{
       const name=String(body.name||'').trim().slice(0,120)
       const season_id=String(body.season_id||'')
       if(!name||!season_id||!['A','B'].includes(body.division))return response({error:'Team name, season and division are required.'},400)
-      const values={name,season_id,division:body.division,acronym:String(body.acronym||'').trim().slice(0,12)||null,home_ground:String(body.home_ground||'').trim().slice(0,160)||null,contact_name:String(body.contact_name||'').trim().slice(0,120)||null,contact_phone:String(body.contact_phone||'').trim().slice(0,40)||null,status:['pending','active','suspended','withdrawn'].includes(body.status)?body.status:'pending',updated_at:new Date().toISOString()}
+      const coach_email=normalizeEmail(String(body.coach_email||''))
+      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(coach_email))return response({error:'Enter the team coach email. This email will be used for the coach account setup.'},400)
+      const values={name,season_id,division:body.division,coach_email,acronym:String(body.acronym||'').trim().slice(0,12)||null,home_ground:String(body.home_ground||'').trim().slice(0,160)||null,contact_name:String(body.contact_name||'').trim().slice(0,120)||null,contact_phone:String(body.contact_phone||'').trim().slice(0,40)||null,status:['pending','active','suspended','withdrawn'].includes(body.status)?body.status:'pending',updated_at:new Date().toISOString()}
+      if(action==='teams:update'){
+        const {data:prior,error:priorError}=await admin.from('cpl_competition_teams').select('coach_email').eq('id',String(body.id||'')).maybeSingle()
+        if(priorError)throw priorError
+        if(prior?.coach_email&&normalizeEmail(prior.coach_email)!==coach_email){
+          const {error:deactivateError}=await admin.from('cpl_role_assignments').update({active:false}).eq('role','coach').eq('team_id',String(body.id||'')).ilike('email',prior.coach_email)
+          if(deactivateError)throw deactivateError
+        }
+      }
       const query=action==='teams:create'?admin.from('cpl_competition_teams').insert({...values,created_by_email:user.email}):admin.from('cpl_competition_teams').update(values).eq('id',String(body.id||''))
       const {data,error}=await query.select('*').single()
       if(error)throw error
       return response({team:data})
+    }
+    if(action==='coach-invite:create'){
+      await chairman(user)
+      const teamId=String(body.team_id||'')
+      const {data:team,error:teamError}=await admin.from('cpl_competition_teams').select('id,name,coach_email').eq('id',teamId).maybeSingle()
+      if(teamError)throw teamError
+      if(!team||!team.coach_email)return response({error:'Save a valid coach email on this team first.'},400)
+      const email=normalizeEmail(team.coach_email)
+      const {data:existing,error:existingError}=await admin.from('cpl_leadership_invitations').select('id').eq('role','coach').eq('team_id',team.id).eq('invited_contact',email).eq('status','pending').gt('expires_at',new Date().toISOString()).maybeSingle()
+      if(existingError)throw existingError
+      if(existing)return response({error:'A pending coach setup link already exists for this team and email.'},409)
+      const bytes=crypto.getRandomValues(new Uint8Array(32))
+      const token=[...bytes].map(x=>x.toString(16).padStart(2,'0')).join('')
+      const {data,error}=await admin.from('cpl_leadership_invitations').insert({role:'coach',invited_contact_type:'email',invited_contact:email,team_id:team.id,token_hash:await hashToken(token),invited_by_email:user.email}).select('id,expires_at').single()
+      if(error)throw error
+      return response({token,invitation:{id:data.id,role:'coach',team_name:team.name,invited_email:email,expires_at:data.expires_at}})
     }
     if(action==='teams:delete'){
       await chairman(user)
