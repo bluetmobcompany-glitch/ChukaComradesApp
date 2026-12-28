@@ -29,6 +29,11 @@ Deno.serve(async(req:Request)=>{
  let body:any;try{body=await req.json();}catch{return json({error:"Invalid request."},400);}
  const uid=claims.sub as string;
  const clean=(v:unknown,max:number)=>String(v??"").trim().slice(0,max);
+ const refundPolicy=clean(body.refund_policy,40)||"no_refunds";
+ const refundPercent=Number(body.refund_percent||50);
+ const refundDeadline=body.refund_deadline?new Date(body.refund_deadline):null;
+ const refundTerms=clean(body.refund_terms,1000);
+ if(!["no_refunds","full_before_deadline","partial","organiser_approval","custom"].includes(refundPolicy)||!Number.isInteger(refundPercent)||refundPercent<1||refundPercent>100||(body.refund_deadline&&(!refundDeadline||!Number.isFinite(refundDeadline.getTime()))) )return json({error:"Check the event refund policy settings."},400);
  const releaseInventory=async(ticketTypeId:string,count:number)=>{
   if(count<=0)return;
   const {data:type,error:lookupError}=await admin.from("event_ticket_types").select("quantity_sold").eq("id",ticketTypeId).single();
@@ -36,13 +41,12 @@ Deno.serve(async(req:Request)=>{
   const {error:updateError}=await admin.from("event_ticket_types").update({quantity_sold:Math.max(0,Number(type.quantity_sold)-count),updated_at:new Date().toISOString()}).eq("id",ticketTypeId);
   if(updateError)throw updateError;
  };
- const notifyTicketHolders=async(eventId:string,title:string,message:string)=>{
+ const notifyTicketHolders=async(eventId:string,title:string,message:string,announcementId=crypto.randomUUID())=>{
   const {data:rows,error}=await admin.from("event_tickets").select("holder_id").eq("event_id",eventId);
   if(error)throw error;
   const recipients=[...new Set((rows||[]).map((r:any)=>r.holder_id).filter((id:any)=>typeof id==="string"&&id.length>0))];
   if(!recipients.length)return 0;
-  const announcementId=crypto.randomUUID();
-  const {error:insertError}=await admin.from("event_notifications").insert(recipients.map(recipient_id=>({event_id:eventId,recipient_id,announcement_id:announcementId,title,body:message})));
+  const {error:insertError}=await admin.from("event_notifications").upsert(recipients.map(recipient_id=>({event_id:eventId,recipient_id,announcement_id:announcementId,title,body:message})),{onConflict:"announcement_id,recipient_id",ignoreDuplicates:true});
   if(insertError)throw insertError;
   return recipients.length;
  };
@@ -120,7 +124,7 @@ Deno.serve(async(req:Request)=>{
   if(policy==="custom"&&event.refund_terms)policyDescription+=": "+event.refund_terms;
   if(policy==="partial")policyDescription+=" ("+Math.min(99,Math.max(1,Number(event.refund_percent)||50))+"% of eligible unused paid orders)";
   const message="This event has been cancelled by the organiser. Refund policy: "+policyDescription+". If your booking qualifies for a refund, its status will appear in the organiser's refund records; Paystack processing times apply. Please do not purchase another ticket for this event.";
-  let notified=0;try{notified=await notifyTicketHolders(eventId,"Event cancelled: "+event.title,message);}catch{return json({success:true,event_status:"cancelled",refunds_submitted:refundsSubmitted,refunds_skipped:refundsSkipped,tickets_cancelled:ticketsCancelled,pending_orders_cancelled:pendingOrdersCancelled,notification_error:true,message:"Event cancelled. Some ticket-holder notifications could not be delivered; retry notification from the organiser workspace."},202);}
+  let notified=0;try{notified=await notifyTicketHolders(eventId,"Event cancelled: "+event.title,message,eventId);}catch{return json({success:true,event_status:"cancelled",refunds_submitted:refundsSubmitted,refunds_skipped:refundsSkipped,tickets_cancelled:ticketsCancelled,pending_orders_cancelled:pendingOrdersCancelled,notification_error:true,message:"Event cancelled. Some ticket-holder notifications could not be delivered; retry notification from the organiser workspace."},202);}
   return json({success:true,event_status:"cancelled",refund_policy:policy,refunds_submitted:refundsSubmitted,refunds_skipped:refundsSkipped,tickets_cancelled:ticketsCancelled,pending_orders_cancelled:pendingOrdersCancelled,manual_policy_orders:manualPolicyOrders,notified});
  }
  if(body.action==="send_event_update"){
@@ -168,7 +172,7 @@ Deno.serve(async(req:Request)=>{
  if(body.action==="create_event"){
   if(isFree&&(!secret||!claims.email))return json({error:"Paystack activation checkout requires a configured secret and an account email."},503);
   const slug=slugify(title)+"-"+crypto.randomUUID().slice(0,8);
-  const {data:event,error:eventError}=await admin.from("events").insert({owner_id:uid,organizer_type:organizerType,organizer_name:organizerName,title,slug,description,category,location_scope:scope,venue,starts_at:startDate.toISOString(),ends_at:endDate?.toISOString()||null,poster_url:posterUrl,ticket_price_kes:price,is_free:isFree,status:isFree?"pending_payment":"published"}).select("id,slug,status").single();
+  const {data:event,error:eventError}=await admin.from("events").insert({owner_id:uid,organizer_type:organizerType,organizer_name:organizerName,title,slug,description,category,location_scope:scope,venue,starts_at:startDate.toISOString(),ends_at:endDate?.toISOString()||null,poster_url:posterUrl,ticket_price_kes:price,is_free:isFree,refund_policy:refundPolicy,refund_percent:refundPercent,refund_deadline:refundDeadline?.toISOString()||null,refund_terms:refundTerms,status:isFree?"pending_payment":"published"}).select("id,slug,status").single();
   if(eventError||!event)return json({error:"Could not create this event. Please check the details and try again."},500);
   const {error:ticketTypeError}=await admin.from("event_ticket_types").insert({event_id:event.id,name:"General Admission",description:"Standard event entry",price_kes:price,quantity_total:ticketQuantity,is_default:true,is_active:true});
   if(ticketTypeError){await admin.from("events").delete().eq("id",event.id);return json({error:"Could not create the default event ticket type."},500);}
@@ -184,16 +188,20 @@ Deno.serve(async(req:Request)=>{
  }
  if(body.action==="update_event"){
   const eventId=clean(body.event_id,50);
-  const {data:existing,error:lookupError}=await admin.from("events").select("id,owner_id,status,is_free").eq("id",eventId).eq("owner_id",uid).maybeSingle();
+  const {data:existing,error:lookupError}=await admin.from("events").select("id,owner_id,status,is_free,starts_at,ends_at,venue").eq("id",eventId).eq("owner_id",uid).maybeSingle();
   if(lookupError||!existing)return json({error:"Event not found for this account."},404);
   if(!["published","draft"].includes(existing.status))return json({error:"This event cannot be edited while its status is "+existing.status+"."},409);
   if(existing.is_free!==isFree)return json({error:"Changing an event between free and paid is not available yet. Create a new listing instead."},400);
   const {data:defaultTicket}=await admin.from("event_ticket_types").select("id,price_kes,quantity_sold,quantity_reserved").eq("event_id",eventId).eq("is_default",true).maybeSingle();
   if(defaultTicket&&(Number(defaultTicket.quantity_sold)>0||Number(defaultTicket.quantity_reserved)>0)&&Number(defaultTicket.price_kes)!==price)return json({error:"The General Admission price cannot change after tickets have been sold or reserved."},409);
-  const {data:event,error:updateError}=await admin.from("events").update({organizer_type:organizerType,organizer_name:organizerName,title,description,category,location_scope:scope,venue,starts_at:startDate.toISOString(),ends_at:endDate?.toISOString()||null,poster_url:posterUrl,ticket_price_kes:price,updated_at:new Date().toISOString()}).eq("id",eventId).eq("owner_id",uid).select("id,slug,status").single();
+  const {data:event,error:updateError}=await admin.from("events").update({organizer_type:organizerType,organizer_name:organizerName,title,description,category,location_scope:scope,venue,starts_at:startDate.toISOString(),ends_at:endDate?.toISOString()||null,poster_url:posterUrl,ticket_price_kes:price,refund_policy:refundPolicy,refund_percent:refundPercent,refund_deadline:refundDeadline?.toISOString()||null,refund_terms:refundTerms,updated_at:new Date().toISOString()}).eq("id",eventId).eq("owner_id",uid).select("id,slug,status").single();
   if(updateError||!event)return json({error:"Could not update this event."},500);
   if(defaultTicket)await admin.from("event_ticket_types").update({price_kes:price,updated_at:new Date().toISOString()}).eq("id",defaultTicket.id);
-  return json({success:true,event,requires_payment:false});
+  const scheduleChanged=new Date(existing.starts_at).getTime()!==startDate.getTime()||new Date(existing.ends_at||0).getTime()!==(endDate?.getTime()||0)||existing.venue!==venue;
+  let notified=0;
+  if(scheduleChanged){try{notified=await notifyTicketHolders(eventId,"Event details changed: "+title,"The organiser has updated the event details.\nNew venue: "+venue+"\nNew start: "+startDate.toLocaleString("en-KE",{timeZone:"Africa/Nairobi"})+(endDate?"\nNew end: "+endDate.toLocaleString("en-KE",{timeZone:"Africa/Nairobi"}):"")+"\nPlease check your ticket wallet for the latest information.");}catch{return json({success:true,event,notified:0,notification_error:true,message:"Event details were saved, but some ticket-holder notifications could not be sent."},202);}}
+  return json({success:true,event,requires_payment:false,notified});
+
  }
  return json({error:"Unknown event organiser action."},400);
 });
