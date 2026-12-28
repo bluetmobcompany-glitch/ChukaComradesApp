@@ -27,3 +27,5 @@
 .cpl-photo-error,.cpl-photo-success{font-size:10px}
 .cpl-photo-error{color:#b33a3a}.cpl-photo-success{color:#287548}
 @media(max-width:520px){.cpl-profile-photo{width:68px;height:68px}.cpl-profile-photo-row{align-items:flex-start}}
+
+.cpl-nav-avatar{width:18px;height:18px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid #66798b}
