@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {ArrowLeft,CalendarDays,CheckCircle2,Edit3,ImagePlus,MapPin,Plus,Ticket,UploadCloud,X} from 'lucide-react'
+import {ArrowLeft,BellRing,CalendarDays,CheckCircle2,Edit3,ImagePlus,MapPin,Plus,Ticket,UploadCloud,X} from 'lucide-react'
 import {supabase,supabaseReady} from '../lib/supabase.js'
 import './EventsOrganizerPage.css'
 import EventsOrganizerTicketing from './EventsOrganizerTicketing.jsx'
@@ -18,6 +18,20 @@ export default function EventsOrganizerPage({user}){
  const set=(k,v)=>setForm(s=>({...s,[k]:v}))
  function create(){if(!user){setError('Sign in to Chuka Comrades before organising an event.');return}setEditing(null);setForm({...EMPTY,organizer_name:user.displayName||user.email?.split('@')[0]||''});setPoster(null);setOldPath('');setError('');setNotice('');setOpen(true)}
  function edit(e){setEditing(e);setForm({organizer_type:e.organizer_type,organizer_name:e.organizer_name,title:e.title,category:e.category,location_scope:e.location_scope,venue:e.venue,starts_at:localDate(e.starts_at),ends_at:localDate(e.ends_at),description:e.description||'',is_free:e.is_free,ticket_price_kes:e.is_free?'':String(e.ticket_price_kes||'')});setPoster(null);setOldPath(pathFromUrl(e.poster_url));setError('');setNotice('');setOpen(true)}
+ async function sendUpdate(event){
+  const title=window.prompt('Update title for ticket holders','Important event update');
+  if(title===null)return;
+  const message=window.prompt('Write the message ticket holders should receive');
+  if(message===null)return;
+  if(title.trim().length<3||message.trim().length<3){setError('Enter an update title and message of at least 3 characters.');return}
+  setSaving(true);setError('');setNotice('');
+  try{
+   const {data,error:invoke}=await supabase.functions.invoke('chuka-events-organizer',{body:{action:'send_event_update',event_id:event.id,title:title.trim(),message:message.trim()}});
+   if(invoke)throw invoke;
+   if(!data?.success)throw new Error(data?.error||'Could not send the event update.');
+   setNotice(data.recipient_count?`Update sent to ${data.recipient_count} ticket holder${data.recipient_count===1?'':'s'}.`:data.message||'No valid ticket holders to notify yet.');
+  }catch(e){setError(e.message||'Could not send the event update.')}finally{setSaving(false)}
+ }
  async function submit(e){e.preventDefault();if(!user||!supabaseReady||!supabase){setError('Sign in first to organise an event.');return}if(!form.starts_at||new Date(form.starts_at)<=new Date()){setError('Choose a future start date and time.');return}if(form.ends_at&&new Date(form.ends_at)<=new Date(form.starts_at)){setError('End time must be after start time.');return}if(!form.is_free&&Number(form.ticket_price_kes)<1){setError('Enter a valid ticket price.');return}
  setSaving(true);setError('');setNotice('');try{let poster_path=oldPath;if(poster){if(!['image/jpeg','image/png','image/webp'].includes(poster.type)||poster.size>5*1024*1024)throw new Error('Use a JPG, PNG or WEBP poster under 5 MB.');const ext=poster.type==='image/png'?'png':poster.type==='image/webp'?'webp':'jpg';poster_path=user.uid+'/events/'+crypto.randomUUID()+'.'+ext;const {error:up}=await supabase.storage.from('event-posters').upload(poster_path,poster,{cacheControl:'3600',contentType:poster.type,upsert:false});if(up)throw new Error('Poster upload failed: '+up.message)}
  const body={action:editing?'update_event':'create_event',event_id:editing?.id,...form,starts_at:new Date(form.starts_at).toISOString(),ends_at:form.ends_at?new Date(form.ends_at).toISOString():null,ticket_price_kes:form.is_free?0:Number(form.ticket_price_kes),poster_path}
@@ -28,7 +42,7 @@ export default function EventsOrganizerPage({user}){
  {error&&<p className="eow-alert error">{error}</p>}{notice&&<p className="eow-alert success"><CheckCircle2 size={16}/>{notice}</p>}
  {!user?<section className="eow-empty"><h2>Sign in to organise an event</h2><p>Students, clubs, businesses and external organisers can publish events.</p><a href="#/my-class">Go to sign in</a></section>:<>
  <div className="eow-toolbar"><div><small>ORGANISER DASHBOARD</small><h2>Your events</h2><p>Manage your public event listings.</p></div><button onClick={create}><Plus size={16}/> Create event</button></div><EventsOrganizerTicketing user={user} events={events} onNotice={setNotice} onError={setError}/>
- {loading?<div className="eow-empty">Loading your events…</div>:!events.length?<section className="eow-empty"><CalendarDays size={36}/><h3>No events yet</h3><p>Create your first campus or Chuka town event.</p><button onClick={create}><Plus size={16}/> Create event</button></section>:<div className="eow-list">{events.map(e=><article key={e.id} className="eow-card"><div className="eow-poster">{e.poster_url?<img src={e.poster_url} alt=""/>:<CalendarDays size={27}/>}</div><div className="eow-card-info"><span className={'eow-status '+e.status}>{e.status.replace('_',' ')}</span><h3>{e.title}</h3><p><MapPin size={13}/>{e.venue} · {new Date(e.starts_at).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})}</p><small>{e.organizer_name} · {e.category}</small></div><div className="eow-actions">{['published','draft'].includes(e.status)&&<button onClick={()=>edit(e)}><Edit3 size={14}/> Edit</button>}<a href={'#/events/reports?event_id='+encodeURIComponent(e.id)}>Sales & reports</a><a href={'#/events/checkin?event_id='+encodeURIComponent(e.id)}>Manage entry</a><a href={'#/events/'+encodeURIComponent(e.slug)}>View</a></div></article>)}</div>}
+ {loading?<div className="eow-empty">Loading your events…</div>:!events.length?<section className="eow-empty"><CalendarDays size={36}/><h3>No events yet</h3><p>Create your first campus or Chuka town event.</p><button onClick={create}><Plus size={16}/> Create event</button></section>:<div className="eow-list">{events.map(e=><article key={e.id} className="eow-card"><div className="eow-poster">{e.poster_url?<img src={e.poster_url} alt=""/>:<CalendarDays size={27}/>}</div><div className="eow-card-info"><span className={'eow-status '+e.status}>{e.status.replace('_',' ')}</span><h3>{e.title}</h3><p><MapPin size={13}/>{e.venue} · {new Date(e.starts_at).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})}</p><small>{e.organizer_name} · {e.category}</small></div><div className="eow-actions">{['published','draft'].includes(e.status)&&<button onClick={()=>edit(e)}><Edit3 size={14}/> Edit</button>}{e.status==='published'&&<button disabled={saving} onClick={()=>sendUpdate(e)}><BellRing size={14}/> Notify ticket holders</button>}<a href={'#/events/reports?event_id='+encodeURIComponent(e.id)}>Sales & reports</a><a href={'#/events/checkin?event_id='+encodeURIComponent(e.id)}>Manage entry</a><a href={'#/events/'+encodeURIComponent(e.slug)}>View</a></div></article>)}</div>}
  </>}
  </main>
  {open&&<div className="eow-backdrop" onClick={()=>!saving&&setOpen(false)}><section className="eow-modal" onClick={e=>e.stopPropagation()}><button className="eow-close" onClick={()=>setOpen(false)} disabled={saving}><X size={18}/></button><small>{editing?'UPDATE EVENT':'NEW PUBLIC LISTING'}</small><h2>{editing?'Edit your event':'Create an event'}</h2><p className="eow-intro">Events are public and do not need pre-publication admin approval.</p>
