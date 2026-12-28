@@ -8,7 +8,7 @@ const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,
 const admin=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}})
 const normalize=(s:string)=>s.trim()
 async function identity(req:Request){
- const token=(req.headers.get('authorization')||'').match(/^Bearer\\s+(.+)$/i)?.[1]
+ const token=(req.headers.get('authorization')||'').match(/^Bearer\s+(.+)$/i)?.[1]
  if(!token)throw new Error('Sign in to continue.')
  const {payload}=await jwtVerify(token,JWKS,{issuer:'https://securetoken.google.com/'+PROJECT,audience:PROJECT,algorithms:['RS256']})
  if(!payload.sub)throw new Error('Invalid account.')
@@ -35,7 +35,7 @@ Deno.serve(async(req:Request)=>{
    if(!user.verified||!user.email)throw new Error('Verify your email address before player registration.')
    const fullName=normalize(String(body.full_name||''));const phone=normalize(String(body.phone||''));const position=normalize(String(body.position||''));const teamId=String(body.team_id||'')
    if(fullName.length<3||fullName.length>100)throw new Error('Enter your full name.')
-   if(!/^\\+?[0-9]{9,15}$/.test(phone.replace(/[\\s()-]/g,'')))throw new Error('Enter a valid phone number.')
+   if(!/^\+?[0-9]{9,15}$/.test(phone.replace(/[\s()-]/g,'')))throw new Error('Enter a valid phone number.')
    const {data:season,error:seasonError}=await admin.from('cpl_seasons').select('id,name,status,is_current,registration_opens_on,registration_closes_on,player_registration_fee').eq('is_current',true).maybeSingle()
    if(seasonError)throw seasonError;if(!season||!['active','upcoming'].includes(season.status))throw new Error('Player registration is not open for the current season.')
    const today=new Date().toISOString().slice(0,10)
