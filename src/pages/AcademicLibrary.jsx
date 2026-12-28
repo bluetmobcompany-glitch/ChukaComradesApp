@@ -51,6 +51,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   const [videoLoadingUnit, setVideoLoadingUnit] = useState('')
   const [videoErrors, setVideoErrors] = useState({})
   const [activeVideo, setActiveVideo] = useState(null)
+  const [courseAutocompleteOpen, setCourseAutocompleteOpen] = useState(false)
 
   const load = useCallback(async () => {
     if (!supabase || !user) return
@@ -120,6 +121,16 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       .map(name => ({ name, level: 'In library data', faculty: '', campus: '', aliases: [] }))
     return [...CHUKA_PROGRAMMES, ...additionalDatabaseCourses]
   }, [catalogueUnits, resources, libraryMode])
+
+  const courseSuggestions = useMemo(() => {
+    const term = normaliseCourse(filters.course)
+    const searchable = availableCourses.map(programme => ({
+      ...programme,
+      searchText: normaliseCourse([programme.name, programme.level, programme.faculty, programme.campus, ...(programme.aliases || [])].join(' '))
+    }))
+    const matches = term ? searchable.filter(programme => programme.searchText.includes(term)) : searchable
+    return matches.slice(0, 10)
+  }, [availableCourses, filters.course])
 
   async function searchUnitVideos(unit) {
     const topic = (videoTopics[unitKey(unit)] || '').trim()
@@ -207,18 +218,32 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <label className="academic-library-query"><Search size={18}/><input value={filters.search} onChange={e => setFilters(v => ({ ...v, search: e.target.value }))} placeholder="Search unit code, unit name, notes, course or topic…"/></label>
       <label className="academic-library-course-filter">Course / programme
         <input
-          list="chuka-programme-options"
           value={filters.course}
-          onChange={e => setFilters(v => ({ ...v, course: e.target.value }))}
+          onFocus={() => setCourseAutocompleteOpen(true)}
+          onChange={e => { setFilters(v => ({ ...v, course: e.target.value })); setCourseAutocompleteOpen(true) }}
           placeholder={libraryMode === 'all' ? 'Type e.g. Engineering, Nursing…' : 'Search your class course…'}
           autoComplete="off"
           aria-label="Search and select a course or programme"
+          aria-expanded={courseAutocompleteOpen}
+          aria-controls="chuka-programme-suggestions"
+          role="combobox"
+          aria-autocomplete="list"
         />
-        <datalist id="chuka-programme-options">
-          {availableCourses.map(programme => (
-            <option key={programme.name} value={programme.name} label={[programme.level, programme.faculty, programme.campus].filter(Boolean).join(' · ')} />
-          ))}
-        </datalist>
+        {courseAutocompleteOpen && <div className="academic-library-autocomplete" id="chuka-programme-suggestions" role="listbox">
+          {courseSuggestions.length ? courseSuggestions.map(programme => (
+            <button
+              key={programme.name}
+              type="button"
+              role="option"
+              aria-selected={filters.course === programme.name}
+              onMouseDown={event => event.preventDefault()}
+              onClick={() => { setFilters(v => ({ ...v, course: programme.name })); setCourseAutocompleteOpen(false) }}
+            >
+              <strong>{programme.name}</strong>
+              <small>{[programme.level, programme.faculty, programme.campus].filter(Boolean).join(' · ')}</small>
+            </button>
+          )) : <p>No matching programmes found. Try another keyword.</p>}
+        </div>}
       </label>
       <label>Year<select value={filters.year} onChange={e => setFilters(v => ({ ...v, year: e.target.value }))}><option value="">All years</option>{[1,2,3,4,5,6].map(y => <option key={y} value={y}>Year {y}</option>)}</select></label>
       <label>Semester<select value={filters.semester} onChange={e => setFilters(v => ({ ...v, semester: e.target.value }))}><option value="">All semesters</option><option value="1">Semester 1</option><option value="2">Semester 2</option></select></label>
@@ -226,7 +251,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <div className="academic-library-search-actions"><button className="myclass-primary-btn">Search library</button><button className="myclass-secondary-btn" type="button" onClick={() => { setFilters(EMPTY); setApplied(EMPTY) }}>Clear</button></div>
     </form>
     {error && <div className="myclass-alert" role="alert">{error}</div>}
-    {libraryMode === 'all' && <p className="academic-library-catalogue-note">{selectedProgramme ? <><strong>{selectedProgramme.level}</strong> · {selectedProgramme.faculty} · Campus: {selectedProgramme.campus}</> : 'Search Chuka University programmes by name, qualification level, faculty or campus. Programme options remain visible even when no library resources have been uploaded.'}</p>}
+    {libraryMode === 'all' && <p className="academic-library-catalogue-note">{selectedProgramme ? <><strong>{selectedProgramme.level}</strong> · {selectedProgramme.faculty} · Campus: {selectedProgramme.campus}</> : `Browse all ${CHUKA_PROGRAMMES.length} programme entries from Chuka University's official 2026 listings. Search by programme name, qualification level, faculty or campus; entries remain visible even when no library resources have been uploaded.`}</p>}
     <div className="academic-library-results-heading"><strong>{loading ? 'Loading…' : groups.length + ' unit' + (groups.length === 1 ? '' : 's') + ' found'}</strong><small>{libraryMode==='my-class'?'All units in your current class':'Units/resources currently available for the selected programme'}</small></div>
     {loading ? <div className="myclass-loading">Loading academic units and resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No units found in this scope</h3><p>{libraryMode === 'all' ? (selectedProgramme ? 'This programme is in the Chuka programme catalogue, but no matching units or learning resources have been added to the library yet.' : 'No matching course units have been added to the library yet. Try another programme or keyword.') : 'Your class units will appear here once they are added by your class representative.'}</p></div> :
       <div className="academic-library-groups">{groups.map(g => <article className="academic-library-group" key={unitKey(g)}>
