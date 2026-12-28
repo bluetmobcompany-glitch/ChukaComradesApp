@@ -92,7 +92,6 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     })
     const term = applied.search.trim().toLowerCase()
     return [...map.values()].map(group => {
-      const courseMatches = !applied.course.trim() || group.course?.toLowerCase().includes(applied.course.trim().toLowerCase())
       const yearMatches = !applied.year || Number(group.year_of_study) === Number(applied.year)
       const semesterMatches = !applied.semester || Number(group.semester) === Number(applied.semester)
       const unitText = [group.unit_code, group.unit_name, group.course, group.faculty].join(' ').toLowerCase()
