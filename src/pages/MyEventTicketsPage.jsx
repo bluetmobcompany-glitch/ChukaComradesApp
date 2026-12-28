@@ -21,7 +21,9 @@ export default function MyEventTicketsPage({user}){
      history.replaceState({},document.title,location.pathname+'#/events/tickets')
     }catch(e){if(active)setError((e.message||'Could not confirm ticket payment.')+' Do not pay again; refresh this page shortly.')}
    }
-   const {data:updates}=await supabase.from('event_notifications').select('id,title,body,created_at,events(title)').eq('recipient_id',user.uid).order('created_at',{ascending:false}).limit(30);\n   if(active)setNotifications(updates||[]);\n   const {data,error:invoke}=await supabase.functions.invoke('chuka-events-ticketing',{body:{action:'my_tickets'}})
+   const {data:updates}=await supabase.from('event_notifications').select('id,title,body,created_at,events(title)').eq('recipient_id',user.uid).order('created_at',{ascending:false}).limit(30);
+   if(active)setNotifications(updates||[]);
+   const {data,error:invoke}=await supabase.functions.invoke('chuka-events-ticketing',{body:{action:'my_tickets'}})
    if(!active)return
    if(invoke)setError(invoke.message||'Could not load your tickets.')
    else if(data?.success)setTickets(data.tickets||[])
