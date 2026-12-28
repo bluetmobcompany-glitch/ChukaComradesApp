@@ -354,7 +354,6 @@ function App() {
                 </button>
                 {cplAccountOpen && <a href="#/cpl" onClick={closeSidebar}>Account details</a>}
               </div>
-              <a href="#/cpl" onClick={closeSidebar}>CPL Dashboard</a>
             </div>}
           </div> : <a key={href} href={href} onClick={closeSidebar}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
         </nav>
