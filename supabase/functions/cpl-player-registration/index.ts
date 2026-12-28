@@ -67,13 +67,13 @@ Deno.serve(async(req:Request)=>{
    const email=payerRole==='player'?user.email:profile?.email
    if(!email)throw new Error('A valid player email is required for payment checkout.')
    const {data:prior}=await admin.from('cpl_player_payments').select('id,status').eq('registration_id',registration.id).eq('status','pending').limit(1).maybeSingle()
-   if(prior)throw new Error('A checkout is already pending for this player. Return to the existing payment or contact the Treasurer before retrying.')
+   if(prior){const {data:existing}=await admin.from('cpl_player_payments').select('reference,authorization_url').eq('id',prior.id).maybeSingle();if(existing?.authorization_url)return json({success:true,authorization_url:existing.authorization_url,reference:existing.reference,resumed:true});throw new Error('A checkout is already pending. Refresh or contact the Treasurer before retrying.')}
    const amount=Number(registration.fee_kes);if(!Number.isInteger(amount)||amount<0)throw new Error('Invalid registration fee.')
    if(amount===0)return json({success:true,already_paid:true})
    const reference='CPL-PLAYER-'+crypto.randomUUID().replaceAll('-','')
    const {data:payment,error:paymentError}=await admin.from('cpl_player_payments').insert({registration_id:registration.id,player_uid:registration.player_uid,payer_uid:user.uid,payer_role: payerRole,amount_kes:amount,amount_subunits:amount*100,reference,status:'pending'}).select('id').single()
    if(paymentError)throw paymentError
-   const result=await fetch('https://api.paystack.co/transaction/initialize',{method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify({email,amount:amount*100,currency:'KES',reference,callback_url:'https://bluetmobcompany-glitch.github.io/ChukaComradesApp/?cpl_player_payment=1#/cpl/player',metadata:{purpose:'cpl_player_registration',player_uid:registration.player_uid,registration_id:registration.id,payer_uid:user.uid,payer_role:payerRole,team_id:registration.team_id,season_id:registration.season_id}})})
+   const result=await fetch('https://api.paystack.co/transaction/initialize',{method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify({email,amount:amount*100,currency:'KES',reference,callback_url:'https://bluetmobcompany-glitch.github.io/ChukaComradesApp/?cpl_player_payment=1#'+(payerRole==='coach'?'/cpl/coach/players':'/cpl/player'),metadata:{purpose:'cpl_player_registration',player_uid:registration.player_uid,registration_id:registration.id,payer_uid:user.uid,payer_role:payerRole,team_id:registration.team_id,season_id:registration.season_id}})})
    const data=await result.json().catch(()=>null)
    if(!result.ok||!data?.status||!data?.data?.authorization_url){await admin.from('cpl_player_payments').update({status:'failed'}).eq('id',payment.id);throw new Error(data?.message||'Could not start Paystack checkout.')}
    await admin.from('cpl_player_payments').update({authorization_url:data.data.authorization_url}).eq('id',payment.id)
