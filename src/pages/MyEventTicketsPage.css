@@ -6,3 +6,13 @@
 .met-updates article b{display:block;color:#14263a;font-size:14px}
 .met-updates article small{display:block;margin:4px 0 7px;color:#718096;font-size:11px}
 .met-updates article p{margin:0;color:#3f5267;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.met-ticket-qr.met-ticket-invalid,.met-ticket-qr.met-ticket-used{background:#f7f8fa;border:1px solid #e3e8ef}
+.met-ticket-qr.met-ticket-invalid strong{color:#a43e3a}
+.met-ticket-qr.met-ticket-used strong{color:#536b88}
+.met-ticket-qr.met-ticket-invalid span,.met-ticket-qr.met-ticket-used span{display:block;margin-top:5px;font-size:11px;line-height:1.5;color:#66758a}
+.met-ticket-status.cancelled{background:#fff0ef;color:#a43e3a}
+
+.met-refund-status{display:inline-flex;margin:7px 0 0;padding:5px 8px;border-radius:7px;background:#fff7e8;color:#91611c;font-size:10px;font-weight:800}
+.met-refund-status.processed{background:#eaf8ef;color:#267548}
+.met-refund-status.failed,.met-refund-status.needs-attention{background:#fff0ef;color:#a3433d}
