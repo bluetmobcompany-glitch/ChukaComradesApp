@@ -176,3 +176,20 @@ create policy library_content_chunks_service_role_all on private.library_content
 create policy library_review_queue_service_role_all on private.library_review_queue for all to service_role using(true) with check(true);
 create policy library_questions_service_role_all on private.library_questions for all to service_role using(true) with check(true);
 create policy library_processing_events_service_role_all on private.library_processing_events for all to service_role using(true) with check(true);
+
+-- Register the official discovery sources and the separate public-web provider.
+insert into private.library_sources
+ (source_key,source_name,source_type,trust_class,base_url,source_config,is_active)
+values
+ ('chuka_library_wordpress','Chuka University Library','university_library','official_university',
+  'https://library.chuka.ac.ke/wp-json/wp/v2/pages',
+  '{"connector":"wordpress_rest","discovery_endpoint":"https://library.chuka.ac.ke/wp-json/wp/v2/pages","metadata_only":true,"requires_human_review":true}'::jsonb,true),
+ ('chuka_university_dspace','Chuka University Institutional Repository','institutional_repository','academic_repository',
+  'https://repository.chuka.ac.ke/server/api',
+  '{"connector":"dspace_rest","discovery_endpoint":"https://repository.chuka.ac.ke/server/api/discover/search/objects","metadata_only":true,"requires_human_review":true}'::jsonb,true),
+ ('ddgs_public_web','Public Web Discovery (DDGS)','public_web','public_web',
+  'https://duckduckgo.com/',
+  '{"connector":"ddgs_text_search","metadata_only":true,"requires_human_review":true}'::jsonb,true)
+on conflict (source_key) do update set
+ source_name=excluded.source_name,source_type=excluded.source_type,trust_class=excluded.trust_class,
+ base_url=excluded.base_url,source_config=excluded.source_config,is_active=excluded.is_active,updated_at=now();
