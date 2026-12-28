@@ -52,7 +52,7 @@ Deno.serve(async(req:Request)=>{
  };
  if(body.action==="cancel_event"){
   const eventId=clean(body.event_id,50);
-  const {data:event,error:eventError}=await admin.from("events").select("id,title,owner_id,status,refund_policy,refund_deadline,refund_percent,refund_terms").eq("id",eventId).eq("owner_id",uid).maybeSingle();
+  const {data:event,error:eventError}=await admin.from("events").select("id,title,owner_id,status,starts_at,refund_policy,refund_deadline,refund_percent,refund_terms").eq("id",eventId).eq("owner_id",uid).maybeSingle();
   if(eventError||!event)return json({error:"Event not found for this organiser."},404);
   if(!["published","cancelled"].includes(event.status))return json({error:"Only published events can be cancelled or have cancellation processing retried."},409);
   if(event.status==="published"){
@@ -63,7 +63,7 @@ Deno.serve(async(req:Request)=>{
   if(ordersError)return json({error:"Event cancelled, but ticket orders need reconciliation. Retry cancellation processing from the organiser workspace."},500);
   let refundsSubmitted=0,refundsSkipped=0,ticketsCancelled=0,pendingOrdersCancelled=0,manualPolicyOrders=0;
   const policy=event.refund_policy||"no_refunds";
-  const deadlineOk=!event.refund_deadline||Date.now()<=new Date(event.refund_deadline).getTime();
+  const deadlineOk=Date.now()<=(event.refund_deadline?new Date(event.refund_deadline):new Date(event.starts_at)).getTime();
   for(const order of orders||[]){
    if(order.status==="pending"){
     const {error:e}=await admin.rpc("cancel_event_ticket_order",{p_reference:order.reference,p_status:"cancelled"});
