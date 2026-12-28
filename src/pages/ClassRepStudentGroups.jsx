@@ -125,12 +125,16 @@ export default function ClassRepStudentGroups({ supabase, user, scope }) {
       ...scope, name: arrangementName.trim(), activity_type: activityType,
       groups: draftGroups, created_by: user.uid
     }
-    const { data, error } = await supabase.from('class_rep_group_sets').insert(payload).select('*').single()
+    const existing = savedSets.find(item => item.id === selectedSetId)
+    const query = existing
+      ? supabase.from('class_rep_group_sets').update(payload).eq('id', existing.id)
+      : supabase.from('class_rep_group_sets').insert(payload)
+    const { data, error } = await query.select('*').single()
     setSaving(false)
     if (error) { setMessage(error.message); return }
-    setSavedSets(current => [data, ...current])
+    setSavedSets(current => existing ? current.map(item => item.id === data.id ? data : item) : [data, ...current])
     setSelectedSetId(data.id)
-    setMessage('Group arrangement saved. You can return to it and edit or export it later.')
+    setMessage(existing ? 'Saved arrangement updated.' : 'Group arrangement saved.')
   }
   function loadArrangement(item) {
     setSelectedSetId(item.id)
@@ -169,11 +173,12 @@ export default function ClassRepStudentGroups({ supabase, user, scope }) {
     {message && <p className="cr-manager-message" role="status">{message}</p>}
     {loading ? <p className="cr-manager-empty">Loading the class directory…</p> : <>
       <div className="cr-directory-toolbar"><label className="cr-directory-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search student name or registration number"/></label><div className="cr-export-actions"><button type="button" onClick={()=>exportDirectory('word')}><FileText size={16}/> Word</button><button type="button" onClick={()=>exportDirectory('csv')}><FileSpreadsheet size={16}/> CSV</button></div></div>
-      <div className="cr-directory-table-wrap"><table className="cr-directory-table"><thead><tr><th>Student name</th><th>Registration number</th></tr></thead><tbody>{filteredStudents.map(student=><tr key={student.id}><td>{student.full_name}</td><td>{student.registration_number}</td></tr>)}</tbody></table>{!filteredStudents.length&&<p className="cr-manager-empty">No students match this search.</p>}</div>
+      <div className="cr-directory-table-wrap"><table className="cr-directory-table"><thead><tr><th><input aria-label="Select all visible students" type="checkbox" checked={filteredStudents.length>0&&filteredStudents.every(student=>selectedIds.includes(student.id))} onChange={e=>setSelectedIds(current=>e.target.checked?[...new Set([...current,...filteredStudents.map(student=>student.id)])]:current.filter(id=>!filteredStudents.some(student=>student.id===id)))}/></th><th>Student name</th><th>Registration number</th></tr></thead><tbody>{filteredStudents.map(student=><tr key={student.id}><td><input type="checkbox" aria-label={`Select ${student.full_name}`} checked={selectedIds.includes(student.id)} onChange={()=>toggleStudent(student.id)}/></td><td>{student.full_name}</td><td>{student.registration_number}</td></tr>)}</tbody></table>{!filteredStudents.length&&<p className="cr-manager-empty">No students match this search.</p>}</div>
       <div className="cr-groups-section">
         <div className="cr-groups-title"><div><h3><Users size={18}/> Group arrangements</h3><p>Save multiple sets, for example CAT groups, practical groups or project teams.</p></div><span>{savedSets.length} saved</span></div>
         {savedSets.length>0&&<div className="cr-saved-arrangements">{savedSets.map(item=><button type="button" key={item.id} className={selectedSetId===item.id?'is-selected':''} onClick={()=>loadArrangement(item)}>{item.name}<small>{item.activity_type} · {(item.groups||[]).length} groups</small></button>)}</div>}
         <div className="cr-group-builder">
+          <div className="cr-builder-topline"><strong>{selectedSet ? 'Edit saved arrangement' : 'New arrangement'}</strong><button type="button" onClick={()=>{setSelectedSetId('');setArrangementName('');setActivityType('General');setDraftGroups([]);setSelectedIds([]);setMessage('Started a new group arrangement.')}}>New arrangement</button></div>
           <div className="cr-builder-fields"><label>Arrangement name<input value={arrangementName} onChange={e=>setArrangementName(e.target.value)} placeholder="e.g. CAT 1 Groups"/></label><label>Activity<select value={activityType} onChange={e=>setActivityType(e.target.value)}>{['General','CAT','Practical','Project','Discussion','Presentation','Other'].map(x=><option key={x}>{x}</option>)}</select></label></div>
           <div className="cr-generate-row"><label>Divide by<select value={groupMode} onChange={e=>setGroupMode(e.target.value)}><option value="groups">Number of groups</option><option value="size">Students per group</option></select></label><label>{groupMode==='groups'?'Number of groups':'Students per group'}<input type="number" min="1" max={students.length||1} value={groupMode==='groups'?groupCount:groupSize} onChange={e=>groupMode==='groups'?setGroupCount(e.target.value):setGroupSize(e.target.value)}/></label><button type="button" onClick={generateGroups}><Shuffle size={16}/> Generate groups</button></div>
           <div className="cr-manual-row"><label>Manual group name<input value={manualGroupName} onChange={e=>setManualGroupName(e.target.value)} placeholder="e.g. Project Team A"/></label><button type="button" onClick={createManualGroup} disabled={!selectedIds.length}><Plus size={16}/> Make group from selected ({selectedIds.length})</button><button type="button" className="cr-clear-selection" onClick={()=>setSelectedIds([])} disabled={!selectedIds.length}><X size={15}/> Clear selection</button></div>
