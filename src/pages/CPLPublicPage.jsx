@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, CalendarDays, ChevronRight, CirclePlay, Crown, Shield, Trophy, Users, UserRound, MapPin, Menu, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, CirclePlay, Crown, Shield, Trophy, Users, UserRound, MapPin, Menu, X } from 'lucide-react'
 import './CPLPublicPage.css'
 
 const divisions = [
@@ -15,6 +15,7 @@ export default function CPLPublicPage() {
 
   return <div className="cpl-public">
     <header className="cpl-public-header">
+      <a className="cpl-public-back" href="#home"><ArrowLeft size={16}/> Chuka Comrades</a>
       <a className="cpl-public-brand" href="#/cpl/public" aria-label="Chuka Premier League home">
         <span className="cpl-public-crest"><Trophy size={23}/></span>
         <span><b>CHUKA PREMIER LEAGUE</b><small>THE HOME OF CHUKA FOOTBALL</small></span>
