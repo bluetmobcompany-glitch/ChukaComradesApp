@@ -225,7 +225,7 @@ Deno.serve(async(req:Request)=>{
    return json(result);
   }
   if(body.action==="my_tickets"){
-   const {data:tickets,error}=await db.from("event_tickets").select("id,ticket_code,status,created_at,events!inner(id,title,venue,starts_at,poster_url),event_ticket_types(name,price_kes)").eq("holder_id",uid).order("created_at",{ascending:false});
+   const {data:tickets,error}=await db.from("event_tickets").select("id,ticket_code,status,created_at,events!inner(id,title,venue,starts_at,poster_url,status),event_ticket_types(name,price_kes)").eq("holder_id",uid).order("created_at",{ascending:false});
    if(error)return json({error:"Could not load your tickets."},500);
    return json({success:true,tickets:tickets||[]});
   }
