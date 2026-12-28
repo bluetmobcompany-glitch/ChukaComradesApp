@@ -524,14 +524,17 @@ export default function Soko({ user }: { user: User | null }) {
       <div className="soko-topbar-right"><span className="soko-location"><MapPin size={15}/> Chuka, Kenya</span><span className="soko-user-greeting">Hi, {user.displayName?.split(' ')[0] || 'Comrade'}</span><a href="#/my-class" className="soko-back-link"><ArrowRight size={16} className="soko-back-icon"/> Back to Chuka Comrades</a></div>
     </header>
 
-    <section className="soko-hero">
+    <section className="soko-hero soko-hero-card">
+      <div className="soko-hero-brandline">
+        <img src="https://bluetmobcompany-glitch.github.io/ChukaComradesApp/soko-logo.svg" alt="Chuka Soko shopping cart logo" />
+        <span>CHUKA SOKO</span>
+      </div>
       <div className="soko-hero-copy">
         <span className="soko-eyebrow"><span/> THE CHUKA CAMPUS MARKETPLACE</span>
         <h1>Find it. Connect.<br/><em>Get it done.</em></h1>
         <p>Buy, sell, request and discover what you need around the Chuka community.</p>
         <div className="soko-hero-points"><span><ShoppingBag size={16}/> Buy & sell</span><span><MessageCircle size={16}/> Connect on WhatsApp</span><span><ShieldCheck size={16}/> Chuka community</span></div>
       </div>
-      <div className="soko-hero-mark"><img src={`${BASE}soko-logo.svg`} alt="Chuka Soko shopping cart logo" /></div>
       <div className="soko-search"><Search size={19}/><input aria-label="Search marketplace" placeholder="Search products, services or requests..." value={query} onChange={event => setQuery(event.target.value)} /><button type="button" onClick={() => document.getElementById('soko-listings')?.scrollIntoView({ behavior: 'smooth' })}>Search</button></div>
     </section>
 
