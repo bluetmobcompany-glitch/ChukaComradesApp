@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
-from fastapi import FastAPI, HTTPException, Query
+import requests
+from fastapi import FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 from ddgs import DDGS
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI(
     title="Chuka Comrades Python API",
     description="Python services for Chuka Comrades.",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 _default_origins = [
@@ -38,7 +41,7 @@ app.add_middleware(
     ),
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "X-Library-Ingestion-Key"],
 )
 
 _CATALOGUE_PATH = Path(__file__).parent / "data" / "programmes.json"
@@ -61,31 +64,18 @@ def _load_programme_catalogue() -> dict[str, Any]:
 
 @app.get("/")
 async def root() -> dict[str, str]:
-    return {
-        "service": "chuka-comrades-python-api",
-        "status": "ok",
-        "docs": "/docs",
-    }
+    return {"service": "chuka-comrades-python-api", "status": "ok", "docs": "/docs"}
 
 
 @app.get("/health")
 @app.get("/api/v1/health")
 async def health() -> dict[str, str]:
-    return {
-        "status": "healthy",
-        "service": "chuka-comrades-python-api",
-        "version": app.version,
-    }
+    return {"status": "healthy", "service": "chuka-comrades-python-api", "version": app.version}
 
 
 @app.get("/api/v1/info")
 async def info() -> dict[str, str]:
-    return {
-        "name": app.title,
-        "version": app.version,
-        "runtime": "python",
-        "framework": "fastapi",
-    }
+    return {"name": app.title, "version": app.version, "runtime": "python", "framework": "fastapi"}
 
 
 @app.get("/api/v1/academic/programmes")
@@ -100,20 +90,14 @@ async def list_academic_programmes(
     """Search the university-wide programme catalogue, independently of uploaded resources."""
     catalogue = _load_programme_catalogue()
     programmes = catalogue["programmes"]
-    search_term = _normalise(q)
-    level_filter = _normalise(level)
-    faculty_filter = _normalise(faculty)
-    campus_filter = _normalise(campus)
-
+    search_term, level_filter = _normalise(q), _normalise(level)
+    faculty_filter, campus_filter = _normalise(faculty), _normalise(campus)
     matches = []
     for programme in programmes:
         aliases = programme.get("aliases") or []
         searchable = _normalise(" ".join([
-            programme.get("name", ""),
-            programme.get("level", ""),
-            programme.get("faculty", ""),
-            programme.get("campus", ""),
-            *aliases,
+            programme.get("name", ""), programme.get("level", ""),
+            programme.get("faculty", ""), programme.get("campus", ""), *aliases,
         ]))
         if search_term and search_term not in searchable:
             continue
@@ -124,13 +108,9 @@ async def list_academic_programmes(
         if campus_filter and campus_filter not in _normalise(programme.get("campus", "")):
             continue
         matches.append(programme)
-
     return {
-        "items": matches[offset:offset + limit],
-        "count": len(matches),
-        "total": len(matches),
-        "limit": limit,
-        "offset": offset,
+        "items": matches[offset:offset + limit], "count": len(matches), "total": len(matches),
+        "limit": limit, "offset": offset,
         "source": catalogue.get("source", "Chuka University programme catalogue"),
         "updated_at": catalogue.get("updated_at"),
     }
@@ -142,8 +122,7 @@ async def get_academic_programme(programme_name: str) -> dict[str, Any]:
     catalogue = _load_programme_catalogue()
     requested = _normalise(programme_name)
     for programme in catalogue["programmes"]:
-        candidates = [programme.get("name", ""), *(programme.get("aliases") or [])]
-        if any(_normalise(candidate) == requested for candidate in candidates):
+        if any(_normalise(candidate) == requested for candidate in [programme.get("name", ""), *(programme.get("aliases") or [])]):
             return programme
     raise HTTPException(status_code=404, detail="Programme not found in the current catalogue.")
 
@@ -160,43 +139,26 @@ def search_public_web(payload: WebSearchRequest) -> dict[str, Any]:
     try:
         results = list(DDGS().text(query, max_results=payload.max_results))
     except Exception as exc:
-        # Avoid returning provider internals or credentials to public clients.
-        raise HTTPException(
-            status_code=502,
-            detail="Public web search is temporarily unavailable. Please retry shortly.",
-        ) from exc
-
+        raise HTTPException(status_code=502, detail="Public web search is temporarily unavailable. Please retry shortly.") from exc
     items = []
     for result in results:
         if not isinstance(result, dict):
             continue
         href = result.get("href") or result.get("url")
         title = str(result.get("title") or "").strip()
-        if not href or not title:
-            continue
-        items.append({
-            "title": title[:500],
-            "url": str(href)[:2000],
-            "snippet": str(result.get("body") or result.get("snippet") or "")[:2000],
-            "source": "ddgs",
-            "verified": False,
-        })
-
+        if href and title:
+            items.append({
+                "title": title[:500], "url": str(href)[:2000],
+                "snippet": str(result.get("body") or result.get("snippet") or "")[:2000],
+                "source": "ddgs", "verified": False,
+            })
     return {
-        "query": query,
-        "provider": "ddgs",
-        "count": len(items),
-        "items": items,
+        "query": query, "provider": "ddgs", "count": len(items), "items": items,
         "notice": "Search results are discovery references. Verify source quality, relevance and reuse permissions before adding material to the Library.",
     }
 
 
-from discovery_connectors import (
-    discover_units,
-    search_library_pages,
-    search_past_papers,
-    search_research,
-)
+from discovery_connectors import discover_units, search_library_pages, search_past_papers, search_research
 
 
 class ChukaSourceSearchRequest(BaseModel):
@@ -228,3 +190,66 @@ def discover_chuka_research(payload: ChukaSourceSearchRequest) -> dict[str, Any]
 def discover_chuka_units(payload: ChukaSourceSearchRequest) -> dict[str, Any]:
     items = discover_units(payload.query.strip(), payload.limit)
     return {"provider": "chuka_university_dspace", "query": payload.query.strip(), "count": len(items), "items": items}
+
+
+class LibraryIngestionRequest(BaseModel):
+    provider: str = Field(pattern=r"^(chuka_library_wordpress|chuka_university_dspace|ddgs_public_web)$")
+    query: str = Field(default="", max_length=240)
+    items: list[dict[str, Any]] = Field(min_length=1, max_length=50)
+
+
+@app.post("/api/v1/library/ingest-discovery")
+def ingest_library_discovery(
+    payload: LibraryIngestionRequest,
+    ingestion_key: str | None = Header(default=None, alias="X-Library-Ingestion-Key"),
+) -> dict[str, Any]:
+    """Persist discovery metadata for review; this endpoint never downloads or publishes files."""
+    expected_key = os.getenv("LIBRARY_INGESTION_API_KEY", "")
+    supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
+    service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not expected_key or not supabase_url or not service_key:
+        raise HTTPException(status_code=503, detail="Library ingestion is not configured on this API.")
+    if not ingestion_key or not hmac.compare_digest(ingestion_key, expected_key):
+        raise HTTPException(status_code=401, detail="Invalid ingestion credentials.")
+
+    safe_items: list[dict[str, Any]] = []
+    for item in payload.items:
+        title = str(item.get("title") or "").strip()[:500]
+        url = str(item.get("url") or "").strip()[:2000]
+        parsed = urlparse(url)
+        if not title or parsed.scheme != "https" or not parsed.hostname:
+            continue
+        if payload.provider == "chuka_library_wordpress" and parsed.hostname.lower() != "library.chuka.ac.ke":
+            continue
+        if payload.provider == "chuka_university_dspace" and parsed.hostname.lower() != "repository.chuka.ac.ke":
+            continue
+        safe_items.append({
+            **item,
+            "title": title,
+            "url": url,
+            "snippet": str(item.get("snippet") or item.get("abstract") or "")[:2000],
+        })
+    if not safe_items:
+        raise HTTPException(status_code=422, detail="No valid HTTPS discovery results were supplied.")
+
+    try:
+        response = requests.post(
+            f"{supabase_url}/rest/v1/rpc/library_ingest_discovery_results",
+            headers={
+                "apikey": service_key,
+                "Authorization": f"Bearer {service_key}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            json={"p_source_key": payload.provider, "p_query": payload.query, "p_items": safe_items},
+            timeout=(5, 20),
+        )
+        if not response.ok:
+            raise HTTPException(status_code=502, detail="The Library database could not save these discovery results.")
+        result = response.json()
+    except requests.RequestException as exc:
+        raise HTTPException(status_code=502, detail="The Library database is temporarily unavailable.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=502, detail="The Library database returned an unreadable response.") from exc
+
+    return {"status": "saved_for_review", "result": result, "downloaded": 0, "published": 0}
