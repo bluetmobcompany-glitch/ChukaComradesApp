@@ -24,6 +24,7 @@ on:
       - style/chuka-city-match-comrades-design
       - feature/chuka-city-story-landing
       - feature/class-reminders-notifications-rebased
+      - feature/class-rep-student-directory-groups
   workflow_dispatch:
 
 permissions:
