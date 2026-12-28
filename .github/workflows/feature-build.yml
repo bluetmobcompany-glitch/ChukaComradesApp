@@ -25,6 +25,7 @@ on:
       - feature/chuka-city-story-landing
       - feature/class-reminders-notifications-rebased
       - feature/class-rep-student-directory-groups
+      - feature/my-class-dashboard-layout
   workflow_dispatch:
 
 permissions:
