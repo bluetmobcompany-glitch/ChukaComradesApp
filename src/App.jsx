@@ -352,7 +352,7 @@ function App() {
                 <button type="button" aria-expanded={cplAccountOpen} onClick={()=>setCplAccountOpen(open=>!open)}>
                   <strong>My Account</strong><ChevronDown className={'lp-sidebar-arrow'+(cplAccountOpen?' is-expanded':'')} size={14}/>
                 </button>
-                {cplAccountOpen && <a href="https://bluetmobcompany-glitch.github.io/ChukaPremierLeague/#/dashboard" onClick={closeSidebar}>Account details</a>}
+                {cplAccountOpen && <a href="https://bluetmobcompany-glitch.github.io/ChukaPremierLeague/#/dashboard?section=account" onClick={closeSidebar}>Account details</a>}
               </div>
             </div>}
           </div> : <a key={href} href={href} onClick={closeSidebar}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
