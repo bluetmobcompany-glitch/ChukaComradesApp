@@ -58,3 +58,4 @@ export const pythonApi = {
 }
 
 export default pythonApi
+\nexport const getPythonApiHealth = pythonApi.health\n
