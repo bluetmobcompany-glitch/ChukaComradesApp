@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Mail, Phone, ShieldCheck, Copy, RefreshCw, XCircle, Clock3, Users, Link2, Building2, Crown, Trophy, CalendarDays, CheckCircle2 } from 'lucide-react'
 import { supabase } from '../lib/supabase.js'
+import { auth } from '../lib/firebase.js'
+import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword, PhoneAuthProvider, RecaptchaVerifier, linkWithCredential } from 'firebase/auth'
 import './CPLLeagueSettings.css'
 
 const settingsTabs = [
