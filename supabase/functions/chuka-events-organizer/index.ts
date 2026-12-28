@@ -133,7 +133,7 @@ Deno.serve(async(req:Request)=>{
   let policyDescription=policy.replaceAll("_"," ");
   if(policy==="custom"&&event.refund_terms)policyDescription+=": "+event.refund_terms;
   if(policy==="partial")policyDescription+=" ("+Math.min(99,Math.max(1,Number(event.refund_percent)||50))+"% of eligible unused paid orders)";
-  const message="This event has been cancelled by the organiser. Refund policy: "+policyDescription+". If your booking qualifies for a refund, its status will appear in the organiser's refund records; Paystack processing times apply. Please do not purchase another ticket for this event.";
+  const message="This event has been cancelled by the organiser. Refund policy: "+policyDescription+". If your booking qualifies for a refund, track its status and amount in My Tickets. Paystack processing times apply. Please do not purchase another ticket for this event.";
   let notified=0;try{notified=await notifyTicketHolders(eventId,"Event cancelled: "+event.title,message,eventId);}catch{return json({success:true,event_status:"cancelled",refunds_submitted:refundsSubmitted,refunds_skipped:refundsSkipped,tickets_cancelled:ticketsCancelled,pending_orders_cancelled:pendingOrdersCancelled,notification_error:true,message:"Event cancelled. Some ticket-holder notifications could not be delivered; retry notification from the organiser workspace."},202);}
   return json({success:true,event_status:"cancelled",refund_policy:policy,refunds_submitted:refundsSubmitted,refunds_skipped:refundsSkipped,tickets_cancelled:ticketsCancelled,pending_orders_cancelled:pendingOrdersCancelled,manual_policy_orders:manualPolicyOrders,notified});
  }
