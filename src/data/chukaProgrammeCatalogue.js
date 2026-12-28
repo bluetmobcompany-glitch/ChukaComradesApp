@@ -246,6 +246,31 @@ const entries = [
   ["Doctor of Philosophy in Wildlife Management","Doctorate","Agriculture & Environment","Main"],
   ["Doctor of Philosophy in Zoology","Doctorate","Science & Technology","Main"],
   ["Doctor of Philosophy in Animal Science","Doctorate","Agriculture","Main"]
+
+  // Additional programme titles/variants appearing in the university's 2026 advert and updated handbook.
+  ["Certificate in Computer Literacy","Certificate","Science & Technology","Varies"],
+  ["Certificate in Bridging Mathematics, Biology, Chemistry and Physics","Certificate","Science & Technology","Varies"],
+  ["Diploma in Entrepreneurship and Enterprise Management","Diploma","Business Studies","All campuses"],
+  ["Diploma in Sales and Marketing","Diploma","Business Studies","All campuses",["Diploma in Sales & Marketing"]],
+  ["ATD Intermediate and Final","Diploma","Business Studies","All campuses",["ATD Intermediate","ATD Final"]],
+  ["Diploma in Animal Health and Production (Upgrading)","Diploma","Agriculture","Varies"],
+  ["Diploma in Education (ECDE)","Diploma","Education","Varies"],
+  ["Bachelor of Science in Animal Health and Production","Bachelor's Degree","Agriculture","Main"],
+  ["Bachelor of Arts in Kiswahili and Mass Communication","Bachelor's Degree","Humanities & Social Sciences","Varies"],
+  ["Bachelor of Science in Environmental Health","Bachelor's Degree","Nursing & Public Health","Main"],
+  ["Bachelor of Science in Instrumentation and Control Engineering","Bachelor's Degree","Science & Technology","Main"],
+  ["Bachelor of Library Information Studies","Bachelor's Degree","Humanities & Social Sciences","Varies"],
+  ["Doctor of Philosophy in Accounting","Doctorate","Business Studies","Main"],
+  ["Doctor of Philosophy in Agricultural Extension","Doctorate","Agriculture","Main"],
+  ["Doctor of Philosophy in Early Childhood Development and Education","Doctorate","Education","Main"],
+  ["Doctor of Philosophy in Finance","Doctorate","Business Studies","Main"],
+  ["Doctor of Philosophy in Microbiology and Biotechnology","Doctorate","Science & Technology","Main"],
+  ["Doctor of Philosophy in Nursing","Doctorate","Nursing & Public Health","Main"],
+  ["Doctor of Philosophy in Supply Chain Management","Doctorate","Business Studies","Main"],
+  ["Doctor of Philosophy in Medical Parasitology","Doctorate","Nursing & Public Health","Main"],
+  ["Doctor of Philosophy in History (with or without Political Science)","Doctorate","Humanities & Social Sciences","Main",["Ph.D. in History (+/- Political Science)"]],
+  ["Doctor of Philosophy in Animal Nutrition","Doctorate","Agriculture","Main"]
+
 ];
 const normalise = value => String(value || '').toLocaleLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
 const seen = new Set();
