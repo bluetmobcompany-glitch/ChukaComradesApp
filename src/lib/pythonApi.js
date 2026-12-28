@@ -3,7 +3,7 @@ const API_BASE_URL = (
   import.meta.env.VITE_CHUKA_PYTHON_API_URL ||
   import.meta.env.VITE_PYTHON_API_URL ||
   DEFAULT_API_URL
-).replace(/\\/+$/, '')
+).replace(/\/+$/, '')
 
 export class PythonApiError extends Error {
   constructor(message, status = 0, details = null) {
@@ -15,8 +15,8 @@ export class PythonApiError extends Error {
 }
 
 function buildUrl(path) {
-  const normalizedPath = String(path || '').replace(/^\\/+/, '')
-  return `${API_BASE_URL}/${normalizedPath}`
+  const normalizedPath = String(path || '').replace(/^\/+/, '')
+  return \`${API_BASE_URL}/${normalizedPath}\`
 }
 
 async function request(path, options = {}) {
@@ -51,7 +51,7 @@ async function request(path, options = {}) {
         ? payload.detail || payload.message || payload.error
         : payload
       throw new PythonApiError(
-        message || `Python API request failed (${response.status})`,
+        message || \`Python API request failed (\${response.status})\`,
         response.status,
         payload,
       )
