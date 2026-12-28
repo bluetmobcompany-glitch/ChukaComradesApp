@@ -29,6 +29,13 @@ Deno.serve(async(req:Request)=>{
  let body:any;try{body=await req.json();}catch{return json({error:"Invalid request."},400);}
  const uid=claims.sub as string;
  const clean=(v:unknown,max:number)=>String(v??"").trim().slice(0,max);
+ const releaseInventory=async(ticketTypeId:string,count:number)=>{
+  if(count<=0)return;
+  const {data:type,error:lookupError}=await admin.from("event_ticket_types").select("quantity_sold").eq("id",ticketTypeId).single();
+  if(lookupError||!type)throw lookupError||new Error("Ticket inventory record not found");
+  const {error:updateError}=await admin.from("event_ticket_types").update({quantity_sold:Math.max(0,Number(type.quantity_sold)-count),updated_at:new Date().toISOString()}).eq("id",ticketTypeId);
+  if(updateError)throw updateError;
+ };
  const notifyTicketHolders=async(eventId:string,title:string,message:string)=>{
   const {data:rows,error}=await admin.from("event_tickets").select("holder_id").eq("event_id",eventId);
   if(error)throw error;
@@ -62,7 +69,7 @@ Deno.serve(async(req:Request)=>{
    if(order.status==="free"){
     const {data:changed}=await admin.from("event_tickets").update({status:"cancelled"}).eq("order_id",order.id).eq("status","valid").select("id");
     const n=(changed||[]).length;
-    if(n){await admin.from("event_ticket_types").update({quantity_sold:admin.rpc?undefined:undefined}).eq("id",order.ticket_type_id);}
+    if(n)await releaseInventory(order.ticket_type_id,n);
     await admin.from("event_ticket_orders").update({status:"cancelled",updated_at:new Date().toISOString()}).eq("id",order.id).eq("status","free");
     ticketsCancelled+=n;continue;
    }
@@ -72,7 +79,7 @@ Deno.serve(async(req:Request)=>{
     if(policy==="no_refunds"||policy==="full_before_deadline"||policy==="partial"){
      const {data:changed}=await admin.from("event_tickets").update({status:"cancelled"}).eq("order_id",order.id).eq("status","valid").select("id");
      const n=(changed||[]).length;
-     if(n)await admin.from("event_ticket_types").update({quantity_sold:Math.max(0,Number((await admin.from("event_ticket_types").select("quantity_sold").eq("id",order.ticket_type_id).single()).data?.quantity_sold||0)-n),updated_at:new Date().toISOString()}).eq("id",order.ticket_type_id);
+     if(n)await releaseInventory(order.ticket_type_id,n);
      ticketsCancelled+=n;
     }
     refundsSkipped++;continue;
