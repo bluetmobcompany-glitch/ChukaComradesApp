@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2, Youtube, Play, ChevronDown, X } from 'lucide-react'
 import './academic-library.css'
 import { CHUKA_PROGRAMMES } from '../data/chukaProgrammeCatalogue'
+import pythonApi from '../lib/pythonApi'
 
 const TYPES = ['Notes', 'Past papers', 'CATs', 'Practicals']
 const EMPTY = { search: '', course: '', year: '', semester: '', category: '' }
@@ -34,6 +35,8 @@ function formatVideoViews(value) {
 
 export default function AcademicLibrary({ supabase, user, profile, units = [], isRep = false }) {
   const [catalogueUnits, setCatalogueUnits] = useState([])
+  const [programmeCatalogue, setProgrammeCatalogue] = useState(CHUKA_PROGRAMMES)
+  const [catalogueSource, setCatalogueSource] = useState('Local catalogue fallback')
   const [resources, setResources] = useState([])
   const [filters, setFilters] = useState(EMPTY)
   const [libraryMode, setLibraryMode] = useState('my-class')
@@ -63,19 +66,30 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
         unitQuery = unitQuery.eq('faculty', profile.faculty).eq('course', profile.course).eq('year_of_study', Number(profile.year_of_study)).eq('semester', Number(profile.semester))
         resourceQuery = resourceQuery.eq('faculty', profile.faculty).eq('course', profile.course).eq('year_of_study', Number(profile.year_of_study)).eq('semester', Number(profile.semester))
       }
-      const [unitResult, resourceResult] = await Promise.all([unitQuery, resourceQuery])
+      const [unitResult, resourceResult, programmeResult] = await Promise.all([
+        unitQuery,
+        resourceQuery,
+        pythonApi.academic.programmes({ limit: 1000 }).catch(() => null),
+      ])
       if (unitResult.error) throw unitResult.error
       if (resourceResult.error) throw resourceResult.error
       setCatalogueUnits(unitResult.data || [])
       setResources(resourceResult.data || [])
+      if (Array.isArray(programmeResult?.items) && programmeResult.items.length) {
+        setProgrammeCatalogue(programmeResult.items)
+        setCatalogueSource(programmeResult.source || 'Chuka University programme catalogue')
+      } else {
+        setProgrammeCatalogue(CHUKA_PROGRAMMES)
+        setCatalogueSource('Cached catalogue fallback')
+      }
     } catch (err) { setError(err?.message || 'Could not load the academic catalogue.') }
     finally { setLoading(false) }
   }, [supabase, user, profile, libraryMode])
   useEffect(() => { load() }, [load])
 
   const selectedProgramme = useMemo(
-    () => CHUKA_PROGRAMMES.find(programme => programme.name === applied.course) || null,
-    [applied.course]
+    () => programmeCatalogue.find(programme => programme.name === applied.course) || null,
+    [applied.course, programmeCatalogue]
   )
 
   const groups = useMemo(() => {
@@ -115,12 +129,12 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
         .filter(Boolean)
     )].sort((a, b) => a.localeCompare(b))
     if (libraryMode !== 'all') return databaseCourses.map(name => ({ name, level: 'Current class', faculty: '', campus: '', aliases: [] }))
-    const knownNames = new Set(CHUKA_PROGRAMMES.map(programme => normaliseCourse(programme.name)))
+    const knownNames = new Set(programmeCatalogue.map(programme => normaliseCourse(programme.name)))
     const additionalDatabaseCourses = databaseCourses
       .filter(name => !knownNames.has(normaliseCourse(name)))
       .map(name => ({ name, level: 'In library data', faculty: '', campus: '', aliases: [] }))
-    return [...CHUKA_PROGRAMMES, ...additionalDatabaseCourses]
-  }, [catalogueUnits, resources, libraryMode])
+    return [...programmeCatalogue, ...additionalDatabaseCourses]
+  }, [catalogueUnits, resources, libraryMode, programmeCatalogue])
 
   const courseSuggestions = useMemo(() => {
     const term = normaliseCourse(filters.course)
@@ -252,7 +266,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <div className="academic-library-search-actions"><button className="myclass-primary-btn">Search library</button><button className="myclass-secondary-btn" type="button" onClick={() => { setFilters(EMPTY); setApplied(EMPTY) }}>Clear</button></div>
     </form>
     {error && <div className="myclass-alert" role="alert">{error}</div>}
-    {libraryMode === 'all' && <p className="academic-library-catalogue-note">{selectedProgramme ? <><strong>{selectedProgramme.level}</strong> · {selectedProgramme.faculty} · Campus: {selectedProgramme.campus}</> : `Browse all ${CHUKA_PROGRAMMES.length} programme entries from Chuka University's official 2026 listings. Search by programme name, qualification level, faculty or campus; entries remain visible even when no library resources have been uploaded.`}</p>}
+    {libraryMode === 'all' && <p className="academic-library-catalogue-note">{selectedProgramme ? <><strong>{selectedProgramme.level}</strong> · {selectedProgramme.faculty} · Campus: {selectedProgramme.campus}</> : `Browse all ${programmeCatalogue.length} programme entries from the university catalogue (${catalogueSource}). Search by programme name, qualification level, faculty or campus; entries remain visible even when no library resources have been uploaded.`}</p>}
     <div className="academic-library-results-heading"><strong>{loading ? 'Loading…' : groups.length + ' unit' + (groups.length === 1 ? '' : 's') + ' found'}</strong><small>{libraryMode==='my-class'?'All units in your current class':'Units/resources currently available for the selected programme'}</small></div>
     {loading ? <div className="myclass-loading">Loading academic units and resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No units found in this scope</h3><p>{libraryMode === 'all' ? (selectedProgramme ? 'This programme is in the Chuka programme catalogue, but no matching units or learning resources have been added to the library yet.' : 'No matching course units have been added to the library yet. Try another programme or keyword.') : 'Your class units will appear here once they are added by your class representative.'}</p></div> :
       <div className="academic-library-groups">{groups.map(g => <article className="academic-library-group" key={unitKey(g)}>
