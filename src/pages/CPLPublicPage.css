@@ -139,3 +139,36 @@
  .cpl-public-brand{gap:7px}.cpl-public-crest{width:34px;height:34px}.cpl-public-brand b{font-size:8px}
  .cpl-public-hero h1{font-size:35px}.cpl-public-community-cards{grid-template-columns:1fr}
 }
+
+/* Consistent rounded surfaces and clearer page grouping */
+.cpl-public main{display:flex;flex-direction:column;gap:18px}
+.cpl-public-hero{border-radius:26px}
+.cpl-public-strip{border-radius:20px;padding:21px 22px}
+.cpl-public-section.cpl-public-divisions,
+.cpl-public-section.cpl-public-community{
+  background:#fff;
+  border:1px solid #e8ecf3;
+  border-radius:22px;
+  padding:30px;
+  box-shadow:0 5px 20px #12264e08;
+}
+.cpl-public-section-heading{align-items:center}
+.cpl-public-division-card{border-radius:20px}
+.cpl-public-cup{margin:0;border-radius:22px;padding:26px 30px}
+.cpl-public-community{padding-bottom:30px!important}
+.cpl-public-community-cards article{border-radius:18px}
+.cpl-public-login,.cpl-public-signup,.cpl-public-hero-actions button,
+.cpl-public-community-copy button{border-radius:12px}
+.cpl-public-footer{margin-top:0}
+.cpl-public-modal{border-radius:22px}
+
+@media(max-width:700px){
+  .cpl-public main{gap:13px}
+  .cpl-public-hero{border-radius:21px}
+  .cpl-public-strip{border-radius:17px}
+  .cpl-public-section.cpl-public-divisions,
+  .cpl-public-section.cpl-public-community{padding:21px 17px;border-radius:19px}
+  .cpl-public-cup{border-radius:19px;padding:19px}
+  .cpl-public-community{padding-bottom:21px!important}
+  .cpl-public-division-card{border-radius:17px}
+}
