@@ -148,6 +148,54 @@ Deno.serve(async(req:Request)=>{
    const {data:tickets}=await db.from("event_tickets").select("ticket_code,status").eq("order_id",order.id);
    return json({success:true,...done,tickets:tickets||[]});
   }
+  if(body.action==="event_report"){
+   const eventId=clean(body.event_id,50);
+   const {data:event,error:eventError}=await db.from("events").select("id,title,slug,venue,starts_at,status,is_free,ticket_price_kes,views_count").eq("id",eventId).eq("owner_id",uid).maybeSingle();
+   if(eventError||!event)return json({error:"Event not found for this organiser account."},404);
+   const {data:orders,error:ordersError}=await db.from("event_ticket_orders").select("id,reference,buyer_name,buyer_email,quantity,amount_subunits,currency,status,created_at,event_ticket_types(name,price_kes),event_tickets(id,ticket_code,status,created_at)").eq("event_id",eventId).in("status",["paid","free","refund_pending","refunded"]).order("created_at",{ascending:false});
+   if(ordersError)return json({error:"Could not load event sales."},500);
+   const {data:refunds,error:refundError}=await db.from("event_ticket_refunds").select("id,order_id,order_reference,refund_reference,amount_subunits,currency,status,reason,created_at,processed_at").eq("event_id",eventId).order("created_at",{ascending:false});
+   if(refundError)return json({error:"Could not load event refunds."},500);
+   return json({success:true,event,orders:orders||[],refunds:refunds||[]});
+  }
+  if(body.action==="request_refund"){
+   const orderId=clean(body.order_id,50),reason=clean(body.reason,300);
+   const {data:order,error:orderError}=await db.from("event_ticket_orders").select("id,event_id,reference,buyer_name,buyer_email,quantity,amount_subunits,currency,status,paystack_transaction_id").eq("id",orderId).maybeSingle();
+   if(orderError||!order)return json({error:"Ticket order not found."},404);
+   const {data:event}=await db.from("events").select("id,title,owner_id").eq("id",order.event_id).eq("owner_id",uid).maybeSingle();
+   if(!event)return json({error:"You cannot refund an order for an event you do not manage."},403);
+   if(order.status!=="paid"||!order.paystack_transaction_id)return json({error:"Only completed paid orders can be refunded."},409);
+   const {data:tickets,error:ticketsError}=await db.from("event_tickets").select("id,status").eq("order_id",order.id);
+   if(ticketsError)throw ticketsError;
+   if(!tickets||tickets.length!==order.quantity||tickets.some((t:any)=>t.status!=="valid"))return json({error:"A refund is only available when every ticket in this order is unused and has not been checked in."},409);
+   const {data:existing}=await db.from("event_ticket_refunds").select("id,status,refund_reference").eq("order_id",order.id).maybeSingle();
+   if(existing)return json({success:true,already_requested:true,refund:existing});
+   const refundReference="CHUKAREF-"+crypto.randomUUID().replaceAll("-","");
+   const {data:refund,error:insertError}=await db.from("event_ticket_refunds").insert({order_id:order.id,event_id:event.id,order_reference:order.reference,refund_reference:refundReference,amount_subunits:order.amount_subunits,currency:order.currency,status:"initiating",reason,requested_by:uid}).select("*").single();
+   if(insertError||!refund)return json({error:"Could not create the refund record. No refund was sent."},500);
+   try{
+    const result=await paystack("/refund",{method:"POST",body:JSON.stringify({transaction:order.paystack_transaction_id,reference:refundReference,customer_note:"Refund for Chuka Comrades event ticket order "+order.reference,merchant_note:"Organiser-approved full ticket order refund: "+reason})});
+    const status=String(result.status||"pending");
+    const {data:updated,error:updateError}=await db.rpc("complete_event_ticket_refund",{p_order_reference:order.reference,p_status:status,p_paystack_refund_id:result.id==null?null:String(result.id)});
+    if(updateError)throw updateError;
+    return json({success:true,refund:{...refund,status,refund_id:result.id},order_status:updated?.order_status});
+   }catch(e){
+    return json({error:"Paystack did not return a final response. The refund request is saved and must be checked before retrying.",refund_reference:refundReference,needs_status_check:true},202);
+   }
+  }
+  if(body.action==="sync_refund"){
+   const refundReference=clean(body.refund_reference,64);
+   const {data:refund}=await db.from("event_ticket_refunds").select("order_reference,refund_reference,event_id").eq("refund_reference",refundReference).maybeSingle();
+   if(!refund)return json({error:"Refund record not found."},404);
+   const {data:event}=await db.from("events").select("id").eq("id",refund.event_id).eq("owner_id",uid).maybeSingle();
+   if(!event)return json({error:"You cannot view this refund."},403);
+   const found=await paystack("/refund?reference="+encodeURIComponent(refundReference));
+   const item=Array.isArray(found)?found[0]:null;
+   if(!item)return json({error:"Paystack has not returned this refund yet. Check again shortly."},409);
+   const {data:updated,error:updateError}=await db.rpc("complete_event_ticket_refund",{p_order_reference:refund.order_reference,p_status:String(item.status||"pending"),p_paystack_refund_id:item.id==null?null:String(item.id)});
+   if(updateError)throw updateError;
+   return json({success:true,refund:{...refund,status:item.status,refund_id:item.id},order_status:updated?.order_status});
+  }
   if(body.action==="event_attendees"){
    const eventId=clean(body.event_id,50);
    const {data:event,error:eventError}=await db.from("events").select("id,title,slug,venue,starts_at,status").eq("id",eventId).eq("owner_id",uid).maybeSingle();
