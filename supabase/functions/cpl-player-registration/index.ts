@@ -51,6 +51,7 @@ Deno.serve(async(req:Request)=>{
    return json({success:true,registration_id:registration.id,fee_kes:fee,season:season.name,team:team.name})
   }
   if(action==='initialize_payment'){
+   if(!user.verified)throw new Error('Verify your email address before making a CPL player payment.')
    const secret=Deno.env.get('PAYSTACK_SECRET_KEY');if(!secret)throw new Error('Paystack is not configured on CPL payments.')
    const registrationId=String(body.registration_id||'')
    const {data:registration,error}=await admin.from('cpl_player_season_registrations').select('id,player_uid,season_id,team_id,fee_kes,status,cpl_competition_teams!inner(id,name)').eq('id',registrationId).maybeSingle()
@@ -98,6 +99,7 @@ Deno.serve(async(req:Request)=>{
    return json({success:true,...result})
   }
   if(action==='coach_players'){
+   if(!user.verified)throw new Error('A verified Coach account is required.')
    const {data:assignment,error}=await admin.from('cpl_role_assignments').select('team_id').eq('firebase_uid',user.uid).eq('role','coach').eq('active',true).maybeSingle()
    if(error)throw error;if(!assignment?.team_id)throw new Error('No active club is assigned to this Coach account.')
    const {data:players,error:playersError}=await admin.from('cpl_player_season_registrations').select('id,player_uid,fee_kes,status,registered_at,cpl_player_profiles!inner(full_name,email,phone),cpl_seasons!inner(name,is_current)').eq('team_id',assignment.team_id).eq('cpl_seasons.is_current',true).order('registered_at',{ascending:false})
