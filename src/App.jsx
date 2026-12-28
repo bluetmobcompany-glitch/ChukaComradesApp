@@ -18,6 +18,7 @@ import EventsOrganizerCheckinPage from './pages/EventsOrganizerCheckinPage.jsx'
 import EventsOrganizerReportsPage from './pages/EventsOrganizerReportsPage.jsx'
 import MyClassPage from './pages/MyClassPage.jsx'
 import CPLChairmanDashboard from './pages/CPLChairmanDashboard.jsx'
+import CPLPublicPage from './pages/CPLPublicPage.jsx'
 import { CPLInvitationPage } from './pages/CPLLeagueSettings.jsx'
 import { CPLChairmanTransferPage } from './pages/CPLLeagueOperations.jsx'
 import ChukaCityPage from './pages/ChukaCityPage.jsx'
@@ -180,6 +181,7 @@ function App() {
   }, [user])
 
   if (legalRoute.startsWith('#/cpl/invite/')) return <CPLInvitationPage user={user} />
+  if (legalRoute === '#/cpl/public') return <CPLPublicPage />
   if (legalRoute.startsWith('#/cpl/transfer/')) return <CPLChairmanTransferPage user={user} />
   if (legalRoute === '#/cpl') return <CPLChairmanDashboard user={user} />
   if (legalRoute === '#/landlord' || legalRoute === '#landlord-benefits' || legalRoute === '#landlord-process') return <LandlordWelcomePage />
@@ -289,7 +291,7 @@ function App() {
     { label:'Chuka Chat', href:'#/chat', Icon:MessageCircle, detail:'Connect with comrades' },
     { label:'Events', href:'#/events', Icon:CalendarDays, detail:'Campus happenings and meetups' },
     { label:'Clubs', href:'#/clubs', Icon:UsersRound, detail:'Student clubs and societies' },
-    { label:'CPL', href:'https://bluetmobcompany-glitch.github.io/ChukaPremierLeague/', Icon:Trophy, detail:'Campus league' }
+    { label:'CPL', href:'#/cpl/public', Icon:Trophy, detail:'Campus league' }
   ]
 
   return (
@@ -346,13 +348,13 @@ function App() {
                 <button type="button" aria-expanded={cplPublicOpen} onClick={()=>setCplPublicOpen(open=>!open)}>
                   <strong>Public Page</strong><ChevronDown className={'lp-sidebar-arrow'+(cplPublicOpen?' is-expanded':'')} size={14}/>
                 </button>
-                {cplPublicOpen && <a href="https://bluetmobcompany-glitch.github.io/ChukaPremierLeague/" onClick={closeSidebar}>View public page</a>}
+                {cplPublicOpen && <a href="#/cpl/public" onClick={closeSidebar}>View public page</a>}
               </div>
               <div className="lp-sidebar-cpl-nested">
                 <button type="button" aria-expanded={cplAccountOpen} onClick={()=>setCplAccountOpen(open=>!open)}>
                   <strong>My Account</strong><ChevronDown className={'lp-sidebar-arrow'+(cplAccountOpen?' is-expanded':'')} size={14}/>
                 </button>
-                {cplAccountOpen && <a href="https://bluetmobcompany-glitch.github.io/ChukaPremierLeague/#/dashboard?section=account" onClick={closeSidebar}>Account details</a>}
+                {cplAccountOpen && <a href="#/cpl" onClick={closeSidebar}>Account details</a>}
               </div>
             </div>}
           </div> : <a key={href} href={href} onClick={closeSidebar}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
