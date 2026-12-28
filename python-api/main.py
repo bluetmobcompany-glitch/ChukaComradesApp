@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
+from pydantic import BaseModel, Field
+from ddgs import DDGS
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
@@ -30,6 +32,10 @@ _allowed_origins = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_allowed_origins,
+    allow_origin_regex=os.getenv(
+        "CHUKA_FRONTEND_ORIGIN_REGEX",
+        r"^https://chuka-comrades-app(?:-[a-z0-9-]+)?-bluetmobcompany-5733\.vercel\.app$",
+    ),
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
@@ -140,3 +146,46 @@ async def get_academic_programme(programme_name: str) -> dict[str, Any]:
         if any(_normalise(candidate) == requested for candidate in candidates):
             return programme
     raise HTTPException(status_code=404, detail="Programme not found in the current catalogue.")
+
+
+class WebSearchRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=240)
+    max_results: int = Field(default=8, ge=1, le=10)
+
+
+@app.post("/api/v1/discovery/web-search")
+def search_public_web(payload: WebSearchRequest) -> dict[str, Any]:
+    """Search the public web for discovery; results are unverified references, not Library documents."""
+    query = " ".join(payload.query.split())
+    try:
+        results = list(DDGS().text(query, max_results=payload.max_results))
+    except Exception as exc:
+        # Avoid returning provider internals or credentials to public clients.
+        raise HTTPException(
+            status_code=502,
+            detail="Public web search is temporarily unavailable. Please retry shortly.",
+        ) from exc
+
+    items = []
+    for result in results:
+        if not isinstance(result, dict):
+            continue
+        href = result.get("href") or result.get("url")
+        title = str(result.get("title") or "").strip()
+        if not href or not title:
+            continue
+        items.append({
+            "title": title[:500],
+            "url": str(href)[:2000],
+            "snippet": str(result.get("body") or result.get("snippet") or "")[:2000],
+            "source": "ddgs",
+            "verified": False,
+        })
+
+    return {
+        "query": query,
+        "provider": "ddgs",
+        "count": len(items),
+        "items": items,
+        "notice": "Search results are discovery references. Verify source quality, relevance and reuse permissions before adding material to the Library.",
+    }

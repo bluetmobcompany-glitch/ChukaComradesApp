@@ -92,6 +92,13 @@ export const pythonApi = {
       return request('/api/v1/academic/programmes' + (suffix ? '?' + suffix : ''))
     },
   },
+  discovery: {
+    webSearch: (query, maxResults = 8, options = {}) => request('/api/v1/discovery/web-search', {
+      ...options,
+      method: 'POST',
+      body: { query, max_results: maxResults },
+    }),
+  },
 }
 
 export const getPythonApiHealth = pythonApi.health
