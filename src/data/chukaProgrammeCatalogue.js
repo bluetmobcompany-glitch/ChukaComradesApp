@@ -245,7 +245,7 @@ const entries = [
   ["Doctor of Philosophy in Tourism Management","Doctorate","Business & Hospitality","Main"],
   ["Doctor of Philosophy in Wildlife Management","Doctorate","Agriculture & Environment","Main"],
   ["Doctor of Philosophy in Zoology","Doctorate","Science & Technology","Main"],
-  ["Doctor of Philosophy in Animal Science","Doctorate","Agriculture","Main"]
+  ["Doctor of Philosophy in Animal Science","Doctorate","Agriculture","Main"],
 
   // Additional programme titles/variants appearing in the university's 2026 advert and updated handbook.
   ["Certificate in Computer Literacy","Certificate","Science & Technology","Varies"],
