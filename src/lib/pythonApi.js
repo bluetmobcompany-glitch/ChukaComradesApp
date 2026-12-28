@@ -16,7 +16,7 @@ export class PythonApiError extends Error {
 
 function buildUrl(path) {
   const normalizedPath = String(path || '').replace(/^\/+/, '')
-  return \`${API_BASE_URL}/${normalizedPath}\`
+  return API_BASE_URL + '/' + normalizedPath
 }
 
 async function request(path, options = {}) {
@@ -51,7 +51,7 @@ async function request(path, options = {}) {
         ? payload.detail || payload.message || payload.error
         : payload
       throw new PythonApiError(
-        message || \`Python API request failed (\${response.status})\`,
+        message || ('Python API request failed (' + response.status + ')'),
         response.status,
         payload,
       )
