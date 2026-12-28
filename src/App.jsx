@@ -145,16 +145,27 @@ function App() {
     let active = true
     setProfileLoading(true)
     setProfileError('')
-    supabase.from('student_profiles').select('*').eq('id', user.uid).maybeSingle()
+    // Student identity lives in public.profiles (Firebase UID is the row id).
+    // Map the database's class_* columns into the UI's student-profile shape.
+    supabase.from('profiles').select('*').eq('id', user.uid).maybeSingle()
       .then(({ data, error }) => {
         if (!active) return
         if (error) { setProfileError(error.message); return }
-        setProfile(data)
-        if (data) setStudent({
-          full_name:data.full_name ?? '', registration_number:data.registration_number ?? '',
-          faculty:data.faculty ?? '', course:data.course ?? '', year_of_study:String(data.year_of_study ?? ''),
-          semester:String(data.semester ?? ''), phone:data.phone ?? '', whatsapp:data.whatsapp ?? '',
-          is_class_rep:Boolean(data.is_class_rep)
+        const studentProfile = data ? {
+          ...data,
+          full_name: data.display_name ?? '',
+          faculty: data.class_faculty ?? '',
+          course: data.class_course ?? '',
+          year_of_study: data.class_year ?? '',
+          semester: data.class_semester ?? '',
+          is_class_rep: Boolean(data.class_rep_verified)
+        } : null
+        setProfile(studentProfile)
+        if (studentProfile) setStudent({
+          full_name:studentProfile.full_name, registration_number:studentProfile.registration_number ?? '',
+          faculty:studentProfile.faculty, course:studentProfile.course, year_of_study:String(studentProfile.year_of_study ?? ''),
+          semester:String(studentProfile.semester ?? ''), phone:studentProfile.phone ?? '', whatsapp:studentProfile.whatsapp ?? '',
+          is_class_rep:Boolean(data.class_rep_requested || data.class_rep_verified)
         })
         else setStudent(current => ({ ...current, full_name:user.displayName ?? '' }))
       })
@@ -268,16 +279,28 @@ function App() {
     }
     setProfileSaving(true); setProfileError('')
     const values = {
-      id:user.uid, email:user.email || '', full_name:student.full_name.trim(),
+      id:user.uid, email:user.email || '', display_name:student.full_name.trim(),
       registration_number:student.registration_number.trim().toUpperCase(),
-      faculty:student.faculty, course:student.course,
-      year_of_study:Number(student.year_of_study), semester:Number(student.semester),
+      class_faculty:student.faculty, class_course:student.course,
+      class_year:Number(student.year_of_study), class_semester:Number(student.semester),
       phone:student.phone.trim() || null, whatsapp:student.whatsapp.trim() || null,
-      is_class_rep:Boolean(student.is_class_rep), updated_at:new Date().toISOString()
+      class_rep_requested:Boolean(student.is_class_rep)
     }
-    const { data, error } = await supabase.from('student_profiles').upsert(values, { onConflict:'id' }).select().single()
+    const { data, error } = await supabase.from('profiles').upsert(values, { onConflict:'id' }).select().single()
     if (error) setProfileError(error.message)
-    else { setProfile(data); setEditingProfile(false); setProfileMenuOpen(false) }
+    else {
+      setProfile({
+        ...data,
+        full_name:data.display_name ?? '',
+        faculty:data.class_faculty ?? '',
+        course:data.class_course ?? '',
+        year_of_study:data.class_year ?? '',
+        semester:data.class_semester ?? '',
+        is_class_rep:Boolean(data.class_rep_verified)
+      })
+      setEditingProfile(false)
+      setProfileMenuOpen(false)
+    }
     setProfileSaving(false)
   }
 
@@ -463,7 +486,7 @@ function App() {
                 </div>
                 <label>Phone number (optional)<input type="tel" value={student.phone} onChange={e=>updateStudent('phone',e.target.value)} placeholder="07…"/></label>
                 <label>WhatsApp number (optional)<input type="tel" value={student.whatsapp} onChange={e=>updateStudent('whatsapp',e.target.value)} placeholder="07…"/></label>
-                <label className="student-setup-rep"><input type="checkbox" checked={student.is_class_rep} onChange={e=>updateStudent('is_class_rep',e.target.checked)}/><span><strong>Are you a class representative?</strong><small>Select Yes to activate your class-representative account during setup. No additional faculty, course, year or semester details will be requested.</small></span></label>
+                <label className="student-setup-rep"><input type="checkbox" checked={student.is_class_rep} onChange={e=>updateStudent('is_class_rep',e.target.checked)}/><span><strong>Would you like to request class-representative status?</strong><small>Select Yes to request class-representative verification. Admin approval is required before representative permissions are enabled. No additional faculty, course, year or semester details will be requested.</small></span></label>
                 {profileError && <p className="lp-error" role="alert">{profileError}</p>}
                 <button className="lp-btn auth-submit" type="submit" disabled={profileSaving}>{profileSaving?'Saving your details…':editingProfile?'Save profile changes':'Finish free student setup'}</button>{editingProfile && <button className="lp-profile-cancel" type="button" onClick={()=>{setEditingProfile(false);setProfileError('');if(profile)setStudent({full_name:profile.full_name??'',registration_number:profile.registration_number??'',faculty:profile.faculty??'',course:profile.course??'',year_of_study:String(profile.year_of_study??''),semester:String(profile.semester??''),phone:profile.phone??'',whatsapp:profile.whatsapp??'',is_class_rep:Boolean(profile.is_class_rep)})}}>Cancel</button>}
               </form>
