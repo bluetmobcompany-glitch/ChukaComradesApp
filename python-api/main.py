@@ -12,6 +12,7 @@ app = FastAPI(
 )
 
 _default_origins = [
+    "https://chuka-comrades-app.vercel.app",
     "https://chuka-comrades-app-bluetmobcompany-5733.vercel.app",
     "https://bluetmobcompany-glitch.github.io",
     "http://localhost:5173",
