@@ -93,11 +93,20 @@ export default function ClassRepStudentGroups({ supabase, user, scope }) {
   }
   function generateGroups() {
     if (!students.length) { setMessage('There are no students in this class directory yet.'); return }
-    const count = groupMode === 'groups'
-      ? Math.max(1, Math.min(students.length, Number(groupCount) || 1))
-      : Math.max(1, Math.min(students.length, Math.ceil(students.length / Math.max(1, Number(groupSize) || 1))))
-    setDraftGroups(distribute(shuffled(students), count))
-    setMessage(`Generated ${count} groups from ${students.length} students. Group sizes are balanced as evenly as possible.`)
+    const roster = shuffled(students)
+    if (groupMode === 'size') {
+      const size = Math.max(1, Math.min(students.length, Number(groupSize) || 1))
+      const groups = []
+      for (let index = 0; index < roster.length; index += size) {
+        groups.push({ name: `Group ${groups.length + 1}`, student_ids: roster.slice(index, index + size).map(student => student.id) })
+      }
+      setDraftGroups(groups)
+      setMessage(`Generated ${groups.length} groups with up to ${size} students per group. The final group contains the remaining students.`)
+    } else {
+      const count = Math.max(1, Math.min(students.length, Number(groupCount) || 1))
+      setDraftGroups(distribute(roster, count))
+      setMessage(`Generated ${count} balanced groups from ${students.length} students.`)
+    }
   }
   function createManualGroup() {
     if (!selectedIds.length) { setMessage('Select at least one student to create a group.'); return }
