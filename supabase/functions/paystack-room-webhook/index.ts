@@ -38,6 +38,24 @@ async function validSignature(rawBody: string, signature: string, secret: string
   return mismatch === 0;
 }
 
+async function validSigningSecretSignature(rawBody: string, header: string, signingSecret: string) {
+  let timestamp = "";
+  const signatures: string[] = [];
+  for (const part of header.split(",")) {
+    const i = part.indexOf("=");
+    if (i < 0) continue;
+    const key = part.slice(0, i).trim();
+    const value = part.slice(i + 1).trim();
+if (key === "t") { if (timestamp || !/^\d+$/.test(value)) return false; timestamp = value; }
+    else if (key === "v1") { const colon = value.indexOf(":"); if (colon > 0) signatures.push(value.slice(colon + 1)); }
+  }
+  if (!timestamp || !signatures.length || Math.abs(Math.floor(Date.now()/1000)-Number(timestamp))>300) return false;
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(signingSecret),{name:"HMAC",hash:"SHA-512"},false,["sign"]);
+  const digest=new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(timestamp+"."+rawBody)));
+  const expected=toHex(digest).toLowerCase();
+  return signatures.some(s=>{if(!/^[0-9a-f]{128}$/i.test(s)||s.length!==expected.length)return false;let mismatch=0;for(let i=0;i<expected.length;i++)mismatch|=expected.charCodeAt(i)^s.toLowerCase().charCodeAt(i);return mismatch===0;});
+}
+
 async function verifyWithPaystack(secret: string, reference: string) {
   const response = await fetch(
     "https://api.paystack.co/transaction/verify/" + encodeURIComponent(reference),
@@ -57,20 +75,43 @@ Deno.serve(async (req: Request) => {
   if (!secret) return json({ error: "Payment service is not configured." }, 500);
 
   const rawBody = await req.text();
-  const signature = req.headers.get("x-paystack-signature") || "";
-  if (!signature || !(await validSignature(rawBody, signature, secret))) {
-    return json({ error: "Invalid Paystack signature." }, 401);
-  }
-
+  const signedHeader = req.headers.get("Paystack-Signature") || "";
+  const legacySignature = req.headers.get("x-paystack-signature") || "";
+  const signingSecret = Deno.env.get("PAYSTACK_WEBHOOK_SECRET") || "";
+  let signatureValid = false;
+  if (signedHeader && signingSecret) signatureValid = await validSigningSecretSignature(rawBody,signedHeader,signingSecret);
+  else if (legacySignature) signatureValid = await validSignature(rawBody,legacySignature,secret);
+  if (!signatureValid) return json({error:"Invalid Paystack signature or signing secret is not configured."},401);
   try {
     const event = JSON.parse(rawBody);
-    // Room listing charges are confirmed only from charge.success events.
-    // Failed, abandoned and unrelated Paystack events do not publish rooms.
-    if (event?.event !== "charge.success") {
-      return json({ received: true, ignored: true });
-    }
-
     const reference = String(event?.data?.reference || "");
+    if (String(event?.event||"").startsWith("refund.")) {
+      const transactionReference=String(event?.data?.transaction_reference||"");
+      const refundReference=String(event?.data?.refund_reference||"");
+      let q=db.from("event_ticket_refunds").select("order_reference,amount_subunits,currency");
+      q=refundReference?q.eq("refund_reference",refundReference):q.eq("order_reference",transactionReference);
+      const {data:refund,error:lookupError}=await q.maybeSingle();
+      if(lookupError)throw lookupError;
+      if(!refund||!transactionReference.startsWith("events-tkt-"))return json({received:true,ignored:true});
+      if(refund.order_reference!==transactionReference||(event?.data?.currency&&event.data.currency!==refund.currency)||(event?.data?.amount!=null&&Number(event.data.amount)!==Number(refund.amount_subunits)))return json({error:"Refund notification does not match the event ticket refund record."},400);
+      const refundStatus=String(event.event).slice("refund.".length);
+      const {error:updateError}=await db.rpc("complete_event_ticket_refund",{p_order_reference:refund.order_reference,p_status:refundStatus,p_paystack_refund_id:event?.data?.id==null?null:String(event.data.id)});
+      if(updateError)throw updateError;
+      return json({received:true,event_ticket_refund:true,status:refundStatus});
+    }
+    if(event?.event!=="charge.success")return json({received:true,ignored:true});
+    if(reference.startsWith("events-tkt-")){
+      const {data:order,error:orderError}=await db.from("event_ticket_orders").select("id,amount_subunits,currency,status").eq("reference",reference).maybeSingle();
+      if(orderError)throw orderError;
+      if(!order)return json({error:"Event ticket order is not available yet; retry webhook."},500);
+      if(order.status==="paid"||order.status==="free")return json({received:true,already_completed:true,events:true});
+      if(order.status!=="pending")return json({received:true,ignored:true,events:true});
+      const verified=await verifyWithPaystack(secret,reference);
+      if(verified.status!=="success"||verified.reference!==reference||verified.currency!==order.currency||Number(verified.amount)!==Number(order.amount_subunits))return json({error:"Verified transaction does not match the event ticket order."},400);
+      const {data:completion,error:completionError}=await db.rpc("complete_event_ticket_order",{p_reference:reference,p_paystack_transaction_id:String(verified.id)});
+      if(completionError)throw completionError;
+      return json({received:true,paid:true,events:true,order:completion});
+    }
 
     // Manually paid KSh 200 Soko storefront subscriptions.
     if (/^soko-store-[A-Za-z0-9-]{12,80}$/.test(reference)) {
