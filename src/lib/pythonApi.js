@@ -82,6 +82,16 @@ export const pythonApi = {
   root: () => request('/'),
   health: () => request('/api/v1/health'),
   info: () => request('/api/v1/info'),
+  academic: {
+    programmes: (params = {}) => {
+      const query = new URLSearchParams()
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && String(value).trim() !== '') query.set(key, String(value))
+      })
+      const suffix = query.toString()
+      return request('/api/v1/academic/programmes' + (suffix ? '?' + suffix : ''))
+    },
+  },
 }
 
 export const getPythonApiHealth = pythonApi.health
