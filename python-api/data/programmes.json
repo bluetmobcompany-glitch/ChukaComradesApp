@@ -1,0 +1,1903 @@
+{
+  "source": "Chuka University official Courses Offered pages, Course Search, 2026-updated Student Handbook and May 2026 Academic Programmes advert",
+  "updated_at": "2026-12-28",
+  "programmes": [
+    {
+      "name": "ATD Intermediate and Final",
+      "level": "Diploma",
+      "faculty": "Business Studies",
+      "campus": "All campuses",
+      "aliases": [
+        "ATD Intermediate",
+        "ATD Final"
+      ]
+    },
+    {
+      "name": "Bachelor of Agribusiness Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Air Travel and Aviation Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Business & Hospitality",
+      "campus": "Chogoria, Embu, Igembe, Main, Nairobi",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts (General)",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": [
+        "Bachelor of Arts",
+        "BA"
+      ]
+    },
+    {
+      "name": "Bachelor of Arts in Communication Studies",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Criminology and Security Studies",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Economics and Sociology",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in French and Sociology",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Geography and Economics",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Government and International Relations",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in History and Economics",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Journalism and Mass Communication",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Kiswahili and Communication",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Kiswahili and Geography",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Kiswahili and Mass Communication",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Linguistics and Literature",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Mathematics and Economics",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Philosophy",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Project Planning and Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "All campuses",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Religious Studies",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Arts in Sociology",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Commerce",
+      "level": "Bachelor's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": [
+        "BCom",
+        "Commerce"
+      ]
+    },
+    {
+      "name": "Bachelor of Commerce (Accounting, Banking and Finance, Cooperative Management, Insurance and Risk Management, Human Resource Management, Marketing)",
+      "level": "Bachelor's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Cooperative Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Education (Arts)",
+      "level": "Bachelor's Degree",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": [
+        "Bachelor of Education (Arts) French"
+      ]
+    },
+    {
+      "name": "Bachelor of Education (Early Childhood Development)",
+      "level": "Bachelor's Degree",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Education (Primary Option)",
+      "level": "Bachelor's Degree",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Education (Science)",
+      "level": "Bachelor's Degree",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Entrepreneurship and Enterprise Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Hotel Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Business & Hospitality",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Laws",
+      "level": "Bachelor's Degree",
+      "faculty": "Law",
+      "campus": "Varies",
+      "aliases": [
+        "LLB",
+        "Law"
+      ]
+    },
+    {
+      "name": "Bachelor of Library Information Studies",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Procurement and Logistics Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Psychology",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Public Health",
+      "level": "Bachelor's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Public Health (Pre-Service)",
+      "level": "Bachelor's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Public Health (Upgrading)",
+      "level": "Bachelor's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Actuarial Science",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Agricultural Economics",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Agricultural Education and Extension",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Agriculture",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Animal Health and Production",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Animal Products Technology",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Animal Science",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Applied Computer Science",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Applied Statistics",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Biochemistry",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Biology",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Biomedical Science and Technology",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Chemistry",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Community Development",
+      "level": "Bachelor's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Computer Science",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Economics and Statistics",
+      "level": "Bachelor's Degree",
+      "faculty": "Business & Economics",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Ecotourism",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture & Environment",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Electrical and Electronics Engineering",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": [
+        "Bachelor of Science in Electrical & Electronics Engineering",
+        "Electrical Engineering",
+        "Electrical and Electronic Engineering"
+      ]
+    },
+    {
+      "name": "Bachelor of Science in Engineering Physics",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Environmental Chemistry",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Environmental Health",
+      "level": "Bachelor's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Environmental Science",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture & Environment",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Fisheries and Aquaculture",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture & Environment",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Food Science and Technology",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Health Records and Information Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Horticulture",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Human Nutrition and Dietetics",
+      "level": "Bachelor's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Human Resource Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Industrial Chemistry",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Information Science",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Instrumentation and Control Engineering",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Mathematics",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Microbiology and Biotechnology",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Mining Physics (Geophysics)",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Natural Resources Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture & Environment",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Nursing (Basic)",
+      "level": "Bachelor's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": [
+        "Bachelor of Science in Nursing",
+        "BSc Nursing"
+      ]
+    },
+    {
+      "name": "Bachelor of Science in Nursing (Upgrading)",
+      "level": "Bachelor's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Physics",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Renewable Energy",
+      "level": "Bachelor's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Sustainable Forestry Enterprise and Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture & Environment",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Science in Wildlife Enterprise and Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Agriculture & Environment",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Bachelor of Tourism Management",
+      "level": "Bachelor's Degree",
+      "faculty": "Business & Hospitality",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Advanced Software Engineering",
+      "level": "Certificate",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Animal Health and Production",
+      "level": "Certificate",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Bridging in KCSE Subjects",
+      "level": "Certificate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Bridging Mathematics, Biology, Chemistry and Physics",
+      "level": "Certificate",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Business Management",
+      "level": "Certificate",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Community Development",
+      "level": "Certificate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "All campuses",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Computer Literacy",
+      "level": "Certificate",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Computer Literacy/Packages",
+      "level": "Certificate",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Computer Science",
+      "level": "Certificate",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Conflict Resolution and Management",
+      "level": "Certificate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "All campuses",
+      "aliases": [
+        "Certificate in Conflict Resolution & Management"
+      ]
+    },
+    {
+      "name": "Certificate in Criminology and Security Studies",
+      "level": "Certificate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "All campuses",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Disaster Management",
+      "level": "Certificate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "All campuses",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in French Language Literacy",
+      "level": "Certificate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Main & Embu",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in HIV/AIDS Management",
+      "level": "Certificate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "All campuses",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Human Nutrition and Dietetics",
+      "level": "Certificate",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Information and Communication Technology",
+      "level": "Certificate",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": [
+        "Certificate in ICT"
+      ]
+    },
+    {
+      "name": "Certificate in Leadership and Public Administration",
+      "level": "Certificate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "All campuses",
+      "aliases": [
+        "Certificate in Leadership & Public Administration"
+      ]
+    },
+    {
+      "name": "Certificate in National Cohesion, Values and Principles of Governance",
+      "level": "Certificate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "All campuses",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Procurement and Logistics Management",
+      "level": "Certificate",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Project Planning and Management",
+      "level": "Certificate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "All campuses",
+      "aliases": []
+    },
+    {
+      "name": "Certificate in Social Work",
+      "level": "Certificate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "All campuses",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Accounting",
+      "level": "Diploma",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Agricultural Education and Extension",
+      "level": "Diploma",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Agriculture and Rural Development",
+      "level": "Diploma",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Animal Health and Production",
+      "level": "Diploma",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": [
+        "Diploma in Animal Health and Production (Pre-Service)",
+        "Diploma in Animal Health and Production (In-Service/Upgrading)"
+      ]
+    },
+    {
+      "name": "Diploma in Animal Health and Production (Upgrading)",
+      "level": "Diploma",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Business Management",
+      "level": "Diploma",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Community Development",
+      "level": "Diploma",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Computer Science",
+      "level": "Diploma",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Cooperative Management",
+      "level": "Diploma",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Counselling Psychology",
+      "level": "Diploma",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Criminology and Security Studies",
+      "level": "Diploma",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Disaster Management",
+      "level": "Diploma",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Education (Early Childhood Development Education)",
+      "level": "Diploma",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Education (ECDE)",
+      "level": "Diploma",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Education (Primary Option)",
+      "level": "Diploma",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Education (Secondary Option)",
+      "level": "Diploma",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Entrepreneurship and Enterprise Management",
+      "level": "Diploma",
+      "faculty": "Business Studies",
+      "campus": "All campuses",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Environmental Studies and Natural Resources Management",
+      "level": "Diploma",
+      "faculty": "Agriculture & Environment",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Farm Resources Management",
+      "level": "Diploma",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Horticulture",
+      "level": "Diploma",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Human Nutrition and Dietetics",
+      "level": "Diploma",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Human Resource Management",
+      "level": "Diploma",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Information Technology",
+      "level": "Diploma",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Insurance and Risk Management",
+      "level": "Diploma",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Journalism and Mass Communication",
+      "level": "Diploma",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Leadership and Public Administration",
+      "level": "Diploma",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Meat Science and Technology",
+      "level": "Diploma",
+      "faculty": "Agriculture",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Mechanical Engineering",
+      "level": "Diploma",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Procurement and Logistics Management",
+      "level": "Diploma",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Project Planning and Management",
+      "level": "Diploma",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Public Health",
+      "level": "Diploma",
+      "faculty": "Nursing & Public Health",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Sales and Marketing",
+      "level": "Diploma",
+      "faculty": "Business Studies",
+      "campus": "All campuses",
+      "aliases": [
+        "Diploma in Sales & Marketing"
+      ]
+    },
+    {
+      "name": "Diploma in Social Work",
+      "level": "Diploma",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Tourism and Hotel Management",
+      "level": "Diploma",
+      "faculty": "Business & Hospitality",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Diploma in Wildlife Management",
+      "level": "Diploma",
+      "faculty": "Agriculture & Environment",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Accounting",
+      "level": "Doctorate",
+      "faculty": "Business Studies",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Agribusiness Management",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": [
+        "Ph.D. in Agribusiness Management"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Agricultural Economics",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": [
+        "Ph.D. in Agricultural Economics"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Agricultural Education",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": [
+        "Ph.D. in Agricultural Education"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Agricultural Extension",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Agronomy",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": [
+        "Ph.D. in Agronomy"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Animal Nutrition",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Animal Science",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Applied Mathematics",
+      "level": "Doctorate",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": [
+        "Ph.D. in Applied Mathematics"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Applied Statistics",
+      "level": "Doctorate",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": [
+        "Ph.D. in Applied Statistics"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Botany",
+      "level": "Doctorate",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": [
+        "Ph.D. in Botany"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Business and Management",
+      "level": "Doctorate",
+      "faculty": "Business Studies",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Chemistry",
+      "level": "Doctorate",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Communication and Media",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Community Development",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Counselling Psychology",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Criminology and Security Studies",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Crop Protection",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Crop Science",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Curriculum and Instruction",
+      "level": "Doctorate",
+      "faculty": "Education",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Dryland Agriculture",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": [
+        "Ph.D. in Dry Land Agriculture"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Early Childhood Development and Education",
+      "level": "Doctorate",
+      "faculty": "Education",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Educational Foundations",
+      "level": "Doctorate",
+      "faculty": "Education",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Educational Management",
+      "level": "Doctorate",
+      "faculty": "Education",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Educational Psychology",
+      "level": "Doctorate",
+      "faculty": "Education",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Environmental Science",
+      "level": "Doctorate",
+      "faculty": "Agriculture & Environment",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Finance",
+      "level": "Doctorate",
+      "faculty": "Business Studies",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Food Science",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": [
+        "Ph.D. in Food Science"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Geography",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": [
+        "Ph.D. in Geography"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in History",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in History (with or without Political Science)",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Main",
+      "aliases": [
+        "Ph.D. in History (+/- Political Science)"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Horticulture",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Information Science",
+      "level": "Doctorate",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Kiswahili",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": [
+        "Ph.D. in Kiswahili"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Linguistics",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": [
+        "Ph.D. in Linguistics"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Literature",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "All campuses",
+      "aliases": [
+        "Ph.D. in Literature"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Medical Parasitology",
+      "level": "Doctorate",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Medical Physics",
+      "level": "Doctorate",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Microbiology and Biotechnology",
+      "level": "Doctorate",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Nursing",
+      "level": "Doctorate",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Philosophy",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "All campuses",
+      "aliases": [
+        "Ph.D. in Philosophy"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Physics",
+      "level": "Doctorate",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Plant Biotechnology",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Plant Breeding",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Pure Mathematics",
+      "level": "Doctorate",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Religious Studies",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Science Education",
+      "level": "Doctorate",
+      "faculty": "Education",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Sociology",
+      "level": "Doctorate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": [
+        "Ph.D. in Sociology"
+      ]
+    },
+    {
+      "name": "Doctor of Philosophy in Soil Science",
+      "level": "Doctorate",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Supply Chain Management",
+      "level": "Doctorate",
+      "faculty": "Business Studies",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Tourism Management",
+      "level": "Doctorate",
+      "faculty": "Business & Hospitality",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Wildlife Management",
+      "level": "Doctorate",
+      "faculty": "Agriculture & Environment",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Doctor of Philosophy in Zoology",
+      "level": "Doctorate",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Elementary Certificate in French Literacy",
+      "level": "Certificate",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Main & Embu",
+      "aliases": []
+    },
+    {
+      "name": "Master of Arts in Criminology and Security Studies",
+      "level": "Master's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": [
+        "PMA in Criminology & Security Studies"
+      ]
+    },
+    {
+      "name": "Master of Arts in English Language and Linguistics",
+      "level": "Master's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Arts in Geography",
+      "level": "Master's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Arts in History",
+      "level": "Master's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Arts in Kiswahili",
+      "level": "Master's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Arts in Literature",
+      "level": "Master's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Arts in Philosophy",
+      "level": "Master's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Arts in Religious Studies",
+      "level": "Master's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Arts in Sociology",
+      "level": "Master's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Business Administration",
+      "level": "Master's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": [
+        "MBA"
+      ]
+    },
+    {
+      "name": "Master of Counselling Psychology",
+      "level": "Master's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Education in Arts Education",
+      "level": "Master's Degree",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Education in Curriculum and Instruction",
+      "level": "Master's Degree",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Education in Early Childhood Development and Education",
+      "level": "Master's Degree",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Education in Educational Foundations",
+      "level": "Master's Degree",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Education in Educational Management",
+      "level": "Master's Degree",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Education in Educational Psychology",
+      "level": "Master's Degree",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Education in Guidance and Counselling",
+      "level": "Master's Degree",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Education in Science Education",
+      "level": "Master's Degree",
+      "faculty": "Education",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Hotel Management",
+      "level": "Master's Degree",
+      "faculty": "Business & Hospitality",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Journalism and Mass Communication",
+      "level": "Master's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Public Health",
+      "level": "Master's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Accounting",
+      "level": "Master's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Agribusiness Management",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Agricultural Economics",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Agricultural Education",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Agricultural Extension",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Agro-Ecology",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Agronomy and Climate Change",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Animal Breeding",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Animal Nutrition",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Animal Science",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Applied Mathematics",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Applied Statistics",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Biochemistry",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Botany (Genetics)",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Botany (Plant Pathology)",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Chemistry",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Clinical Psychology",
+      "level": "Master's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Community Development",
+      "level": "Master's Degree",
+      "faculty": "Humanities & Social Sciences",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Computer Science",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Cooperative Management",
+      "level": "Master's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Crop Protection",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Dryland Agriculture",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Economics",
+      "level": "Master's Degree",
+      "faculty": "Business & Economics",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Entrepreneurship and Enterprise Management",
+      "level": "Master's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Environmental Science",
+      "level": "Master's Degree",
+      "faculty": "Agriculture & Environment",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Finance",
+      "level": "Master's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Food Science and Technology",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Health Records",
+      "level": "Master's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Horticulture",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Human Nutrition and Dietetics",
+      "level": "Master's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Information Science",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Medical Parasitology",
+      "level": "Master's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Medical Physics",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Microbiology and Biotechnology",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Natural Resources Management",
+      "level": "Master's Degree",
+      "faculty": "Agriculture & Environment",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Nursing",
+      "level": "Master's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Nutritional Sciences",
+      "level": "Master's Degree",
+      "faculty": "Nursing & Public Health",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Operations Management",
+      "level": "Master's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Physics",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Plant Biotechnology",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Plant Breeding",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Procurement Management",
+      "level": "Master's Degree",
+      "faculty": "Business Studies",
+      "campus": "Varies",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Pure Mathematics",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Soil Science",
+      "level": "Master's Degree",
+      "faculty": "Agriculture",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Statistics",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Wildlife Management",
+      "level": "Master's Degree",
+      "faculty": "Agriculture & Environment",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Science in Zoology",
+      "level": "Master's Degree",
+      "faculty": "Science & Technology",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Master of Tourism Management",
+      "level": "Master's Degree",
+      "faculty": "Business & Hospitality",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Post Training Diploma in Technical and Vocational Pedagogy",
+      "level": "Diploma",
+      "faculty": "Education",
+      "campus": "Main",
+      "aliases": []
+    },
+    {
+      "name": "Postgraduate Diploma in Education",
+      "level": "Postgraduate Diploma",
+      "faculty": "Education",
+      "campus": "All campuses",
+      "aliases": [
+        "Post-graduate Diploma in Education"
+      ]
+    }
+  ]
+}

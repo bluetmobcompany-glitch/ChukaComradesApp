@@ -19,6 +19,8 @@ The API is available at `http://localhost:8000`:
 - `GET /health` — health check
 - `GET /api/v1/health` — versioned health check
 - `GET /api/v1/info` — runtime information
+- `GET /api/v1/academic/programmes` — searchable university-wide programme catalogue (query parameters: `q`, `level`, `faculty`, `campus`, `limit`, `offset`)
+- `GET /api/v1/academic/programmes/{programme_name}` — retrieve a programme by its exact name or alias
 - `GET /docs` — interactive API documentation
 
 Configure `CHUKA_FRONTEND_ORIGINS` in Vercel as a comma-separated list of allowed browser origins when the frontend domain changes.
