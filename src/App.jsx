@@ -24,6 +24,7 @@ import { CPLInvitationPage } from './pages/CPLLeagueSettings.jsx'
 import { CPLChairmanTransferPage } from './pages/CPLLeagueOperations.jsx'
 import ChukaCityPage from './pages/ChukaCityPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
+import { getPythonApiHealth } from './lib/pythonApi.js'
 import { auth, firebaseReady } from './lib/firebase.js'
 import {
   EmailAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, getRedirectResult, onAuthStateChanged, sendPasswordResetEmail,
@@ -85,6 +86,15 @@ function App() {
   const [passwordChanging, setPasswordChanging] = useState(false)
   const [editingProfile, setEditingProfile] = useState(false)
   const [installed, setInstalled] = useState(false)
+  const [pythonApiStatus, setPythonApiStatus] = useState('checking')
+
+  useEffect(() => {
+    let active = true
+    getPythonApiHealth()
+      .then(() => { if (active) setPythonApiStatus('online') })
+      .catch(() => { if (active) setPythonApiStatus('offline') })
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     const syncRoute = () => {
@@ -446,7 +456,7 @@ function App() {
             </> : <p className="lp-sidebar-security-note">This account uses Google sign-in. Its password is managed by Google, so there is no Chuka Comrades password to change here.</p>}
           </div>}
         </div>
-        <div className="lp-sidebar-footer">{user ? (profile?.full_name || user.displayName || 'Student') : 'Welcome to Chuka Comrades'}<small>{user ? 'Student account' : 'Explore campus services'}</small></div>
+        <div className="lp-sidebar-footer">{user ? (profile?.full_name || user.displayName || 'Student') : 'Welcome to Chuka Comrades'}<small>{user ? 'Student account' : 'Explore campus services'}</small><small className={`lp-python-api-status is-${pythonApiStatus}`} role="status">Python services: {pythonApiStatus === 'checking' ? 'Checking…' : pythonApiStatus === 'online' ? 'Connected' : 'Unavailable'}</small></div>
       </aside>
       <header className="lp-header">
         <a className="lp-brand" href="#home" aria-label="Chuka Comrades home">
