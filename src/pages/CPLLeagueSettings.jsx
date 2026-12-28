@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js'
 import { auth } from '../lib/firebase.js'
 import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword, PhoneAuthProvider, RecaptchaVerifier, linkWithCredential } from 'firebase/auth'
 import './CPLLeagueSettings.css'
+import CPLLeagueOperations from './CPLLeagueOperations.jsx'
 
 const settingsTabs = [
   { id:'administrators', label:'Administrators', icon:Users },
@@ -115,7 +116,7 @@ export default function CPLLeagueSettings({ user }) {
           return <article key={item.id} className="cpl-invitation-row"><div className="cpl-invitation-icon">{item.role==='treasurer'?<ShieldCheck size={19}/>:<Users size={19}/>}</div><div className="cpl-invitation-details"><b>{item.role==='treasurer'?'Treasurer':'Secretary'}</b><span>{maskContact(item.invited_contact,item.invited_contact_type)} · {item.invited_contact_type==='email'?'Email':'Phone'}</span><small>Created {formatDate(item.created_at)} · Expires {formatDate(item.expires_at)}</small></div><span className={'cpl-invitation-status '+(expired?'expired':item.status)}>{status}</span>{item.status==='pending'&&!expired&&<button className="cpl-revoke" disabled={busy} onClick={()=>revoke(item.id)} aria-label="Revoke invitation"><XCircle size={16}/>Revoke</button>}</article>
         })}</div>}
       </section>
-    </div>:<section className="cpl-settings-coming"><span>{tab==='league'?<Building2/>:tab==='ownership'?<Crown/>:tab==='clubs'?<Trophy/>:<CalendarDays/>}</span><h3>{settingsTabs.find(x=>x.id===tab)?.label}</h3><p>This part of League Settings is the next build stage. The section is reserved here so league details, ownership transfer, teams and seasons stay together.</p></section>}
+    </div>:<CPLLeagueOperations tab={tab} user={user}/>}
   </section>
 }
 

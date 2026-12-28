@@ -26,8 +26,9 @@ async function identity(req:Request) {
 }
 async function chairman(user:{uid:string,email:string|null,emailVerified:boolean,phone:string|null}) {
   if(!user.email||!user.emailVerified)throw new Error('A verified Chairman account is required.')
-  const {data,error}=await admin.from('cpl_role_assignments').select('id').ilike('email',user.email).eq('role','chairman').eq('active',true).maybeSingle()
-  if(error||!data)throw new Error('Only the active CPL Chairman can manage leadership invitations.')
+  const byUid=await admin.from('cpl_role_assignments').select('id').eq('firebase_uid',user.uid).eq('role','chairman').eq('active',true).maybeSingle()
+  const byEmail=byUid.data?byUid:await admin.from('cpl_role_assignments').select('id').ilike('email',user.email).eq('role','chairman').eq('active',true).maybeSingle()
+  if(byEmail.error||!byEmail.data)throw new Error('Only the active CPL Chairman can manage leadership invitations.')
 }
 function mask(value:string,type:string) {
   if(type==='email'){const [name,domain]=value.split('@');return (name?.slice(0,2)||'**')+'•••@'+(domain||'')}
@@ -95,6 +96,121 @@ Deno.serve(async(req:Request)=>{
       const {data:accepted,error:acceptError}=await admin.rpc('accept_cpl_leadership_invitation',{p_invitation_id:invitation.id,p_email:user.email,p_firebase_uid:user.uid})
       if(acceptError)throw acceptError
       return response({success:true,role:accepted})
+    }
+
+    if(action==='profile:get'){
+      await chairman(user)
+      const {data,error}=await admin.from('cpl_league_profile').select('*').limit(1).maybeSingle()
+      if(error)throw error
+      return response({profile:data})
+    }
+    if(action==='profile:save'){
+      await chairman(user)
+      const values={
+        league_name:String(body.league_name||'').trim().slice(0,120),
+        short_name:String(body.short_name||'').trim().slice(0,12).toUpperCase(),
+        description:String(body.description||'').trim().slice(0,1200),
+        home_venue:String(body.home_venue||'').trim().slice(0,160),
+        county:String(body.county||'').trim().slice(0,100),
+        contact_email:String(body.contact_email||'').trim().toLowerCase().slice(0,160)||null,
+        contact_phone:String(body.contact_phone||'').trim().slice(0,40)||null,
+        logo_url:String(body.logo_url||'').trim().slice(0,500)||null,
+        updated_by_email:user.email,updated_at:new Date().toISOString()
+      }
+      if(!values.league_name||!values.short_name)return response({error:'League name and short name are required.'},400)
+      const {data:existing,error:readError}=await admin.from('cpl_league_profile').select('id').limit(1).maybeSingle()
+      if(readError)throw readError
+      const query=existing?admin.from('cpl_league_profile').update(values).eq('id',existing.id):admin.from('cpl_league_profile').insert(values)
+      const {data,error}=await query.select('*').single()
+      if(error)throw error
+      return response({profile:data})
+    }
+    if(action==='seasons:list'){
+      await chairman(user)
+      const {data,error}=await admin.from('cpl_seasons').select('*').order('created_at',{ascending:false})
+      if(error)throw error
+      return response({seasons:data||[]})
+    }
+    if(action==='seasons:create'||action==='seasons:update'){
+      await chairman(user)
+      const name=String(body.name||'').trim().slice(0,100)
+      const values={name,starts_on:body.starts_on||null,ends_on:body.ends_on||null,registration_opens_on:body.registration_opens_on||null,registration_closes_on:body.registration_closes_on||null,status:['draft','upcoming','active','completed'].includes(body.status)?body.status:'draft',is_current:body.is_current===true,updated_at:new Date().toISOString()}
+      if(!name)return response({error:'Enter a season name.'},400)
+      if(values.is_current)await admin.from('cpl_seasons').update({is_current:false}).neq('id',body.id||'00000000-0000-0000-0000-000000000000')
+      const query=action==='seasons:create'?admin.from('cpl_seasons').insert({...values,created_by_email:user.email}):admin.from('cpl_seasons').update(values).eq('id',String(body.id||''))
+      const {data,error}=await query.select('*').single()
+      if(error)throw error
+      return response({season:data})
+    }
+    if(action==='seasons:delete'){
+      await chairman(user)
+      const {error}=await admin.from('cpl_seasons').delete().eq('id',String(body.id||''))
+      if(error)throw error
+      return response({success:true})
+    }
+    if(action==='teams:list'){
+      await chairman(user)
+      const {data,error}=await admin.from('cpl_competition_teams').select('*').order('division').order('name')
+      if(error)throw error
+      return response({teams:data||[]})
+    }
+    if(action==='teams:create'||action==='teams:update'){
+      await chairman(user)
+      const name=String(body.name||'').trim().slice(0,120)
+      const season_id=String(body.season_id||'')
+      if(!name||!season_id||!['A','B'].includes(body.division))return response({error:'Team name, season and division are required.'},400)
+      const values={name,season_id,division:body.division,acronym:String(body.acronym||'').trim().slice(0,12)||null,home_ground:String(body.home_ground||'').trim().slice(0,160)||null,contact_name:String(body.contact_name||'').trim().slice(0,120)||null,contact_phone:String(body.contact_phone||'').trim().slice(0,40)||null,status:['pending','active','suspended','withdrawn'].includes(body.status)?body.status:'pending',updated_at:new Date().toISOString()}
+      const query=action==='teams:create'?admin.from('cpl_competition_teams').insert({...values,created_by_email:user.email}):admin.from('cpl_competition_teams').update(values).eq('id',String(body.id||''))
+      const {data,error}=await query.select('*').single()
+      if(error)throw error
+      return response({team:data})
+    }
+    if(action==='teams:delete'){
+      await chairman(user)
+      const {error}=await admin.from('cpl_competition_teams').delete().eq('id',String(body.id||''))
+      if(error)throw error
+      return response({success:true})
+    }
+    if(action==='transfer:create'){
+      await chairman(user)
+      const email=normalizeEmail(String(body.email||''))
+      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return response({error:'Enter a valid email address for the incoming Chairman.'},400)
+      if(email===user.email)return response({error:'Ownership transfer must be accepted by a different account.'},400)
+      const {data:pending,error:pendingError}=await admin.from('cpl_chairman_transfers').select('id').eq('status','pending').gt('expires_at',new Date().toISOString()).maybeSingle()
+      if(pendingError)throw pendingError
+      if(pending)return response({error:'A Chairman transfer is already pending. Revoke it before creating another.'},409)
+      const bytes=crypto.getRandomValues(new Uint8Array(32))
+      const token=[...bytes].map(x=>x.toString(16).padStart(2,'0')).join('')
+      const {data,error}=await admin.from('cpl_chairman_transfers').insert({invited_email:email,token_hash:await hashToken(token),created_by_email:user.email}).select('id,expires_at').single()
+      if(error)throw error
+      return response({token,transfer:{id:data.id,invited_email:email,expires_at:data.expires_at}})
+    }
+    if(action==='transfer:list'){
+      await chairman(user)
+      const {data,error}=await admin.from('cpl_chairman_transfers').select('id,invited_email,status,created_at,expires_at,accepted_at').eq('created_by_email',user.email).order('created_at',{ascending:false}).limit(20)
+      if(error)throw error
+      return response({transfers:data||[]})
+    }
+    if(action==='transfer:revoke'){
+      await chairman(user)
+      const {data,error}=await admin.from('cpl_chairman_transfers').update({status:'revoked',revoked_at:new Date().toISOString()}).eq('id',String(body.id||'')).eq('created_by_email',user.email).eq('status','pending').select('id').maybeSingle()
+      if(error)throw error
+      if(!data)return response({error:'This transfer is no longer pending.'},409)
+      return response({success:true})
+    }
+    if(action==='transfer:preview'||action==='transfer:accept'){
+      const token=String(body.token||'')
+      if(!/^[a-f0-9]{64}$/i.test(token))return response({error:'This ownership transfer link is invalid.'},400)
+      const {data:transfer,error}=await admin.from('cpl_chairman_transfers').select('id,invited_email,status,expires_at').eq('token_hash',await hashToken(token)).maybeSingle()
+      if(error)throw error
+      if(!transfer)return response({error:'This ownership transfer link is invalid.'},404)
+      const status=transfer.status==='pending'&&new Date(transfer.expires_at).getTime()<=Date.now()?'expired':transfer.status
+      if(action==='transfer:preview')return response({status,invited_email:transfer.invited_email,expires_at:transfer.expires_at})
+      if(status!=='pending')return response({error:'This transfer is invalid, expired, revoked, or already accepted.'},409)
+      if(!user.emailVerified||user.email!==transfer.invited_email)return response({error:'Sign in with the verified email address specified by the current Chairman.'},403)
+      const {error:acceptError}=await admin.rpc('accept_cpl_chairman_transfer',{p_transfer_id:transfer.id,p_email:user.email,p_firebase_uid:user.uid})
+      if(acceptError)throw acceptError
+      return response({success:true})
     }
     return response({error:'Unknown invitation action.'},400)
   }catch(error){

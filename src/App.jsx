@@ -19,6 +19,7 @@ import EventsOrganizerReportsPage from './pages/EventsOrganizerReportsPage.jsx'
 import MyClassPage from './pages/MyClassPage.jsx'
 import CPLChairmanDashboard from './pages/CPLChairmanDashboard.jsx'
 import { CPLInvitationPage } from './pages/CPLLeagueSettings.jsx'
+import { CPLChairmanTransferPage } from './pages/CPLLeagueOperations.jsx'
 import ChukaCityPage from './pages/ChukaCityPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
@@ -176,6 +177,7 @@ function App() {
   }, [user])
 
   if (legalRoute.startsWith('#/cpl/invite/')) return <CPLInvitationPage user={user} />
+  if (legalRoute.startsWith('#/cpl/transfer/')) return <CPLChairmanTransferPage user={user} />
   if (legalRoute === '#/cpl') return <CPLChairmanDashboard user={user} />
   if (legalRoute === '#/landlord' || legalRoute === '#landlord-benefits' || legalRoute === '#landlord-process') return <LandlordWelcomePage />
   if (legalRoute === '#/landlord-auth/signup') return <LandlordAuthPage initialMode="signup" />
