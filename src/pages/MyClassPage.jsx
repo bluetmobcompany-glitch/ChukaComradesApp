@@ -162,7 +162,14 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     {error && <div className="myclass-alert" role="alert">{error}</div>}
     {notice && <div className="myclass-notice" role="status">{notice}</div>}
     {loading ? <div className="myclass-loading">Loading your class…</div> : view === 'library' ? <AcademicLibrary supabase={supabase} user={user} profile={profile} units={data.units} isRep={Boolean(data.representative)} /> : <div className="myclass-home-grid">
+      <section className="myclass-overview-stats" aria-label="Class overview">
+        <div className="myclass-overview-stat"><span>Class units</span><strong>{data.units.length}</strong><small>Units this semester</small></div>
+        <div className="myclass-overview-stat"><span>Assessments</span><strong>{data.assessments.length}</strong><small>Published exams &amp; CATs</small></div>
+        <div className="myclass-overview-stat"><span>Timetable</span><strong>{data.timetable.length}</strong><small>Scheduled sessions</small></div>
+        <div className="myclass-overview-stat"><span>Announcements</span><strong>{data.announcements.length}</strong><small>Class updates</small></div>
+      </section>
       <ClassNotifications supabase={supabase} user={user} scope={scope} timetable={data.timetable} assessments={data.assessments} units={data.units} />
+      {data.representative && <ClassRepTools supabase={supabase} user={user} scope={scope} units={data.units} onChanged={loadClass} />}
       <div className="myclass-main-column">
         <section className="myclass-panel"><div className="myclass-panel-heading"><div><CalendarDays size={19}/><h2>Exams &amp; CAT timetable</h2></div><span>{data.assessments.length} assessments</span></div>
           {data.assessments.length ? <div className="myclass-assessment-list">{data.assessments.map(item=><article className="myclass-assessment-row" key={item.id}><div className="myclass-assessment-date"><strong>{new Date(item.assessment_date+'T00:00:00').toLocaleDateString([], {day:'2-digit'})}</strong><small>{new Date(item.assessment_date+'T00:00:00').toLocaleDateString([], {month:'short',year:'numeric'})}</small></div><div className="myclass-assessment-details"><div><span className={item.assessment_type==='Exam'?'myclass-assessment-tag is-exam':'myclass-assessment-tag'}>{item.assessment_type}</span><strong>{data.units.find(unit=>unit.id===item.unit_id)?.unit_code || item.title || 'Class assessment'}</strong></div><small>{item.title || data.units.find(unit=>unit.id===item.unit_id)?.unit_name || 'Assessment'}</small><small>{formatTime(item.starts_at)} – {formatTime(item.ends_at)} · {item.venue || 'Venue to be confirmed'}</small>{item.instructions && <p>{item.instructions}</p>}</div></article>)}</div> : <div className="myclass-panel-empty">Your class representative will publish CAT and examination dates here.</div>}
@@ -178,7 +185,6 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
         {data.units.length ? <div className="myclass-unit-shortlist">{data.units.map(unit=><a key={unit.id} href="#/my-class/library" onClick={()=>setSelectedUnit(unit.id)}><span><strong>{unit.unit_code}</strong><small>{unit.unit_name}</small></span><ChevronRight size={17}/></a>)}</div> : <div className="myclass-panel-empty">Your registered class units will appear here.</div>}
         <a className="myclass-library-link" href="#/my-class/library">Open class library <ChevronRight size={16}/></a>
       </aside>
-      {data.representative && <ClassRepTools supabase={supabase} user={user} scope={scope} units={data.units} onChanged={loadClass} />}
       <ClassAssignments supabase={supabase} user={user} profile={profile} scope={scope} units={data.units} isRep={Boolean(data.representative)} onChanged={loadClass} />
     </div>}
   </section>
