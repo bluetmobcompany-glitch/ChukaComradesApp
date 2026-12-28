@@ -1,0 +1,2 @@
+alter table public.cpl_seasons drop constraint if exists cpl_seasons_transfer_window_order_check;
+alter table public.cpl_seasons add constraint cpl_seasons_transfer_window_order_check check (transfer_window_opens_on is null or transfer_window_closes_on is null or transfer_window_closes_on>=transfer_window_opens_on);
