@@ -289,7 +289,7 @@ function App() {
     { label:'Chuka Chat', href:'#/chat', Icon:MessageCircle, detail:'Connect with comrades' },
     { label:'Events', href:'#/events', Icon:CalendarDays, detail:'Campus happenings and meetups' },
     { label:'Clubs', href:'#/clubs', Icon:UsersRound, detail:'Student clubs and societies' },
-    { label:'CPL', href:'#/cpl', Icon:Trophy, detail:'Campus league' }
+    { label:'CPL', href:'https://bluetmobcompany-glitch.github.io/ChukaPremierLeague/', Icon:Trophy, detail:'Campus league' }
   ]
 
   return (
@@ -346,13 +346,13 @@ function App() {
                 <button type="button" aria-expanded={cplPublicOpen} onClick={()=>setCplPublicOpen(open=>!open)}>
                   <strong>Public Page</strong><ChevronDown className={'lp-sidebar-arrow'+(cplPublicOpen?' is-expanded':'')} size={14}/>
                 </button>
-                {cplPublicOpen && <a href="#/cpl" onClick={closeSidebar}>View public page</a>}
+                {cplPublicOpen && <a href="https://bluetmobcompany-glitch.github.io/ChukaPremierLeague/" onClick={closeSidebar}>View public page</a>}
               </div>
               <div className="lp-sidebar-cpl-nested">
                 <button type="button" aria-expanded={cplAccountOpen} onClick={()=>setCplAccountOpen(open=>!open)}>
                   <strong>My Account</strong><ChevronDown className={'lp-sidebar-arrow'+(cplAccountOpen?' is-expanded':'')} size={14}/>
                 </button>
-                {cplAccountOpen && <a href="#/cpl" onClick={closeSidebar}>Account details</a>}
+                {cplAccountOpen && <a href="https://bluetmobcompany-glitch.github.io/ChukaPremierLeague/#/dashboard" onClick={closeSidebar}>Account details</a>}
               </div>
             </div>}
           </div> : <a key={href} href={href} onClick={closeSidebar}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
