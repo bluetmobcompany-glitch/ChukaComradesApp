@@ -26,7 +26,7 @@ import ChukaCityPage from './pages/ChukaCityPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { auth, firebaseReady } from './lib/firebase.js'
 import {
-  EmailAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail,
+  EmailAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, getRedirectResult, onAuthStateChanged, sendPasswordResetEmail,
   reauthenticateWithCredential, sendEmailVerification, signInWithEmailAndPassword,
   signInWithPopup, signInWithRedirect, signOut as firebaseSignOut, updatePassword
 } from 'firebase/auth'
@@ -110,6 +110,24 @@ function App() {
       setUser(firebaseUser ?? null)
       if (!firebaseUser) { setProfile(null); setStudent(emptyStudent) }
     })
+  }, [])
+
+  // Complete the Google redirect flow and restore the student's intended app route.
+  useEffect(() => {
+    if (!auth) return
+    let active = true
+    getRedirectResult(auth).then(result => {
+      if (!active || !result?.user) return
+      window.location.hash = '#/my-class'
+      setLegalRoute('#/my-class')
+      setClassMenuOpen(true)
+      setAuthOpen(false)
+      setAuthError('')
+      setAuthNotice('')
+    }).catch(error => {
+      if (active) setAuthError(error?.message || 'Google sign-in could not be completed.')
+    })
+    return () => { active = false }
   }, [])
 
   // Verify room-listing payments after Paystack redirects back to the app.
