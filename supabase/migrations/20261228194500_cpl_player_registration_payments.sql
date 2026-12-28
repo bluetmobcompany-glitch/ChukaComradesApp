@@ -43,3 +43,27 @@ alter table public.cpl_player_season_registrations enable row level security;
 alter table public.cpl_player_payments enable row level security;
 revoke all on public.cpl_player_profiles,public.cpl_player_season_registrations,public.cpl_player_payments from anon,authenticated;
 grant all on public.cpl_player_profiles,public.cpl_player_season_registrations,public.cpl_player_payments to service_role;
+
+-- Atomically mark the verified payment and its season registration as paid.
+create or replace function public.complete_cpl_player_registration_payment(p_reference text,p_transaction_id bigint)
+returns jsonb language plpgsql security definer set search_path=''
+as $$
+declare v_payment public.cpl_player_payments%rowtype; v_registration public.cpl_player_season_registrations%rowtype;
+begin
+ select * into v_payment from public.cpl_player_payments where reference=p_reference for update;
+ if not found then raise exception 'Player payment reference was not found.'; end if;
+ if v_payment.status='paid' then return jsonb_build_object('already_paid',true,'registration_id',v_payment.registration_id); end if;
+ if v_payment.status<>'pending' then raise exception 'This payment is not pending.'; end if;
+ select * into v_registration from public.cpl_player_season_registrations where id=v_payment.registration_id for update;
+ if not found then raise exception 'Player registration was not found.'; end if;
+ if v_registration.status<>'pending_payment' then
+   if v_registration.status in ('paid','approved') then raise exception 'The player registration has already been paid.'; end if;
+   raise exception 'This player registration is not payable.';
+ end if;
+ update public.cpl_player_payments set status='paid',paid_at=now(),paystack_transaction_id=p_transaction_id where id=v_payment.id;
+ update public.cpl_player_season_registrations set status='paid',paid_at=now() where id=v_registration.id;
+ return jsonb_build_object('success',true,'registration_id',v_registration.id,'player_uid',v_registration.player_uid,'season_id',v_registration.season_id);
+end;
+$$;
+revoke all on function public.complete_cpl_player_registration_payment(text,bigint) from public,anon,authenticated;
+grant execute on function public.complete_cpl_player_registration_payment(text,bigint) to service_role;
