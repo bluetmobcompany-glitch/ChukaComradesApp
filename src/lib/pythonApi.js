@@ -98,6 +98,18 @@ export const pythonApi = {
       method: 'POST',
       body: { query, max_results: maxResults },
     }),
+    chukaLibraryPages: (query = '', limit = 20, options = {}) => request('/api/v1/discovery/chuka-library/pages', {
+      ...options, method: 'POST', body: { query, limit },
+    }),
+    chukaPastPapers: (query = '', limit = 20, options = {}) => request('/api/v1/discovery/chuka-repository/papers', {
+      ...options, method: 'POST', body: { query, limit },
+    }),
+    chukaResearch: (query, limit = 20, options = {}) => request('/api/v1/discovery/chuka-repository/research', {
+      ...options, method: 'POST', body: { query, limit },
+    }),
+    chukaUnits: (query = '', limit = 50, options = {}) => request('/api/v1/discovery/chuka-repository/units', {
+      ...options, method: 'POST', body: { query, limit },
+    }),
   },
 }
 
