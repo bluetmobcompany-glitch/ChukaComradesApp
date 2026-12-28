@@ -32,7 +32,11 @@ _allowed_origins = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_allowed_origins,
-    allow_origin_regex=os.getenv(\n        "CHUKA_FRONTEND_ORIGIN_REGEX",\n        r"^https://chuka-comrades-app(?:-[a-z0-9-]+)?-bluetmobcompany-5733\\.vercel\\.app$",\n    ),\n    allow_credentials=False,
+    allow_origin_regex=os.getenv(
+        "CHUKA_FRONTEND_ORIGIN_REGEX",
+        r"^https://chuka-comrades-app(?:-[a-z0-9-]+)?-bluetmobcompany-5733\.vercel\.app$",
+    ),
+    allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
