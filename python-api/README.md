@@ -16,37 +16,44 @@ uvicorn main:app --reload
 The API is available at `http://localhost:8000`:
 
 - `GET /` — service information
-- `GET /health` — health check
-- `GET /api/v1/health` — versioned health check
+- `GET /health` and `GET /api/v1/health` — health checks
 - `GET /api/v1/info` — runtime information
-- `GET /api/v1/academic/programmes` — searchable university-wide programme catalogue (query parameters: `q`, `level`, `faculty`, `campus`, `limit`, `offset`)
-- `GET /api/v1/academic/programmes/{programme_name}` — retrieve a programme by its exact name or alias
+- `GET /api/v1/academic/programmes` — searchable university-wide programme catalogue (`q`, `level`, `faculty`, `campus`, `limit`, `offset`)
+- `GET /api/v1/academic/programmes/{programme_name}` — retrieve a programme by exact name or alias
 - `GET /docs` — interactive API documentation
 
-Configure `CHUKA_FRONTEND_ORIGINS` in Vercel as a comma-separated list of allowed browser origins when the frontend domain changes.
+## Discovery
 
-Do not put secrets in this repository. Add private credentials through Vercel Environment Variables.
+- `POST /api/v1/discovery/web-search` — public-web discovery through DDGS; results are unverified.
+- `POST /api/v1/discovery/chuka-library/pages` — public Chuka Library WordPress pages.
+- `POST /api/v1/discovery/chuka-repository/papers` — DSpace past-paper metadata.
+- `POST /api/v1/discovery/chuka-repository/research` — DSpace research/thesis metadata.
+- `POST /api/v1/discovery/chuka-repository/units` — candidate unit codes inferred from repository titles.
 
+Discovery endpoints only retrieve metadata. They do not download repository bitstreams or publish academic resources.
 
-## Public web discovery
+## Persist discovery results for review
 
-- `POST /api/v1/discovery/web-search` — search the public web using the `ddgs` Python package.
-  - JSON body: `{"query":"solar panels in Kenya","max_results":5}`
-  - `query` must contain 2–240 characters.
-  - `max_results` defaults to 8 and is limited to 10.
-  - Results contain title, URL and snippet and are explicitly marked `verified: false`.
-  - These are discovery references only. Do not automatically download, republish or treat results as trusted academic resources. Verify relevance, source quality, copyright and reuse permissions first.
+`POST /api/v1/library/ingest-discovery` accepts a provider (`chuka_library_wordpress`, `chuka_university_dspace`, or `ddgs_public_web`), a search query, and up to 50 result objects. It requires the `X-Library-Ingestion-Key` header.
 
-The public web-search endpoint is a discovery utility, not a proxy for unrestricted crawling. Keep provider limits conservative and monitor usage before exposing it broadly.
+Configure these variables in the **Python API Vercel project**, for Preview and Production as appropriate:
 
-## Chuka University source discovery
+- `SUPABASE_URL` — project URL.
+- `SUPABASE_SERVICE_ROLE_KEY` — Supabase service-role key. Secret; backend only.
+- `LIBRARY_INGESTION_API_KEY` — a separate, high-entropy secret used to authorize ingestion requests.
+- `CHUKA_FRONTEND_ORIGINS` — optional comma-separated browser origins.
 
-The API can discover metadata from Chuka University's public Library and institutional repository:
+The endpoint calls a narrowly scoped Postgres RPC using the service-role key. The RPC runs as `SECURITY INVOKER`, and its execute privilege is granted only to `service_role`. The private ingestion tables remain unexposed to browser roles.
 
-- `POST /api/v1/discovery/chuka-library/pages` — public Library WordPress pages.
-- `POST /api/v1/discovery/chuka-repository/papers` — DSpace items whose titles begin with a likely unit code.
-- `POST /api/v1/discovery/chuka-repository/research` — DSpace research/thesis metadata for a topic.
-- `POST /api/v1/discovery/chuka-repository/units` — candidate unit codes and title examples inferred from repository titles.
+Persisted results are marked discovered/unverified as applicable and receive separate metadata and copyright review tasks. The endpoint never downloads files, extracts content, or publishes resources. Keep the ingestion key out of the frontend bundle, source control, logs, and browser requests.
 
-All four accept JSON such as `{"query":"electrical machines","limit":20}`. The limit is capped at 50. Repository discovery reads metadata only: it does not download bitstreams or copy/re-publish documents. `source_verified` means the record came from the named official Chuka endpoint; it does not certify the academic accuracy, copyright status, or reuse rights of the underlying document. `content_verified` remains false until reviewed.
+Example request (run from a trusted admin machine or server):
 
+```bash
+curl -X POST "https://YOUR-PYTHON-API/api/v1/library/ingest-discovery" \\
+  -H "Content-Type: application/json" \\
+  -H "X-Library-Ingestion-Key: YOUR_INGESTION_KEY" \\
+  -d '{"provider":"chuka_university_dspace","query":"electrical machines","items":[{"title":"EENG 342 Example Paper","url":"https://repository.chuka.ac.ke/items/00000000-0000-0000-0000-000000000000","uuid":"00000000-0000-0000-0000-000000000000","snippet":"Example metadata"}]}'
+```
+
+The example is illustrative; use real discovery results. Never put either secret in React/Vite variables such as `VITE_*`.
