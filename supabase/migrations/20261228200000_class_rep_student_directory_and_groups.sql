@@ -51,7 +51,7 @@ language plpgsql
 security definer
 set search_path = public, pg_temp
 as $$
-declare member_id text; group_item jsonb;
+declare member_id text; group_item jsonb; assigned_ids text[] := '{}';
 begin
   if not exists (
     select 1 from public.class_representatives r
@@ -71,6 +71,10 @@ begin
     end if;
     for member_id in select jsonb_array_elements_text(group_item->'student_ids')
     loop
+      if member_id = any(assigned_ids) then
+        raise exception 'A student can only belong to one group in an arrangement.';
+      end if;
+      assigned_ids := array_append(assigned_ids, member_id);
       if not exists (
         select 1 from public.student_profiles p
         where p.id = member_id and p.faculty = new.faculty and p.course = new.course
