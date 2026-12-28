@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react'
-import {createUserWithEmailAndPassword,sendEmailVerification,signInWithEmailAndPassword,sendPasswordResetEmail,signOut} from 'firebase/auth'
+import {createUserWithEmailAndPassword,sendEmailVerification,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'firebase/auth'
 import {auth} from '../lib/firebase.js'
 import {supabase,supabaseReady} from '../lib/supabase.js'
 import {ArrowLeft,CheckCircle2,LockKeyhole,LogOut,ShieldCheck,Trophy,UserRound,Wallet,RefreshCw} from 'lucide-react'
@@ -9,9 +9,9 @@ export default function CPLPlayerRegistrationPage(){
  const [user,setUser]=useState(auth?.currentUser||null),[mode,setMode]=useState('signup'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
  const [data,setData]=useState(null),[name,setName]=useState(''),[phone,setPhone]=useState(''),[position,setPosition]=useState(''),[team,setTeam]=useState('')
  const [paymentBusy,setPaymentBusy]=useState(false)
- useEffect(()=>{if(!auth)return;return auth.onAuthStateChanged(setUser)},[])
+ useEffect(()=>{if(!auth)return;return onAuthStateChanged(auth,setUser)},[])
  const invoke=useCallback(async(action,body={})=>{if(!supabaseReady||!supabase)throw new Error('CPL services are not configured.');const {data,error}=await supabase.functions.invoke('cpl-player-registration',{body:{action,...body}});if(error)throw error;if(data?.error)throw new Error(data.error);return data},[])
- const refresh=useCallback(async()=>{if(!user)return;const result=await invoke('profile');setData(result);if(result.profile){setName(result.profile.full_name||'');setPhone(result.profile.phone||'');setPosition(result.profile.preferred_position||'')}},[user,invoke])
+ const refresh=useCallback(async()=>{if(!user)return;await user.reload();await user.getIdToken(true);const result=await invoke('profile');setData(result);if(result.profile){setName(result.profile.full_name||'');setPhone(result.profile.phone||'');setPosition(result.profile.preferred_position||'')}},[user,invoke])
  useEffect(()=>{if(user){refresh().catch(e=>setError(e.message))}else setData(null)},[user,refresh])
  useEffect(()=>{const params=new URLSearchParams(location.search);const ref=params.get('reference')||params.get('trxref');if(!user||params.get('cpl_player_payment')!=='1'||!ref)return;setPaymentBusy(true);invoke('verify_payment',{reference:ref}).then(()=>{setNotice('Payment verified. Your KSh registration fee has been received.');history.replaceState({},document.title,location.pathname+'#/cpl/player');return refresh()}).catch(e=>setError(e.message)).finally(()=>setPaymentBusy(false))},[user,invoke,refresh])
  const authenticate=async e=>{e.preventDefault();setBusy(true);setError('');setNotice('');try{if(mode==='signup'){const credential=await createUserWithEmailAndPassword(auth,email.trim(),password);await sendEmailVerification(credential.user);setNotice('Account created. Verify your email, then return here to complete player registration.')}else await signInWithEmailAndPassword(auth,email.trim(),password)}catch(e){setError(e.message||'Could not sign in.')}finally{setBusy(false)}}
