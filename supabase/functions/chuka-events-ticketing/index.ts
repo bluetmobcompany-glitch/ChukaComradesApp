@@ -180,7 +180,7 @@ Deno.serve(async(req:Request)=>{
     const status=String(result.status||"pending");
     const {data:updated,error:updateError}=await db.rpc("complete_event_ticket_refund",{p_order_reference:order.reference,p_status:status,p_paystack_refund_id:result.id==null?null:String(result.id)});
     if(updateError)throw updateError;
-    return json({success:true,refund:{...refund,status,refund_id:result.id},order_status:updated?.order_status});
+    return json({success:true,refund:{...refund,status:updated?.refund_status||status,refund_id:result.id},order_status:updated?.order_status});
    }catch(e){
     return json({error:"Paystack did not return a final response. The refund request is saved and must be checked before retrying.",refund_reference:refundReference,needs_status_check:true},202);
    }
@@ -196,7 +196,7 @@ Deno.serve(async(req:Request)=>{
    if(!item)return json({error:"Paystack has not returned this refund yet. Check again shortly."},409);
    const {data:updated,error:updateError}=await db.rpc("complete_event_ticket_refund",{p_order_reference:refund.order_reference,p_status:String(item.status||"pending"),p_paystack_refund_id:item.id==null?null:String(item.id)});
    if(updateError)throw updateError;
-   return json({success:true,refund:{...refund,status:item.status,refund_id:item.id},order_status:updated?.order_status});
+   return json({success:true,refund:{...refund,status:updated?.refund_status||item.status,refund_id:item.id},order_status:updated?.order_status});
   }
   if(body.action==="event_attendees"){
    const eventId=clean(body.event_id,50);
