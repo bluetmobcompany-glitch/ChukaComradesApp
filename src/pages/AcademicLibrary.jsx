@@ -220,6 +220,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
         <input
           value={filters.course}
           onFocus={() => setCourseAutocompleteOpen(true)}
+          onBlur={() => setCourseAutocompleteOpen(false)}
           onChange={e => { setFilters(v => ({ ...v, course: e.target.value })); setCourseAutocompleteOpen(true) }}
           placeholder={libraryMode === 'all' ? 'Type e.g. Engineering, Nursing…' : 'Search your class course…'}
           autoComplete="off"
