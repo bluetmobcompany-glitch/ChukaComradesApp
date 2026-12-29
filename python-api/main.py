@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import logging
 import os
 import re
 from pathlib import Path
@@ -245,9 +246,24 @@ def ingest_library_discovery(
             timeout=(5, 20),
         )
         if not response.ok:
+            # Log only the destination hostname, HTTP status and bounded response body.
+            # Never log request headers or credentials.
+            supabase_host = urlparse(supabase_url).hostname or "invalid-host"
+            logging.getLogger(__name__).error(
+                "Library RPC failed: host=%s status=%s response=%s",
+                supabase_host,
+                response.status_code,
+                response.text[:2000],
+            )
             raise HTTPException(status_code=502, detail="The Library database could not save these discovery results.")
         result = response.json()
     except requests.RequestException as exc:
+        supabase_host = urlparse(supabase_url).hostname or "invalid-host"
+        logging.getLogger(__name__).exception(
+            "Library RPC request failed: host=%s error_type=%s",
+            supabase_host,
+            type(exc).__name__,
+        )
         raise HTTPException(status_code=502, detail="The Library database is temporarily unavailable.") from exc
     except ValueError as exc:
         raise HTTPException(status_code=502, detail="The Library database returned an unreadable response.") from exc
