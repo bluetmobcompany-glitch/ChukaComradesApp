@@ -165,6 +165,7 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     {notice && <div className="myclass-notice" role="status">{notice}</div>}
     {loading ? <div className="myclass-loading">Loading your class…</div> : view === 'library' ? <AcademicLibrary supabase={supabase} user={user} profile={profile} units={data.units} isRep={Boolean(data.representative)} /> : <div className="myclass-home-grid">
       <ClassNotifications supabase={supabase} user={user} scope={scope} timetable={data.timetable} assessments={data.assessments} units={data.units} />
+      <ClassAssignments supabase={supabase} user={user} profile={profile} scope={scope} units={data.units} isRep={false} onChanged={loadClass} onItemsLoaded={setAssignmentCount} />
       <section className="myclass-overview-stats" aria-label="Class overview">
         <button type="button" className="myclass-overview-stat myclass-overview-stat-button" aria-expanded={showAllUnits} onClick={() => setShowAllUnits(value => !value)}><span>Class units</span><strong>{data.units.length}</strong><small>{showAllUnits ? 'Hide class units' : 'Click to view all units'}</small></button>
         <div className="myclass-overview-stat"><span>Assignments, CATs &amp; Exams</span><strong>{assignmentCount + data.assessments.length}</strong><small>All published academic work</small></div>
@@ -188,7 +189,6 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
         {data.units.length ? <div className="myclass-unit-shortlist">{data.units.map(unit=><a key={unit.id} href="#/my-class/library" onClick={()=>setSelectedUnit(unit.id)}><span><strong>{unit.unit_code}</strong><small>{unit.unit_name}</small></span><ChevronRight size={17}/></a>)}</div> : <div className="myclass-panel-empty">Your registered class units will appear here.</div>}
         <a className="myclass-library-link" href="#/my-class/library">Open class library <ChevronRight size={16}/></a>
       </aside>
-      <ClassAssignments supabase={supabase} user={user} profile={profile} scope={scope} units={data.units} isRep={false} onChanged={loadClass} onItemsLoaded={setAssignmentCount} />
     </div>}
   </section>
 }
