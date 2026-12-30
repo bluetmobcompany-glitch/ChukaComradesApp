@@ -43,62 +43,102 @@ def _get_json(session: requests.Session, url: str, *, params: dict[str, Any] | N
 
 
 def _indexed_chuka_search(query: str, *, source: str, limit: int) -> list[dict[str, Any]]:
-    """Use search-engine indexed pages when a Chuka source API is down or has no matches.
-
-    Search results are references only: the original page is not fetched, downloaded,
-    or treated as verified content. Results are restricted to the relevant Chuka host.
-    """
+    """Search indexed official Chuka pages with several progressively broader queries."""
     if limit <= 0:
         return []
+
     if source == "chuka_library_wordpress":
         host = CHUKA_LIBRARY_HOST
-        base_query = query or "library digital library e-resources past examination papers"
-        search_query = f"site:{host} {base_query}"
+        base = query.strip() or "Chuka University library digital library past papers"
+        queries = [
+            f'site:{host} "{base}"',
+            f"site:{host} {base}",
+            f"site:{host} Chuka University library e-resources",
+        ]
     elif source == "chuka_past_papers":
         host = CHUKA_REPOSITORY_HOST
-        base_query = query or "past examination papers"
-        search_query = f'site:{host}/items {base_query} (past paper OR examination OR exam)'
+        base = query.strip() or "past examination papers"
+        # Avoid Boolean-operator-heavy queries: several metasearch backends
+        # return empty results for these even when the exact item is indexed.
+        queries = [
+            f'site:{host} "{base}"',
+            f"site:{host} {base}",
+            f'site:{host}/items "{base}"',
+            f'site:{host}/handle "{base}"',
+            f'site:{host} "Past Examination Papers" {base}',
+        ]
     else:
         host = CHUKA_REPOSITORY_HOST
-        base_query = query or "research thesis dissertation"
-        search_query = f'site:{host}/items {base_query} (thesis OR research OR dissertation OR project)'
-
-    try:
-        results = list(DDGS().text(search_query, max_results=min(max(limit * 2, 8), 30)))
-    except Exception:
-        return []
+        base = query.strip() or "research thesis dissertation"
+        queries = [
+            f'site:{host} "{base}"',
+            f"site:{host} {base}",
+            f'site:{host}/items "{base}"',
+            f'site:{host} "Research Articles" {base}',
+            f'site:{host} "Masters Projects and Theses" {base}',
+            f'site:{host} "Doctor of Philosophy Theses" {base}',
+        ]
 
     items: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for result in results:
-        if not isinstance(result, dict):
+    logger = logging.getLogger(__name__)
+    for search_query in queries:
+        try:
+            results = list(DDGS().text(
+                search_query,
+                region="wt-wt",
+                safesearch="off",
+                max_results=min(max(limit, 10), 20),
+                backend="auto",
+            ))
+        except Exception as exc:
+            logger.warning(
+                "Chuka indexed discovery query failed: source=%s error_type=%s",
+                source, type(exc).__name__,
+            )
             continue
-        url = str(result.get("href") or result.get("url") or "").strip()
-        title = str(result.get("title") or "").strip()
-        parsed = urlparse(url)
-        if not title or parsed.scheme != "https" or (parsed.hostname or "").lower() != host:
-            continue
-        if url in seen:
-            continue
-        seen.add(url)
-        snippet = str(result.get("body") or result.get("snippet") or "").strip()
-        combined = f"{title} {snippet}".upper()
-        codes = list(dict.fromkeys(
-            f"{letters} {number}" for letters, number in UNIT_CODE.findall(combined)
-        ))
-        items.append({
-            "title": title[:500],
-            "url": url,
-            "snippet": snippet[:1600],
-            "unit_codes": codes,
-            "source": "chuka_library_indexed_search" if source == "chuka_library_wordpress" else "chuka_repository_indexed_search",
-            "source_verified": False,
-            "content_verified": False,
-            "discovery_method": "search_engine_index",
-            "notice": "Indexed search reference. The original source page has not been checked; open it to confirm availability and relevance.",
-        })
-        if len(items) >= limit:
-            break
+
+        for result in results:
+            if not isinstance(result, dict):
+                continue
+            url = str(result.get("href") or result.get("url") or "").strip()
+            title = str(result.get("title") or "").strip()
+            parsed = urlparse(url)
+            if not title or parsed.scheme != "https" or (parsed.hostname or "").lower() != host:
+                continue
+            canonical_url = url.split("#", 1)[0]
+            if canonical_url in seen:
+                continue
+            seen.add(canonical_url)
+            snippet = str(result.get("body") or result.get("snippet") or "").strip()
+            combined = f"{title} {snippet}".upper()
+            codes = list(dict.fromkeys(
+                f"{letters} {number}" for letters, number in UNIT_CODE.findall(combined)
+            ))
+
+            # When the student enters a unit code, prefer records that actually
+            # mention it; retain other official Chuka hits for broader topic searches.
+            requested_code = UNIT_CODE.search(base.upper())
+            if source == "chuka_past_papers" and requested_code:
+                requested = f"{requested_code.group(1)} {requested_code.group(2)}"
+                compact_requested = requested.replace(" ", "")
+                compact_text = re.sub(r"[^A-Z0-9]", "", combined)
+                if compact_requested not in compact_text:
+                    continue
+
+            items.append({
+                "title": title[:500],
+                "url": canonical_url,
+                "snippet": snippet[:1600],
+                "unit_codes": codes,
+                "source": "chuka_library_indexed_search" if source == "chuka_library_wordpress" else "chuka_repository_indexed_search",
+                "source_verified": False,
+                "content_verified": False,
+                "discovery_method": "search_engine_index",
+                "notice": "Indexed Chuka University search reference. The original page has not been checked by Chuka Comrades; open it to confirm availability and relevance.",
+            })
+            if len(items) >= limit:
+                return items
     return items
 
 
