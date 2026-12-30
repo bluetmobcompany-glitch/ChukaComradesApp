@@ -378,7 +378,8 @@ function App() {
             </button>
             {classMenuOpen && <div className="lp-sidebar-class-submenu">
               <a href="#/my-class" onClick={closeSidebar} aria-current={legalRoute === '#/my-class' ? 'page' : undefined}><GraduationCap size={15}/><span><strong>Home</strong><small>Timetable, units and updates</small></span></a>
-              <a href="#/my-class/library" onClick={closeSidebar} aria-current={legalRoute === '#/my-class/library' ? 'page' : undefined}><BookOpen size={15}/><span><strong>Library</strong><small>Notes, past papers and CATs</small></span></a>
+              <a href="#/my-class/library" onClick={closeSidebar} aria-current={legalRoute === '#/my-class/library' ? 'page' : undefined}><BookOpen size={15}/><span><strong>My Class Library</strong><small>Your course materials</small></span></a>
+              <a href="#/my-class/whole-library" onClick={closeSidebar} aria-current={legalRoute === '#/my-class/whole-library' ? 'page' : undefined}><LibraryBig size={15}/><span><strong>Whole School Library</strong><small>All courses and learning skills</small></span></a>
               <a href="https://portal.chuka.ac.ke/" target="_blank" rel="noopener noreferrer"><ExternalLink size={15}/><span><strong>Student Portal</strong><small>Official Chuka University portal</small></span></a>
             </div>}
           </div>
@@ -465,7 +466,7 @@ function App() {
           </div>}
       </header>
       <main>
-        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library') ? <MyClassPage user={user} profile={profile} profileLoading={profileLoading} profileError={profileError} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : 'home'} authMode={authMode} setAuthMode={setAuthMode} authOpen={authOpen} setAuthOpen={setAuthOpen} email={email} setEmail={setEmail} password={password} setPassword={setPassword} confirmPassword={confirmPassword} setConfirmPassword={setConfirmPassword} showPassword={showPassword} setShowPassword={setShowPassword} showConfirmPassword={showConfirmPassword} setShowConfirmPassword={setShowConfirmPassword} busy={busy} authNotice={authNotice} authError={authError} handleAuth={handleAuth} handleGoogle={handleGoogle} handleForgotPassword={handleForgotPassword} /> : legalRoute === '#/chat' ? <ChukaVibePage user={user} profile={profile} supabase={supabase} /> : <>
+        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library' || legalRoute === '#/my-class/whole-library') ? <MyClassPage user={user} profile={profile} profileLoading={profileLoading} profileError={profileError} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : legalRoute === '#/my-class/whole-library' ? 'whole-library' : 'home'} authMode={authMode} setAuthMode={setAuthMode} authOpen={authOpen} setAuthOpen={setAuthOpen} email={email} setEmail={setEmail} password={password} setPassword={setPassword} confirmPassword={confirmPassword} setConfirmPassword={setConfirmPassword} showPassword={showPassword} setShowPassword={setShowPassword} showConfirmPassword={showConfirmPassword} setShowConfirmPassword={setShowConfirmPassword} busy={busy} authNotice={authNotice} authError={authError} handleAuth={handleAuth} handleGoogle={handleGoogle} handleForgotPassword={handleForgotPassword} /> : legalRoute === '#/chat' ? <ChukaVibePage user={user} profile={profile} supabase={supabase} /> : <>
         {!user && <section id="community" className="landing-chat-logo" aria-label="Chuka community apps">
           <div className="chuka-city-brand">
             <a href="#/chuka-city" aria-label="Open Chuka City game"><img src={CITY_IMAGE} alt="Chuka City"/></a>
