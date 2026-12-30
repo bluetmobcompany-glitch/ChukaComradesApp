@@ -1,4 +1,4 @@
-.cpl-account-page{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(900px 480px at 0% 0%,#e5f0e4 0%,transparent 68%),#f7f9f6;color:#24342a;font-family:inherit}
+.cpl-account-page{position:fixed;inset:0;z-index:10000;width:100vw;height:100vh;height:100dvh;min-height:100vh;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;background:radial-gradient(900px 480px at 0% 0%,#e5f0e4 0%,transparent 68%),#f7f9f6;color:#24342a;font-family:inherit}
 .cpl-account-header{min-height:74px;padding:10px max(20px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #e3eae3;background:#fbfcf5f0;backdrop-filter:blur(14px)}
 .cpl-account-header>a:first-child{display:inline-flex;align-items:center;gap:8px;color:#376448;font:700 12px 'Manrope',sans-serif;text-decoration:none}
 .cpl-account-brand{display:flex;align-items:center;gap:9px;color:#31583c;text-decoration:none;letter-spacing:1px}
@@ -33,3 +33,11 @@
 .cpl-account-page>footer{display:flex;align-items:center;justify-content:center;gap:8px;padding:17px 20px;border-top:1px solid #e3eae3;color:#77877c;font-size:11px;text-align:center}
 @media(max-width:760px){.cpl-account-header{min-height:65px;padding:9px 15px}.cpl-account-header>a:first-child{font-size:11px}.cpl-account-brand img{width:29px;height:29px}.cpl-account-brand b{font-size:8px}.cpl-account-brand small{font-size:8px}.cpl-account-secure{display:none}.cpl-account-main{grid-template-columns:1fr;gap:24px;padding:35px 0}.cpl-account-intro h1{font-size:42px;margin:12px 0}.cpl-account-intro>p{font-size:13px;margin-bottom:0}.cpl-account-perks{margin-top:17px;gap:12px}.cpl-account-card{padding:24px 20px}.cpl-account-page>footer{font-size:10px}}
 @media(max-width:390px){.cpl-account-header{gap:8px;padding-inline:10px}.cpl-account-header>a:first-child{font-size:10px}.cpl-account-brand{gap:5px}.cpl-account-brand img{width:25px;height:25px}.cpl-account-brand b{font-size:7px;letter-spacing:.5px}.cpl-account-brand small{font-size:7px;letter-spacing:.7px}.cpl-account-intro h1{font-size:37px}}
+
+/* Match the official Google sign-in button used by Chuka Comrades. */
+.cpl-account-card .myclass-auth-google{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px;border:1px solid #dadce0;border-radius:6px;background:#fff;color:#3c4043;font-family:Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:.1px;box-shadow:0 1px 2px rgba(60,64,67,.12);cursor:pointer;transition:background .15s ease,box-shadow .15s ease,border-color .15s ease}
+.cpl-account-card .myclass-auth-google:hover{background:#f8faff;border-color:#c6d5f5;box-shadow:0 1px 3px rgba(60,64,67,.2)}
+.cpl-account-card .myclass-auth-google:focus-visible{outline:2px solid #4285f4;outline-offset:2px}
+.cpl-account-card .myclass-auth-google:disabled{opacity:.65;cursor:wait}
+.cpl-account-card .myclass-google-logo{width:18px;height:18px;flex:0 0 18px}
+@media(max-width:760px){.cpl-account-page{overflow-x:hidden}.cpl-account-main{min-height:calc(100dvh - 120px);align-content:center}.cpl-account-card{max-width:520px;margin-inline:auto}}
