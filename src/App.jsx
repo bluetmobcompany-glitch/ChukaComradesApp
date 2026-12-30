@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BedDouble, BookOpen, MapPinned, MessageCircle, Video, Trophy, Settings, KeyRound, CalendarDays, UsersRound } from 'lucide-react'
+import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BedDouble, BookOpen, MapPinned, MessageCircle, Video, Trophy, Settings, KeyRound, CalendarDays, UsersRound, ExternalLink } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
 import LandlordWelcomePage from './pages/LandlordWelcomePage.jsx'
 import LandlordAuthPage from './pages/LandlordAuthPage.jsx'
@@ -379,6 +379,7 @@ function App() {
             {classMenuOpen && <div className="lp-sidebar-class-submenu">
               <a href="#/my-class" onClick={closeSidebar} aria-current={legalRoute === '#/my-class' ? 'page' : undefined}><GraduationCap size={15}/><span><strong>Home</strong><small>Timetable, units and updates</small></span></a>
               <a href="#/my-class/library" onClick={closeSidebar} aria-current={legalRoute === '#/my-class/library' ? 'page' : undefined}><BookOpen size={15}/><span><strong>Library</strong><small>Notes, past papers and CATs</small></span></a>
+              <a href="https://portal.chuka.ac.ke/" target="_blank" rel="noopener noreferrer"><ExternalLink size={15}/><span><strong>Student Portal</strong><small>Official Chuka University portal</small></span></a>
             </div>}
           </div>
         </nav>
