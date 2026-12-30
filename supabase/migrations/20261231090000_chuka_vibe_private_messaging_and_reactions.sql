@@ -1,4 +1,12 @@
 -- Persistent public chat reactions and participant-only one-to-one messaging.
+-- Keep Firebase UID lookup private to signed-in students; public posts already display usernames.
+drop policy if exists chuka_vibe_usernames_public_read on public.chuka_vibe_usernames;
+drop policy if exists chuka_vibe_usernames_authenticated_read on public.chuka_vibe_usernames;
+create policy chuka_vibe_usernames_authenticated_read on public.chuka_vibe_usernames
+  for select to authenticated using (true);
+revoke select on public.chuka_vibe_usernames from anon;
+grant select on public.chuka_vibe_usernames to authenticated;
+
 create table if not exists public.chuka_vibe_likes (
   id uuid primary key default gen_random_uuid(),
   post_id uuid not null references public.chuka_vibe_posts(id) on delete cascade,
