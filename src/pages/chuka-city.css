@@ -149,3 +149,30 @@
   .city-story-play{min-height:48px}
   .city-story-footnote{margin-top:14px}
 }
+
+
+/* Final polish for narrow phones and compact landscape screens */
+.city-story-landing,
+.city-story-content{box-sizing:border-box}
+.city-story-content{min-width:0}
+.city-story-content h1,
+.city-story-lead,
+.city-story-copy{max-width:100%;overflow-wrap:anywhere}
+.city-story-back{flex:none;max-width:100%}
+.city-story-play{max-width:100%}
+@media(max-width:360px){
+  .city-story-landing{padding-left:12px;padding-right:12px}
+  .city-story-content{padding-left:0;padding-right:0}
+  .city-story-eyebrow{font-size:8px;letter-spacing:1.2px}
+  .city-story-eyebrow:before,.city-story-eyebrow:after{width:11px}
+  .city-story-content h1{font-size:32px;letter-spacing:-1.2px}
+  .city-story-copy{font-size:12px}
+  .city-story-back{font-size:10px;padding:0 11px}
+}
+@media(min-width:621px) and (max-height:760px){
+  .city-story-content{padding-top:16px;padding-bottom:16px}
+  .city-story-back{margin-bottom:16px}
+  .city-story-content h1{margin-top:18px}
+  .city-story-logo{margin-top:22px;margin-bottom:16px}
+  .city-story-footnote{margin-top:18px}
+}
