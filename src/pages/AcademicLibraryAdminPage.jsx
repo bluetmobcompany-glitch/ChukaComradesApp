@@ -47,6 +47,8 @@ export default function AcademicLibraryAdminPage({ user }) {
     } finally { setSaving('') }
   }
 
+  if (!user) return <main className="library-admin"><h1>Administrator sign-in required</h1><p>Sign in to Chuka Comrades with the authorised administrator account, then reopen this page.</p><a href="#/my-class">Go to My Class</a></main>
+
   return <main className="library-admin">
     <header className="library-admin-head">
       <a href="#/my-class/library" className="library-admin-back"><ArrowLeft size={16}/> Academic Library</a>
