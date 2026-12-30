@@ -55,6 +55,30 @@ Deno.serve(async (req: Request) => {
     if (hostelCompletionError) return json({ error: "Payment verified; hostel publication will be retried" }, 500);
     return json({ received: true, completed: true, hostel: true });
   }
+  if (reference.startsWith("soko-store-")) {
+    const { data: storePayment, error: storeLookupError } = await admin.from("soko_store_subscription_payments")
+      .select("provider_id,owner_id,amount_subunits,currency,status").eq("reference", reference).maybeSingle();
+    if (storeLookupError) return json({ error: "Could not load store subscription payment" }, 500);
+    if (!storePayment) return json({ received: true, ignored: true });
+    if (storePayment.status === "paid") return json({ received: true, already_completed: true });
+    if (storePayment.status !== "pending") return json({ received: true, ignored: true });
+    const storeVerifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${secret}` },
+    });
+    const storeVerified = await storeVerifyResponse.json().catch(() => null);
+    const storeTransaction = storeVerified?.data;
+    if (!storeVerifyResponse.ok || !storeVerified?.status || storeTransaction?.status !== "success" ||
+        storeTransaction?.reference !== reference || storeTransaction?.currency !== storePayment.currency ||
+        Number(storeTransaction?.amount) !== Number(storePayment.amount_subunits) ||
+        storeTransaction?.metadata?.purpose !== "soko_store_subscription" ||
+        storeTransaction?.metadata?.provider_id !== storePayment.provider_id ||
+        storeTransaction?.metadata?.owner_id !== storePayment.owner_id) {
+      return json({ error: "Paystack transaction verification did not match the expected KSh 200 store subscription" }, 409);
+    }
+    const { error: storeCompletionError } = await admin.rpc("complete_soko_store_subscription_payment", { p_reference: reference });
+    if (storeCompletionError) return json({ error: "Payment verified; store activation will be retried" }, 500);
+    return json({ received: true, completed: true, store_subscription: true });
+  }
   const table = isRequest ? "soko_request_payments" : "soko_payments";
   const { data: payment, error: lookupError } = await admin.from(table)
     .select("amount_subunits,currency,status").eq("reference", reference).maybeSingle();
