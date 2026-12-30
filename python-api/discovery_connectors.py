@@ -82,7 +82,6 @@ def _indexed_chuka_search(query: str, *, source: str, limit: int) -> list[dict[s
 
     items: list[dict[str, Any]] = []
     seen: set[str] = set()
-    logger = logging.getLogger(__name__)
     for search_query in queries:
         try:
             results = list(DDGS().text(
@@ -93,9 +92,10 @@ def _indexed_chuka_search(query: str, *, source: str, limit: int) -> list[dict[s
                 backend="auto",
             ))
         except Exception as exc:
-            logger.warning(
-                "Chuka indexed discovery query failed: source=%s error_type=%s",
-                source, type(exc).__name__,
+            print(
+                f"Chuka indexed discovery query failed: source={source} "
+                f"error_type={type(exc).__name__}",
+                flush=True,
             )
             continue
 
