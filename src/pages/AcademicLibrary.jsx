@@ -242,7 +242,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <label>Title<input required maxLength={180} value={draft.title} onChange={e => setDraft(v => ({ ...v, title: e.target.value }))} placeholder="e.g. Revision notes"/></label>
       <label>Academic year<input value={draft.academic_year} onChange={e => setDraft(v => ({ ...v, academic_year: e.target.value }))} placeholder="e.g. 2025/2026"/></label>
       <label className="myclass-full-field">Description<textarea rows={2} value={draft.description} onChange={e => setDraft(v => ({ ...v, description: e.target.value }))}/></label>
-      <label className="myclass-file-field">Choose file<input required type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={e => setFile(e.target.files?.[0] || null)}/><small>{file ? file.name : 'PDF, Word, PowerPoint, Excel or photo/scan · Max 20 MB'}</small></label>
+      <label className="myclass-file-field">Choose file<input required type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp" onChange={e => setFile(e.target.files?.[0] || null)}/><small>{file ? file.name : 'PDF, Word, PowerPoint, Excel or photo/scan · Max 20 MB'}</small></label>
       <div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={uploading}>{uploading ? 'Publishing…' : 'Publish resource'}</button><button className="myclass-secondary-btn" type="button" onClick={() => setUploadOpen(false)}>Cancel</button></div>
     </form>}
     {!selectedUnit && <>
