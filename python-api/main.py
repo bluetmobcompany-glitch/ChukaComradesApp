@@ -311,33 +311,37 @@ def _verify_library_admin(authorization: str | None) -> str:
     return email
 
 
-def _private_supabase_request(method: str, path: str, **kwargs: Any) -> requests.Response:
+def _library_admin_rpc(function_name: str, payload: dict[str, Any]) -> Any:
     supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
     service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
     if not supabase_url or not service_key:
         raise HTTPException(status_code=503, detail="The Library admin service is not configured.")
-    headers = {
-        "apikey": service_key,
-        "Authorization": f"Bearer {service_key}",
-        "Accept-Profile": "private",
-        "Content-Profile": "private",
-        "Accept": "application/json",
-    }
-    headers.update(kwargs.pop("headers", {}))
     try:
-        response = requests.request(
-            method, f"{supabase_url}/rest/v1/{path}",
-            headers=headers, timeout=(5, 20), **kwargs,
+        response = requests.post(
+            f"{supabase_url}/rest/v1/rpc/{function_name}",
+            headers={
+                "apikey": service_key,
+                "Authorization": f"Bearer {service_key}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            json=payload,
+            timeout=(5, 20),
         )
     except requests.RequestException as exc:
         raise HTTPException(status_code=502, detail="The Library database is temporarily unavailable.") from exc
     if not response.ok:
         logging.getLogger(__name__).error(
-            "Library admin database request failed: method=%s path=%s status=%s response=%s",
-            method, path.split("?")[0], response.status_code, response.text[:1000],
+            "Library admin RPC failed: function=%s status=%s response=%s",
+            function_name, response.status_code, response.text[:1000],
         )
+        if response.status_code == 404:
+            raise HTTPException(status_code=503, detail="The Library admin database migration has not been applied yet.")
         raise HTTPException(status_code=502, detail="The Library database could not complete the admin request.")
-    return response
+    try:
+        return response.json()
+    except ValueError as exc:
+        raise HTTPException(status_code=502, detail="The Library database returned an unreadable response.") from exc
 
 
 class LibraryReviewUpdate(BaseModel):
@@ -354,17 +358,11 @@ def list_library_reviews(
 ) -> dict[str, Any]:
     """Return the private review queue to the single allowlisted, verified Firebase admin."""
     _verify_library_admin(authorization)
-    select = "id,document_id,source_id,review_type,review_status,priority,review_payload,reviewer_notes,created_at,updated_at,library_documents(id,title,canonical_url,description,document_status,rights_status,source_verified,content_verified)"
-    filters = "" if status == "all" else f"&review_status=eq.{status}"
-    response = _private_supabase_request(
-        "GET",
-        "library_review_queue",
-        params={"select": select, "order": "priority.asc,created_at.asc", "limit": limit, "offset": offset}
-        if status == "all" else
-        {"select": select, "review_status": f"eq.{status}", "order": "priority.asc,created_at.asc", "limit": limit, "offset": offset},
+    result = _library_admin_rpc(
+        "library_admin_list_reviews",
+        {"p_status": status, "p_limit": limit, "p_offset": offset},
     )
-    items = response.json()
-    return {"items": items, "count": len(items), "limit": limit, "offset": offset}
+    return result
 
 
 @app.patch("/api/v1/admin/library/reviews/{review_id}")
@@ -377,19 +375,13 @@ def update_library_review(
     admin_email = _verify_library_admin(authorization)
     if not re.fullmatch(r"[0-9a-fA-F-]{36}", review_id):
         raise HTTPException(status_code=422, detail="Invalid review identifier.")
-    response = _private_supabase_request(
-        "PATCH",
-        "library_review_queue",
-        params={"id": f"eq.{review_id}", "select": "id,document_id,review_type,review_status,reviewer_notes,reviewed_by,reviewed_at"},
-        headers={"Prefer": "return=representation"},
-        json={
-            "review_status": payload.review_status,
-            "reviewer_notes": payload.reviewer_notes.strip(),
-            "reviewed_by": admin_email,
-            "reviewed_at": datetime.now(timezone.utc).isoformat(),
+    updated = _library_admin_rpc(
+        "library_admin_update_review",
+        {
+            "p_review_id": review_id,
+            "p_review_status": payload.review_status,
+            "p_reviewer_notes": payload.reviewer_notes.strip(),
+            "p_reviewed_by": admin_email,
         },
     )
-    updated = response.json()
-    if not updated:
-        raise HTTPException(status_code=404, detail="Review item not found.")
-    return {"status": "updated", "item": updated[0], "published": False}
+    return {"status": "updated", "item": updated, "published": False}
