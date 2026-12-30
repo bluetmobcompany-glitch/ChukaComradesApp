@@ -10,7 +10,7 @@ const googleMark = <svg className="myclass-google-logo" viewBox="0 0 48 48" aria
 export default function CPLAccountPage() {
   const [user,setUser] = useState(auth?.currentUser || null)
   const [mode,setMode] = useState('signin')
-  const [accountType,setAccountType] = useState(() => { try { return localStorage.getItem('cpl_account_type') || '' } catch { return '' } })
+  const [accountType,setAccountType] = useState(() => { try { const saved = localStorage.getItem('cpl_account_type'); return ['player','coach','management'].includes(saved) ? saved : '' } catch { return '' } })
   const [email,setEmail] = useState('')
   const [password,setPassword] = useState('')
   const [confirmPassword,setConfirmPassword] = useState('')
@@ -44,6 +44,7 @@ export default function CPLAccountPage() {
         await signInWithEmailAndPassword(auth,email.trim(),password)
         setPassword('')
         setMode('signin')
+        if (accountType === 'management') location.hash = '#/cpl'
       }
     } catch (authError) {
       setError(authError?.message || 'Could not complete your account request.')
