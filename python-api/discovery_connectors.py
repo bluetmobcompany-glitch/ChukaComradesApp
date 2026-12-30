@@ -89,7 +89,7 @@ def _indexed_chuka_search(query: str, *, source: str, limit: int) -> list[dict[s
                 region="wt-wt",
                 safesearch="off",
                 max_results=min(max(limit, 10), 20),
-                backend="yahoo,google,brave,bing",
+                backend="yahoo",
             ))
         except Exception as exc:
             print(
