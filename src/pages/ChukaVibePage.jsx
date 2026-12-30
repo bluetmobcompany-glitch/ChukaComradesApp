@@ -16,7 +16,6 @@ function ChukaVibePage({ user, profile, supabase }) {
   const [caption, setCaption] = useState('')
   const [file, setFile] = useState(null)
   const [posting, setPosting] = useState(false)
-  const [query, setQuery] = useState('')
   const [liked, setLiked] = useState(() => new Set())
   const [username, setUsername] = useState('')
   const [usernameInput, setUsernameInput] = useState('')
@@ -147,15 +146,7 @@ function ChukaVibePage({ user, profile, supabase }) {
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [posts.length, tab])
 
-  const visiblePosts = useMemo(() => {
-    let result = posts
-    if (tab === 'profile') result = posts.filter(post => post.author_id === user?.uid)
-    if (tab === 'discover' && query.trim()) {
-      const term = query.trim().toLowerCase()
-      result = posts.filter(post => `${post.caption || ''} ${post.author_name || ''}`.toLowerCase().includes(term))
-    }
-    return result
-  }, [posts, tab, query, user?.uid])
+  const visiblePosts = tab === 'profile' ? posts.filter(post => post.author_id === user?.uid) : posts
 
   async function publishPost(event) {
     event.preventDefault()
