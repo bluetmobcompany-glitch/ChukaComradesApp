@@ -19,8 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_PAGES: 'true'
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      # Pin the browser app to the Supabase project that contains Chuka Vibe tables.
+      VITE_SUPABASE_URL: https://wswksoxfglrmgmzatmua.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_B8tg18z0tBIqADz4zJNpNA_z1wxxHg2
       VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
       VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
       VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
