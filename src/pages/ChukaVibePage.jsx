@@ -34,7 +34,7 @@ function ChukaVibePage({ user, profile, supabase }) {
   useEffect(() => { loadPosts() }, [loadPosts])
 
   useEffect(() => {
-    const launchTimer = window.setTimeout(() => setShowLaunchScreen(false), 1450)
+    const launchTimer = window.setTimeout(() => setShowLaunchScreen(false), 2800)
     return () => window.clearTimeout(launchTimer)
   }, [])
 
