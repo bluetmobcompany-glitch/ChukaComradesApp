@@ -3,7 +3,7 @@ import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2,
 import './academic-library.css'
 import pythonApi from '../lib/pythonApi'
 
-const TYPES = ['Notes', 'Past papers', 'CATs', 'Practicals']
+const TYPES = ['Notes', 'CATs', 'Examinations', 'Practicals']
 const EMPTY = { search: '' }
 const unitKey = item => [item.faculty, item.course, item.year_of_study, item.semester, item.unit_code].join('|')
 const YOUTUBE_SERVICE_URL = 'https://script.google.com/macros/s/AKfycbytmptHTK5qLxULJkNNsOHHcHfilh703FSArU4yAwJ5ugZLzKe5lVJnshSSTZEfCeIi/exec'
@@ -41,6 +41,8 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   const [videoLoadingUnit, setVideoLoadingUnit] = useState('')
   const [videoErrors, setVideoErrors] = useState({})
   const [activeVideo, setActiveVideo] = useState(null)
+  const [selectedUnit, setSelectedUnit] = useState(null)
+  const [activeUnitTab, setActiveUnitTab] = useState('Notes')
   const [discoveryType, setDiscoveryType] = useState('papers')
   const [discoveryQuery, setDiscoveryQuery] = useState('')
   const [discoveryItems, setDiscoveryItems] = useState([])
@@ -299,52 +301,33 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       </div>}
       {!discoveryLoading && discoveryNotice && discoveryItems.length === 0 && <p className="academic-library-discovery-empty">No results found. Try a shorter topic or a unit code.</p>}
     </section>
-    <div className="academic-library-results-heading"><strong>{loading ? 'Loading…' : groups.length + ' unit' + (groups.length === 1 ? '' : 's') + ' found'}</strong><small>Your course · Current year and semester first</small></div>
-    {loading ? <div className="myclass-loading">Loading academic units and resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No units found in this scope</h3><p>No units for your course have been added to the library yet. Your class representative can add the course units.</p></div> :
-      <div className="academic-library-groups">{groups.map(g => <article className="academic-library-group" key={unitKey(g)}>
-        <div className="academic-library-group-head"><span>{g.unit_code}</span><div><strong>{g.unit_name}</strong><small>{g.course} · Year {g.year_of_study} · Semester {g.semester}</small><small>{g.faculty}{g.academic_year ? ' · ' + g.academic_year : ''}</small></div></div>
-        <div className="academic-library-items">{g.items.length ? g.items.map(r => <div className="academic-library-item" key={r.id}><FileText size={18}/><div><strong>{r.title}</strong><small>{r.category}{r.academic_year ? ' · ' + r.academic_year : ''}{r.description ? ' · ' + r.description : ''}{r.source_url ? ' · External link' : ''}</small></div><button type="button" aria-label={(r.source_url ? 'Open ' : 'Download ') + r.title} onClick={() => download(r)}><ArrowDownToLine size={18}/></button>{r.uploaded_by === user.uid && <button type="button" aria-label={'Delete ' + r.title} onClick={() => remove(r)}><Trash2 size={16}/></button>}</div>) : <div className="academic-library-no-resources">No resources uploaded for this unit yet.</div>}</div>
-        <div className="academic-library-video-area">
-          <button type="button" className="academic-library-video-toggle" aria-expanded={videoPanelUnit === unitKey(g)} onClick={() => setVideoPanelUnit(current => current === unitKey(g) ? '' : unitKey(g))}>
-            <span><Youtube size={17}/> Find learning videos</span><ChevronDown size={17} className={videoPanelUnit === unitKey(g) ? 'is-open' : ''}/>
-          </button>
-          {videoPanelUnit === unitKey(g) && <div className="academic-library-video-panel">
-            <form className="academic-library-video-search" onSubmit={event => { event.preventDefault(); searchUnitVideos(g) }}>
-              <input aria-label={`Search YouTube videos for ${g.unit_name}`} value={videoTopics[unitKey(g)] || ''} onChange={event => setVideoTopics(current => ({ ...current, [unitKey(g)]: event.target.value }))} placeholder="Optional topic, e.g. transformer calculations"/>
-              <button type="submit" disabled={videoLoadingUnit === unitKey(g)}><Search size={15}/>{videoLoadingUnit === unitKey(g) ? 'Searching…' : 'Search videos'}</button>
-            </form>
-            <small className="academic-library-video-hint">Search is combined with {g.unit_name}. Videos open and play inside Chuka Comrades.</small>
-            {videoErrors[unitKey(g)] && <p className="academic-library-video-error" role="alert">{videoErrors[unitKey(g)]}</p>}
-            {videosByUnit[unitKey(g)] && <div className="academic-library-video-results">
-              <strong>{videosByUnit[unitKey(g)].length ? `${videosByUnit[unitKey(g)].length} learning videos found` : 'No videos found. Try a more specific topic.'}</strong>
-              {activeVideo?.unitKey === unitKey(g) && <div className="academic-library-inline-player" id="academic-library-video-player">
-                <div className="academic-library-player-heading"><div><strong>Now watching</strong><small>{activeVideo.video.title}</small></div><button type="button" aria-label="Close video player" onClick={() => setActiveVideo(null)}><X size={18}/></button></div>
-                <div className="academic-library-player-frame">
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(activeVideo.video.videoId)}?autoplay=1&rel=0&modestbranding=1`}
-                    title={activeVideo.video.title || 'Academic learning video'}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    sandbox="allow-scripts allow-same-origin allow-presentation"
-                    allowFullScreen
-                  />
-                </div>
-                <small className="academic-library-player-note">Playing inside Chuka Comrades. Videos that do not permit embedded playback cannot be opened externally.</small>
-              </div>}
-              {videosByUnit[unitKey(g)].map(video => <article className={activeVideo?.video?.videoId === video.videoId ? 'academic-library-video-card is-playing' : 'academic-library-video-card'} key={video.videoId}>
-                <span className="academic-library-video-thumb"><img src={video.thumbnail || `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`} alt="" loading="lazy"/><span><Play size={17} fill="currentColor"/></span>{formatVideoDuration(video.duration) && <small>{formatVideoDuration(video.duration)}</small>}</span>
-                <span className="academic-library-video-copy"><strong>{video.title}</strong><small>{video.channel || 'YouTube'} · {formatVideoViews(video.views)}</small><span>{video.description || 'Learning video from YouTube.'}</span>
-                  <span className="academic-library-video-actions">
-                    {video.videoId
-                      ? <button type="button" onClick={() => setActiveVideo({ unitKey: unitKey(g), video })}><Play size={13} fill="currentColor"/> Watch in app</button>
-                      : <small>In-app playback unavailable for this result.</small>}
-                  </span>
-                </span>
-              </article>)}
-            </div>}
-          </div>}
-        </div>
-      </article>)}</div>}
-    {!isRep && <p className="myclass-rep-note">Showing materials for your course only. All academic years and semesters are available, with your active year and semester displayed first.</p>}
+    {selectedUnit ? (() => {
+      const unit = groups.find(item => unitKey(item) === selectedUnit) || catalogueUnits.find(item => unitKey(item) === selectedUnit)
+      if (!unit) return <div className="myclass-empty"><h3>Unit not found</h3><button type="button" className="myclass-secondary-btn" onClick={() => setSelectedUnit(null)}>Back to units</button></div>
+      const unitResources = resources.filter(item => unitKey(item) === selectedUnit)
+      const tabResources = activeUnitTab === 'Notes' ? unitResources.filter(item => item.category === 'Notes') : activeUnitTab === 'CATs' ? unitResources.filter(item => item.category === 'CATs') : activeUnitTab === 'Examinations' ? unitResources.filter(item => ['Past papers', 'Examinations', 'Exam papers'].includes(item.category)) : []
+      const yearGroups = Object.entries(tabResources.reduce((acc, item) => { const year = item.academic_year || 'Academic year not specified'; (acc[year] ||= []).push(item); return acc }, {})).sort(([a], [b]) => b.localeCompare(a))
+      const key = unitKey(unit)
+      return <section className="academic-library-unit-page">
+        <button type="button" className="academic-library-back" onClick={() => { setSelectedUnit(null); setActiveVideo(null) }}>← Back to all units</button>
+        <header className="academic-library-unit-hero"><span className="academic-library-unit-code">{unit.unit_code}</span><div><h2>{unit.unit_name}</h2><p>{unit.course} · Year {unit.year_of_study} · Semester {unit.semester}</p><small>{unit.faculty}</small></div></header>
+        <nav className="academic-library-unit-tabs" aria-label="Unit materials">{['Notes', 'Videos', 'CATs', 'Examinations'].map(tab => <button type="button" key={tab} className={activeUnitTab === tab ? 'is-active' : ''} aria-current={activeUnitTab === tab ? 'page' : undefined} onClick={() => setActiveUnitTab(tab)}>{tab}</button>)}</nav>
+        {activeUnitTab === 'Videos' ? <div className="academic-library-unit-section">
+          <div className="academic-library-unit-section-heading"><div><h3>Learning videos</h3><p>Search lessons and watch them inside Chuka Comrades.</p></div></div>
+          <form className="academic-library-video-search" onSubmit={event => { event.preventDefault(); searchUnitVideos(unit) }}><input aria-label={`Search videos for ${unit.unit_name}`} value={videoTopics[key] || ''} onChange={event => setVideoTopics(current => ({ ...current, [key]: event.target.value }))} placeholder="Search a topic, e.g. transformer calculations"/><button type="submit" disabled={videoLoadingUnit === key}><Search size={15}/>{videoLoadingUnit === key ? 'Searching…' : 'Search videos'}</button></form>
+          <small className="academic-library-video-hint">Search is combined with {unit.unit_name}. Videos play inside Chuka Comrades where embedding is permitted.</small>
+          {videoErrors[key] && <p className="academic-library-video-error" role="alert">{videoErrors[key]}</p>}
+          {activeVideo?.unitKey === key && <div className="academic-library-inline-player"><div className="academic-library-player-heading"><div><strong>Now watching</strong><small>{activeVideo.video.title}</small></div><button type="button" aria-label="Close video player" onClick={() => setActiveVideo(null)}><X size={18}/></button></div><div className="academic-library-player-frame"><iframe src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(activeVideo.video.videoId)}?autoplay=1&rel=0&modestbranding=1`} title={activeVideo.video.title || 'Academic learning video'} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation" allowFullScreen/></div></div>}
+          {videosByUnit[key] && <div className="academic-library-video-results"><strong>{videosByUnit[key].length ? `${videosByUnit[key].length} learning videos found` : 'No videos found. Try another topic.'}</strong>{videosByUnit[key].map(video => <article className={activeVideo?.video?.videoId === video.videoId ? 'academic-library-video-card is-playing' : 'academic-library-video-card'} key={video.videoId}><span className="academic-library-video-thumb"><img src={video.thumbnail || `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`} alt="" loading="lazy"/><span><Play size={17} fill="currentColor"/></span>{formatVideoDuration(video.duration) && <small>{formatVideoDuration(video.duration)}</small>}</span><span className="academic-library-video-copy"><strong>{video.title}</strong><small>{video.channel || 'YouTube'} · {formatVideoViews(video.views)}</small><span>{video.description || 'Learning video from YouTube.'}</span><span className="academic-library-video-actions"><button type="button" onClick={() => setActiveVideo({ unitKey: key, video })}><Play size={13} fill="currentColor"/> Watch in app</button></span></span></article>)}</div>}
+        </div> : <div className="academic-library-unit-section">
+          <div className="academic-library-unit-section-heading"><div><h3>{activeUnitTab}</h3><p>{activeUnitTab === 'Notes' ? 'Lecture notes, revision materials and reading resources.' : activeUnitTab === 'CATs' ? 'Continuous assessment tests organized by academic year.' : 'Past and supplementary examination papers organized by academic year.'}</p></div>{isRep && <button type="button" className="myclass-primary-btn" onClick={() => { setDraft(current => ({ ...current, unit_id: units.find(item => item.unit_code === unit.unit_code)?.id || '', category: activeUnitTab === 'Examinations' ? 'Examinations' : activeUnitTab })); setUploadOpen(true) }}><Plus size={15}/> Add resource</button>}</div>
+          {!yearGroups.length ? <div className="academic-library-unit-empty"><FileText size={25}/><strong>No {activeUnitTab.toLowerCase()} uploaded yet</strong><p>Resources added for this unit will appear here, grouped by academic year.</p></div> : yearGroups.map(([year, items]) => <section className="academic-library-year-group" key={year}><h4>{year}</h4>{items.map(resource => <div className="academic-library-item" key={resource.id}><FileText size={18}/><div><strong>{resource.title}</strong><small>{resource.description || resource.category}{resource.source_url ? ' · External source' : ''}</small></div><button type="button" aria-label={(resource.source_url ? 'Open ' : 'Download ') + resource.title} onClick={() => download(resource)}><ArrowDownToLine size={18}/></button>{resource.uploaded_by === user.uid && <button type="button" aria-label={'Delete ' + resource.title} onClick={() => remove(resource)}><Trash2 size={16}/></button>}</div>)}</section>)}
+        </div>}
+      </section>
+    })() : <>
+      <div className="academic-library-results-heading"><strong>{loading ? 'Loading…' : groups.length + ' unit' + (groups.length === 1 ? '' : 's') + ' found'}</strong><small>Your course · Current year and semester first</small></div>
+      {loading ? <div className="myclass-loading">Loading academic units and resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No units found in this scope</h3><p>No units for your course have been added to the library yet. Your class representative can add the course units.</p></div> : <div className="academic-library-groups">{groups.map(g => <button type="button" className="academic-library-unit-card" key={unitKey(g)} onClick={() => { setSelectedUnit(unitKey(g)); setActiveUnitTab('Notes'); setActiveVideo(null) }}><span className="academic-library-unit-card-code">{g.unit_code}</span><span className="academic-library-unit-card-copy"><strong>{g.unit_name}</strong><small>Year {g.year_of_study} · Semester {g.semester}</small><small>{g.items.length} saved resource{g.items.length === 1 ? '' : 's'}</small></span><span className="academic-library-unit-card-arrow">Open unit →</span></button>)}</div>}
+      {!isRep && <p className="myclass-rep-note">Showing materials for your course only. All academic years and semesters are available, with your active year and semester displayed first.</p>}
+    </>}
   </div>
 }
