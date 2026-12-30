@@ -4,7 +4,7 @@ import './academic-library.css'
 import pythonApi from '../lib/pythonApi'
 
 const TYPES = ['Notes', 'Past papers', 'CATs', 'Practicals']
-const EMPTY = { search: '', year: '', semester: '', category: '' }
+const EMPTY = { search: '' }
 const unitKey = item => [item.faculty, item.course, item.year_of_study, item.semester, item.unit_code].join('|')
 const YOUTUBE_SERVICE_URL = 'https://script.google.com/macros/s/AKfycbytmptHTK5qLxULJkNNsOHHcHfilh703FSArU4yAwJ5ugZLzKe5lVJnshSSTZEfCeIi/exec'
 
@@ -26,9 +26,8 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   const [savedLinks, setSavedLinks] = useState([])
   const [savingDiscoveryKey, setSavingDiscoveryKey] = useState('')
   const [selectedUnitByDiscovery, setSelectedUnitByDiscovery] = useState({})
-  const initialFilters = { ...EMPTY, year: String(profile?.year_of_study || ''), semester: String(profile?.semester || '') }
-  const [filters, setFilters] = useState(initialFilters)
-  const [applied, setApplied] = useState(initialFilters)
+  const [filters, setFilters] = useState(EMPTY)
+  const [applied, setApplied] = useState(EMPTY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -87,17 +86,17 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     })
     const term = applied.search.trim().toLowerCase()
     return [...map.values()].map(group => {
-      const yearMatches = !applied.year || Number(group.year_of_study) === Number(applied.year)
-      const semesterMatches = !applied.semester || Number(group.semester) === Number(applied.semester)
       const unitText = [group.unit_code, group.unit_name].join(' ').toLowerCase()
-      const unitMatches = !term || unitText.includes(term)
-      const matchingResources = group.items.filter(r => !applied.category || r.category === applied.category)
-      return { ...group, items: matchingResources, unitMatches }
-    }).filter(group => {
-      const basic = (!applied.year || Number(group.year_of_study) === Number(applied.year)) &&
-        (!applied.semester || Number(group.semester) === Number(applied.semester))
-      return basic && (!term || group.unitMatches || group.items.length > 0)
-    }).sort((a,b) => Number(b.year_of_study === Number(profile?.year_of_study)) - Number(a.year_of_study === Number(profile?.year_of_study)) || Number(b.semester === Number(profile?.semester)) - Number(a.semester === Number(profile?.semester)) || Number(a.year_of_study)-Number(b.year_of_study) || Number(a.semester)-Number(b.semester) || String(a.unit_code).localeCompare(String(b.unit_code)))
+      return { ...group, unitMatches: !term || unitText.includes(term) }
+    }).filter(group => !term || group.unitMatches)
+      .sort((a,b) => {
+        const aActive = Number(a.year_of_study) === Number(profile?.year_of_study) && Number(a.semester) === Number(profile?.semester)
+        const bActive = Number(b.year_of_study) === Number(profile?.year_of_study) && Number(b.semester) === Number(profile?.semester)
+        return Number(bActive) - Number(aActive) ||
+          Number(a.year_of_study) - Number(b.year_of_study) ||
+          Number(a.semester) - Number(b.semester) ||
+          String(a.unit_code).localeCompare(String(b.unit_code))
+      })
   }, [catalogueUnits, resources, applied, profile])
 
   async function searchUnitVideos(unit) {
@@ -230,7 +229,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   }
 
   return <div className="academic-library">
-    <header className="academic-library-heading"><div><span>CHUKA UNIVERSITY · SHARED ACADEMIC REPOSITORY</span><h2>Academic Library</h2><p>{profile?.course || 'Your course'} · Materials across all years and semesters, with your current semester shown first.</p></div>
+    <header className="academic-library-heading"><div><span>CHUKA UNIVERSITY · SHARED ACADEMIC REPOSITORY</span><h2>Academic Library</h2><p>{profile?.course || 'Your course'} · Your course materials across all years. Your current year and semester appear first.</p></div>
       {isRep && <button className="myclass-primary-btn" type="button" onClick={() => setUploadOpen(v => !v)}><Plus size={17}/> Contribute resource</button>}
     </header>
     {notice && <p className="myclass-notice" role="status">{notice}</p>}
@@ -245,11 +244,8 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={uploading}>{uploading ? 'Publishing…' : 'Publish resource'}</button><button className="myclass-secondary-btn" type="button" onClick={() => setUploadOpen(false)}>Cancel</button></div>
     </form>}
     <form className="academic-library-search" onSubmit={e => { e.preventDefault(); setApplied({ ...filters }) }}>
-      <label className="academic-library-query"><Search size={18}/><input value={filters.search} onChange={e => setFilters(v => ({ ...v, search: e.target.value }))} placeholder="Search unit code or unit name…"/></label>
-      <label>Year<select value={filters.year} onChange={e => setFilters(v => ({ ...v, year: e.target.value }))}><option value="">All years</option>{[1,2,3,4,5,6].map(y => <option key={y} value={y}>Year {y}</option>)}</select></label>
-      <label>Semester<select value={filters.semester} onChange={e => setFilters(v => ({ ...v, semester: e.target.value }))}><option value="">All semesters</option><option value="1">Semester 1</option><option value="2">Semester 2</option></select></label>
-      <label>Resource type<select value={filters.category} onChange={e => setFilters(v => ({ ...v, category: e.target.value }))}><option value="">All types</option>{TYPES.map(t => <option key={t}>{t}</option>)}</select></label>
-      <div className="academic-library-search-actions"><button className="myclass-primary-btn">Search library</button><button className="myclass-secondary-btn" type="button" onClick={() => { setFilters(EMPTY); setApplied(EMPTY) }}>Clear</button></div>
+      <label className="academic-library-query"><Search size={18}/><input value={filters.search} onChange={e => setFilters(v => ({ ...v, search: e.target.value }))} placeholder="Search your unit code or unit name…"/></label>
+      <div className="academic-library-search-actions"><button className="myclass-primary-btn">Search unit</button><button className="myclass-secondary-btn" type="button" onClick={() => { setFilters(EMPTY); setApplied(EMPTY) }}>Clear</button></div>
     </form>
     {error && <div className="myclass-alert" role="alert">{error}</div>}
     <section className="academic-library-discovery" aria-labelledby="academic-library-discovery-title">
@@ -303,7 +299,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       </div>}
       {!discoveryLoading && discoveryNotice && discoveryItems.length === 0 && <p className="academic-library-discovery-empty">No results found. Try a shorter topic or a unit code.</p>}
     </section>
-    <div className="academic-library-results-heading"><strong>{loading ? 'Loading…' : groups.length + ' unit' + (groups.length === 1 ? '' : 's') + ' found'}</strong><small>All units in your course across academic years</small></div>
+    <div className="academic-library-results-heading"><strong>{loading ? 'Loading…' : groups.length + ' unit' + (groups.length === 1 ? '' : 's') + ' found'}</strong><small>Your course · Current year and semester first</small></div>
     {loading ? <div className="myclass-loading">Loading academic units and resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No units found in this scope</h3><p>No units for your course have been added to the library yet. Your class representative can add the course units.</p></div> :
       <div className="academic-library-groups">{groups.map(g => <article className="academic-library-group" key={unitKey(g)}>
         <div className="academic-library-group-head"><span>{g.unit_code}</span><div><strong>{g.unit_name}</strong><small>{g.course} · Year {g.year_of_study} · Semester {g.semester}</small><small>{g.faculty}{g.academic_year ? ' · ' + g.academic_year : ''}</small></div></div>
@@ -349,6 +345,6 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
           </div>}
         </div>
       </article>)}</div>}
-    {!isRep && <p className="myclass-rep-note">This library is limited to your course. Browse other academic years and semesters using the filters above; your current year and semester are selected by default.</p>}
+    {!isRep && <p className="myclass-rep-note">Showing materials for your course only. All academic years and semesters are available, with your active year and semester displayed first.</p>}
   </div>
 }
