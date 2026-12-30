@@ -19,7 +19,7 @@ drop policy if exists chuka_vibe_likes_delete_own on public.chuka_vibe_likes;
 create policy chuka_vibe_likes_delete_own on public.chuka_vibe_likes
   for delete to authenticated using (user_id = (select auth.jwt() ->> 'sub'));
 revoke all on public.chuka_vibe_likes from anon;
-grant select on public.chuka_vibe_likes to anon, authenticated;
+grant select on public.chuka_vibe_likes to authenticated;
 grant insert, delete on public.chuka_vibe_likes to authenticated;
 
 create table if not exists public.chuka_vibe_conversations (
