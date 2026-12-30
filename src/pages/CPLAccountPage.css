@@ -112,3 +112,5 @@
  .cpl-account-intro h1{font-size:30px}
  .cpl-account-card-logo{width:40px;height:40px}
 }
+
+.cpl-account-selected-type{display:flex;flex-direction:column;gap:5px;margin:15px 0;padding:12px 14px;border:1px solid #dce8df;border-radius:12px;background:#f7faf7;text-align:left}.cpl-account-selected-type span{color:#728078;font-size:9px;font-weight:850;letter-spacing:1px}.cpl-account-selected-type b{color:#173a26;font-size:14px}.cpl-account-selected-type small{color:#728078;font-size:10px;line-height:1.4}
