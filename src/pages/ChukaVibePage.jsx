@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Heart, Home, ImagePlus, MessageCircle, Plus, Search, Send, UserRound, X, Users } from 'lucide-react'
+import { Heart, Home, ImagePlus, MessageCircle, Search, Send, UserRound, X, Users } from 'lucide-react'
 import './ChukaVibe.css'
 
 const KENYAN_COMMUNITIES = ['Abasuba','Aembu (Embu)','Aembu-Mbeere','Aweer (Boni)','Bajuni','Banyarwanda','Borana','Burji','Daasanach (Dasenach)','Dahalo','Duruma','Gabra','Gikuyu (Kikuyu)','Gosha','Ilchamus (Njemps)','Kalenjin','Kamba (Akamba)','Kauma','Kipsigis','Kisii (Abagusii)','Kuria','Luo','Maasai','Makonde','Maragoli','Meru','Mijikenda','Mbeere','Nandi','Nubi','Ogiek','Orma','Pokomo','Pokot','Pemba','Rendille','Sakuye','Samburu','Sengwer','Shona','Somali','Suba','Swahili','Taita','Taveta','Teso (Iteso)','Tharaka','Turkana','Waata','Walwana (Wamakotee)','Yaaku (Mukogodo)','Kenyan Arab','Kenyan Asian','Kenyan European','Other / not listed']
@@ -30,6 +30,7 @@ function ChukaVibePage({ user, profile, supabase }) {
   const [customCommunity, setCustomCommunity] = useState('')
   const [communityError, setCommunityError] = useState('')
   const [replyTo, setReplyTo] = useState(null)
+  const [replyStyle, setReplyStyle] = useState('facebook')
   const [likeCounts, setLikeCounts] = useState({})
   const [conversations, setConversations] = useState([])
   const [activeConversation, setActiveConversation] = useState(null)
@@ -303,8 +304,6 @@ function ChukaVibePage({ user, profile, supabase }) {
 
   const navItems = [
     { id: 'vibe', label: 'Public chat', Icon: MessageCircle },
-    { id: 'discover', label: 'Search', Icon: Search },
-    { id: 'create', label: 'Create', Icon: Plus },
     { id: 'inbox', label: 'Private chats', Icon: UserRound },
     { id: 'communities', label: 'Communities', Icon: Users },
     { id: 'profile', label: 'My profile', Icon: Home }
@@ -325,14 +324,12 @@ function ChukaVibePage({ user, profile, supabase }) {
       <label htmlFor="vibe-community-subgroup">Sub-community (optional)</label><input id="vibe-community-subgroup" list="vibe-community-subgroups" value={subcommunityName} onChange={e => setSubcommunityName(e.target.value)} placeholder="Choose or enter a sub-community" maxLength={80}/><datalist id="vibe-community-subgroups">{COMMUNITY_SUBGROUPS.map(name => <option key={name} value={name}/>)}</datalist>
       <small className="vibe-community-privacy">Your cultural identity is private and will not appear on public messages.</small>{communityError && <p className="vibe-error" role="alert">{communityError}</p>}<button className="vibe-publish" type="submit" disabled={communitySaving}>{communitySaving ? 'Saving…' : 'Save and continue'}</button><button className="vibe-community-skip" type="button" onClick={() => setCommunitySetupOpen(false)}>Skip for now</button>
     </form></div>}
-    <header className="vibe-header"><a className="vibe-wordmark" href="#/chat"><span className="vibe-mark"><MessageCircle size={17}/></span><span>CHUKA <b>VIBE</b></span></a><span className="vibe-campus-tag">ONE CAMPUS. ONE CONVERSATION.</span><button className="vibe-search-button" type="button" onClick={() => setTab('discover')} aria-label="Search"><Search size={19}/></button></header>
+    <header className="vibe-header"><a className="vibe-wordmark" href="#/chat"><span className="vibe-mark"><MessageCircle size={17}/></span><span>CHUKA <b>VIBE</b></span></a><span className="vibe-campus-tag">ONE CAMPUS. ONE CONVERSATION.</span></header>
     <nav className="vibe-mobile-nav" aria-label="Chuka Vibe navigation">{navItems.map(({id,label,Icon}) => <button key={id} type="button" className={tab === id ? 'active' : ''} onClick={() => setTab(id)}><Icon size={19}/><span>{label}</span></button>)}</nav>
     <div className="vibe-content">
       <aside className="vibe-rail">{navItems.map(({id,label,Icon}) => <button key={id} type="button" className={tab === id ? 'active' : ''} onClick={() => setTab(id)}><Icon size={20}/><span>{label}</span></button>)}<div className="vibe-rail-note"><strong>@{username || 'your_username'}</strong><span>Say it. Share it. Keep Chuka connected.</span></div></aside>
       <main className="vibe-main">
-        {tab === 'vibe' && <div className="vibe-chat-heading"><div><span className="vibe-kicker">CHUKA UNIVERSITY · PUBLIC</span><h1>Campus chat</h1><p>One shared conversation for Chuka students.</p></div><span className="vibe-live-pill"><i/> Public</span></div>}
-        {tab === 'discover' && <div className="vibe-discover-head"><div><span className="vibe-kicker">FIND A CONVERSATION</span><h1>Search chat</h1></div><label className="vibe-discover-search"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search messages or usernames"/></label></div>}
-        {tab === 'create' && <section className="vibe-composer"><span className="vibe-kicker">SHARE WITH THE CAMPUS</span><h1>New message</h1><form onSubmit={publishPost}><textarea ref={composerRef} value={caption} onChange={e => setCaption(e.target.value)} placeholder="Message everyone at Chuka…" rows={4}/><label className="vibe-upload"><ImagePlus size={22}/><span>{file ? file.name : 'Attach a photo or video'}</span><small>Up to 100 MB</small><input type="file" accept="image/*,video/*" onChange={e => setFile(e.target.files?.[0] || null)}/></label>{file && <button className="vibe-clear-file" type="button" onClick={() => setFile(null)}><X size={15}/> Remove attachment</button>}{error && <p className="vibe-error">{error}</p>}<button className="vibe-publish" type="submit" disabled={posting}>{posting ? 'Sending…' : 'Send to public chat'} <Send size={16}/></button></form></section>}
+        {tab === 'vibe' && <div className="vibe-chat-heading"><div><span className="vibe-kicker">CHUKA UNIVERSITY · PUBLIC</span><h1>Campus chat</h1><p>One shared conversation for Chuka students.</p></div><div className="vibe-chat-heading-tools"><span className="vibe-live-pill"><i/> Public</span><div className="vibe-reply-style" role="group" aria-label="Reply display style"><button type="button" className={replyStyle === 'facebook' ? 'active' : ''} onClick={() => setReplyStyle('facebook')}>Threaded</button><button type="button" className={replyStyle === 'whatsapp' ? 'active' : ''} onClick={() => setReplyStyle('whatsapp')}>WhatsApp</button></div></div></div>}
         {tab === 'inbox' && <section className="vibe-private-area">
           {!user?.uid ? <div className="vibe-inbox-empty"><span className="vibe-empty-icon"><MessageCircle size={28}/></span><h1>Sign in to message</h1><p>Private chats are available to signed-in students only.</p></div> : <>
             <div className="vibe-private-heading"><div><span className="vibe-kicker">PRIVATE AND PERSONAL</span><h1>Chats</h1></div><span className="vibe-private-lock">Only you and the recipient</span></div>
@@ -359,16 +356,23 @@ function ChukaVibePage({ user, profile, supabase }) {
         {tab === 'communities' && <section className="vibe-inbox-empty"><span className="vibe-empty-icon"><Users size={28}/></span><span className="vibe-kicker">YOUR CULTURAL SPACES</span><h1>Communities</h1><p>Community group conversations will be separate from the public chat. Your community preference is private and will be used to organise membership.</p><button className="vibe-community-edit" onClick={() => setCommunitySetupOpen(true)}>Edit community preference</button></section>}
         {tab === 'profile' && <div className="vibe-profile-head"><span className="vibe-avatar">{(ownName || 'C').charAt(0).toUpperCase()}</span><div><span className="vibe-kicker">YOUR CHUKA VIBE ID</span><h1>@{username || 'username'}</h1><p>{ownName} · {posts.filter(p => p.author_id === user?.uid).length} messages</p><button type="button" className="vibe-community-edit" onClick={() => {setUsernameInput(username);setUsernameOpen(true)}}>Change username</button><button type="button" className="vibe-community-edit" onClick={() => setCommunitySetupOpen(true)}>Edit community preference</button></div></div>}
         {notice && <p className="vibe-notice" role="status">{notice}</p>}
-        {(tab === 'vibe' || tab === 'discover' || tab === 'profile') && <div className="vibe-chat-list">
-          {loading ? <div className="vibe-feed-state">Loading the campus conversation…</div> : error ? <div className="vibe-feed-state vibe-error">{error}<button type="button" onClick={loadPosts}>Try again</button></div> : visiblePosts.length === 0 ? <div className="vibe-feed-state"><span className="vibe-empty-icon"><MessageCircle size={28}/></span><h2>No messages yet</h2><p>Start the campus conversation. Your message will be visible to everyone.</p></div> : visiblePosts.map(post => <article className={post.author_id === user?.uid ? 'vibe-chat-message own' : 'vibe-chat-message'} key={post.id}>
-            <div className="vibe-chat-avatar">{post.author_avatar_url ? <img src={post.author_avatar_url} alt=""/> : (post.author_name || 'C').charAt(0).toUpperCase()}</div>
-            <div className="vibe-chat-bubble"><div className="vibe-chat-meta"><strong>@{post.author_name || 'chuka_student'}</strong>{post.author_id === user?.uid && <span>you</span>}<time>{new Date(post.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div>
-              {post.reply_to_id && posts.find(item => item.id === post.reply_to_id) && <div className="vibe-reply-quote">Replying to @{posts.find(item => item.id === post.reply_to_id).author_name}: {posts.find(item => item.id === post.reply_to_id).caption || 'Shared media'}</div>}{post.caption && <p>{post.caption}</p>}
-              {post.media_url && post.post_type === 'video' && <video className="vibe-chat-media" src={post.media_url} controls playsInline preload="metadata"/>}
-              {post.media_url && post.post_type === 'photo' && <img className="vibe-chat-media" src={post.media_url} alt="Shared in Chuka Vibe"/>}
-              <div className="vibe-chat-actions"><button type="button" className={liked.has(post.id) ? 'liked' : ''} onClick={() => toggleLike(post.id)}><Heart size={15} fill={liked.has(post.id) ? 'currentColor' : 'none'}/><span>{likeCounts[post.id] || 0}</span></button><button type="button" onClick={() => startReply(post)}>Reply</button></div>
-            </div>
-          </article>)}
+        {(tab === 'vibe' || tab === 'profile') && <div className="vibe-chat-list">
+          {loading ? <div className="vibe-feed-state">Loading the campus conversation…</div> : error ? <div className="vibe-feed-state vibe-error">{error}<button type="button" onClick={loadPosts}>Try again</button></div> : visiblePosts.length === 0 ? <div className="vibe-feed-state"><span className="vibe-empty-icon"><MessageCircle size={28}/></span><h2>No messages yet</h2><p>Start the campus conversation. Your message will be visible to everyone.</p></div> : (replyStyle === 'facebook' ? visiblePosts.filter(post => !post.reply_to_id || !visiblePosts.some(parent => parent.id === post.reply_to_id)) : visiblePosts).map(post => {
+            const childReplies = replyStyle === 'facebook' ? visiblePosts.filter(item => item.reply_to_id === post.id) : []
+            const parentPost = post.reply_to_id ? posts.find(item => item.id === post.reply_to_id) : null
+            return <article className={`vibe-chat-message-wrap ${post.author_id === user?.uid ? 'own' : ''}`} key={post.id}>
+              <div className={post.author_id === user?.uid ? 'vibe-chat-message own' : 'vibe-chat-message'}>
+                <div className="vibe-chat-avatar">{post.author_avatar_url ? <img src={post.author_avatar_url} alt=""/> : (post.author_name || 'C').charAt(0).toUpperCase()}</div>
+                <div className="vibe-chat-bubble"><div className="vibe-chat-meta"><strong>@{post.author_name || 'chuka_student'}</strong>{post.author_id === user?.uid && <span>you</span>}<time>{new Date(post.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div>
+                  {replyStyle === 'whatsapp' && parentPost && <div className="vibe-reply-quote">Replying to @{parentPost.author_name}: {parentPost.caption || 'Shared media'}</div>}{post.caption && <p>{post.caption}</p>}
+                  {post.media_url && post.post_type === 'video' && <video className="vibe-chat-media" src={post.media_url} controls playsInline preload="metadata"/>}
+                  {post.media_url && post.post_type === 'photo' && <img className="vibe-chat-media" src={post.media_url} alt="Shared in Chuka Vibe"/>}
+                  <div className="vibe-chat-actions"><button type="button" className={liked.has(post.id) ? 'liked' : ''} onClick={() => toggleLike(post.id)}><Heart size={15} fill={liked.has(post.id) ? 'currentColor' : 'none'}/><span>{likeCounts[post.id] || 0}</span></button><button type="button" onClick={() => startReply(post)}>Reply</button></div>
+                </div>
+              </div>
+              {childReplies.length > 0 && <div className="vibe-facebook-replies">{childReplies.map(reply => <div className="vibe-facebook-reply" key={reply.id}><strong>@{reply.author_name || 'chuka_student'}</strong><span>{reply.caption || 'Shared media'}</span><time>{new Date(reply.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div>)}</div>}
+            </article>
+          })
           <div ref={bottomRef}/>
         </div>}
         {tab === 'vibe' && <form className="vibe-chat-composer" onSubmit={publishPost}><button type="button" className="vibe-attach-button" onClick={() => document.getElementById('vibe-chat-file')?.click()} aria-label="Attach photo or video"><ImagePlus size={20}/></button><input ref={composerRef} value={caption} onChange={e => setCaption(e.target.value)} placeholder={replyTo ? `Replying to @${replyTo.author_name}…` : 'Message the whole campus…'} aria-label="Public chat message"/><input id="vibe-chat-file" className="vibe-hidden-file" type="file" accept="image/*,video/*" onChange={e => setFile(e.target.files?.[0] || null)}/>{file && <span className="vibe-file-chip">{file.name}<button type="button" onClick={() => setFile(null)} aria-label="Remove attachment"><X size={13}/></button></span>}<button className="vibe-send-button" type="submit" disabled={posting || (!caption.trim() && !file)} aria-label="Send message">{posting ? '…' : <Send size={18}/>}</button></form>}
