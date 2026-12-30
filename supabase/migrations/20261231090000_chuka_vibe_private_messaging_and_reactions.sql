@@ -8,10 +8,14 @@ create table if not exists public.chuka_vibe_likes (
 );
 create index if not exists chuka_vibe_likes_post_idx on public.chuka_vibe_likes(post_id);
 alter table public.chuka_vibe_likes enable row level security;
+revoke all on public.chuka_vibe_likes from anon, authenticated;
+drop policy if exists chuka_vibe_likes_public_read on public.chuka_vibe_likes;
 create policy chuka_vibe_likes_public_read on public.chuka_vibe_likes
   for select to anon, authenticated using (true);
+drop policy if exists chuka_vibe_likes_insert_own on public.chuka_vibe_likes;
 create policy chuka_vibe_likes_insert_own on public.chuka_vibe_likes
   for insert to authenticated with check (user_id = (select auth.jwt() ->> 'sub'));
+drop policy if exists chuka_vibe_likes_delete_own on public.chuka_vibe_likes;
 create policy chuka_vibe_likes_delete_own on public.chuka_vibe_likes
   for delete to authenticated using (user_id = (select auth.jwt() ->> 'sub'));
 revoke all on public.chuka_vibe_likes from anon;
@@ -29,9 +33,12 @@ create table if not exists public.chuka_vibe_conversations (
 create index if not exists chuka_vibe_conversations_user_a_idx on public.chuka_vibe_conversations(user_a_id);
 create index if not exists chuka_vibe_conversations_user_b_idx on public.chuka_vibe_conversations(user_b_id);
 alter table public.chuka_vibe_conversations enable row level security;
+revoke all on public.chuka_vibe_conversations from anon, authenticated;
+drop policy if exists chuka_vibe_conversations_read_participants on public.chuka_vibe_conversations;
 create policy chuka_vibe_conversations_read_participants on public.chuka_vibe_conversations
   for select to authenticated
   using ((select auth.jwt() ->> 'sub') in (user_a_id, user_b_id));
+drop policy if exists chuka_vibe_conversations_create_participant on public.chuka_vibe_conversations;
 create policy chuka_vibe_conversations_create_participant on public.chuka_vibe_conversations
   for insert to authenticated
   with check (
@@ -51,6 +58,8 @@ create table if not exists public.chuka_vibe_messages (
 create index if not exists chuka_vibe_messages_conversation_created_idx
   on public.chuka_vibe_messages(conversation_id, created_at);
 alter table public.chuka_vibe_messages enable row level security;
+revoke all on public.chuka_vibe_messages from anon, authenticated;
+drop policy if exists chuka_vibe_messages_read_participants on public.chuka_vibe_messages;
 create policy chuka_vibe_messages_read_participants on public.chuka_vibe_messages
   for select to authenticated
   using (exists (
@@ -58,6 +67,7 @@ create policy chuka_vibe_messages_read_participants on public.chuka_vibe_message
     where c.id = conversation_id
       and (select auth.jwt() ->> 'sub') in (c.user_a_id, c.user_b_id)
   ));
+drop policy if exists chuka_vibe_messages_send_as_self on public.chuka_vibe_messages;
 create policy chuka_vibe_messages_send_as_self on public.chuka_vibe_messages
   for insert to authenticated
   with check (
