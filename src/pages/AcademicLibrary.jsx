@@ -3,7 +3,7 @@ import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2,
 import './academic-library.css'
 import pythonApi from '../lib/pythonApi'
 
-const TYPES = ['Notes', 'CATs', 'Examinations', 'Practicals']
+const TYPES = ['Notes', 'Past papers', 'CATs', 'Examinations', 'Marking schemes', 'Revision materials', 'Practicals']
 const EMPTY = { search: '' }
 const unitKey = item => [item.faculty, item.course, item.year_of_study, item.semester, item.unit_code].join('|')
 const YOUTUBE_SERVICE_URL = 'https://script.google.com/macros/s/AKfycbytmptHTK5qLxULJkNNsOHHcHfilh703FSArU4yAwJ5ugZLzKe5lVJnshSSTZEfCeIi/exec'
@@ -158,8 +158,8 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
 
   async function upload(e) {
     e.preventDefault()
-    const unit = units.find(x => x.id === draft.unit_id)
-    if (!isRep || !unit || !file || !draft.title.trim()) { setNotice('Choose a unit, enter a title and select a file.'); return }
+    const unit = catalogueUnits.find(x => String(x.id) === String(draft.unit_id))
+    if (!unit || !file || !draft.title.trim()) { setNotice('Choose an existing course unit, enter a title and select a file.'); return }
     if (file.size > 20 * 1024 * 1024) { setNotice('Files must be 20 MB or smaller.'); return }
     const id = crypto.randomUUID(), safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-140)
     const path = user.uid + '/' + id + '/' + safe
@@ -167,7 +167,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     try {
       const { error: rowErr } = await supabase.from('academic_library_resources').insert({
         id, faculty: profile.faculty, course: profile.course,
-        year_of_study: Number(profile.year_of_study), semester: Number(profile.semester),
+        year_of_study: Number(unit.year_of_study), semester: Number(unit.semester),
         unit_code: unit.unit_code, unit_name: unit.unit_name, category: draft.category,
         title: draft.title.trim(), description: draft.description.trim(),
         academic_year: draft.academic_year.trim(), file_name: file.name,
@@ -232,17 +232,17 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
 
   return <div className="academic-library">
     <header className="academic-library-heading"><div><span>CHUKA UNIVERSITY · SHARED ACADEMIC REPOSITORY</span><h2>Academic Library</h2><p>{profile?.course || 'Your course'} · Your course materials across all years. Your current year and semester appear first.</p></div>
-      {isRep && <button className="myclass-primary-btn" type="button" onClick={() => setUploadOpen(v => !v)}><Plus size={17}/> Contribute resource</button>}
+      <button className="myclass-primary-btn" type="button" onClick={() => setUploadOpen(v => !v)}><Plus size={17}/> Contribute resource</button>
     </header>
     {notice && <p className="myclass-notice" role="status">{notice}</p>}
     {uploadOpen && <form className="myclass-upload-form academic-library-upload" onSubmit={upload}>
-      <div className="myclass-form-heading"><UploadCloud size={20}/><div><strong>Contribute to the permanent library</strong><small>Your upload is tagged to your current course, year and semester.</small></div></div>
-      <label>Unit<select required value={draft.unit_id} onChange={e => setDraft(v => ({ ...v, unit_id: e.target.value }))}><option value="">Choose your class unit</option>{units.map(u => <option key={u.id} value={u.id}>{u.unit_code} · {u.unit_name}</option>)}</select></label>
+      <div className="myclass-form-heading"><UploadCloud size={20}/><div><strong>Contribute to the shared library</strong><small>Your document or photo will be linked to the selected unit and its academic year and semester.</small></div></div>
+      <label>Unit<select required value={draft.unit_id} onChange={e => setDraft(v => ({ ...v, unit_id: e.target.value }))}><option value="">Choose a unit in your course</option>{catalogueUnits.map(u => <option key={u.id} value={u.id}>Year {u.year_of_study} · Semester {u.semester} · {u.unit_code} · {u.unit_name}</option>)}</select></label>
       <label>Resource type<select value={draft.category} onChange={e => setDraft(v => ({ ...v, category: e.target.value }))}>{TYPES.map(t => <option key={t}>{t}</option>)}</select></label>
       <label>Title<input required maxLength={180} value={draft.title} onChange={e => setDraft(v => ({ ...v, title: e.target.value }))} placeholder="e.g. Revision notes"/></label>
       <label>Academic year<input value={draft.academic_year} onChange={e => setDraft(v => ({ ...v, academic_year: e.target.value }))} placeholder="e.g. 2025/2026"/></label>
       <label className="myclass-full-field">Description<textarea rows={2} value={draft.description} onChange={e => setDraft(v => ({ ...v, description: e.target.value }))}/></label>
-      <label className="myclass-file-field">Choose file<input required type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={e => setFile(e.target.files?.[0] || null)}/><small>{file ? file.name : 'PDF, Word, PowerPoint, Excel or image · Max 20 MB'}</small></label>
+      <label className="myclass-file-field">Choose file<input required type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={e => setFile(e.target.files?.[0] || null)}/><small>{file ? file.name : 'PDF, Word, PowerPoint, Excel or photo/scan · Max 20 MB'}</small></label>
       <div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={uploading}>{uploading ? 'Publishing…' : 'Publish resource'}</button><button className="myclass-secondary-btn" type="button" onClick={() => setUploadOpen(false)}>Cancel</button></div>
     </form>}
     {!selectedUnit && <>
@@ -307,7 +307,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       const unit = groups.find(item => unitKey(item) === selectedUnit) || catalogueUnits.find(item => unitKey(item) === selectedUnit)
       if (!unit) return <div className="myclass-empty"><h3>Unit not found</h3><button type="button" className="myclass-secondary-btn" onClick={() => setSelectedUnit(null)}>Back to units</button></div>
       const unitResources = resources.filter(item => unitKey(item) === selectedUnit)
-      const tabResources = activeUnitTab === 'Notes' ? unitResources.filter(item => ['Notes', 'Practicals'].includes(item.category)) : activeUnitTab === 'CATs' ? unitResources.filter(item => item.category === 'CATs') : activeUnitTab === 'Examinations' ? unitResources.filter(item => ['Past papers', 'Examinations', 'Exam papers'].includes(item.category)) : []
+      const tabResources = activeUnitTab === 'Notes' ? unitResources.filter(item => ['Notes', 'Practicals', 'Marking schemes', 'Revision materials'].includes(item.category)) : activeUnitTab === 'CATs' ? unitResources.filter(item => item.category === 'CATs') : activeUnitTab === 'Examinations' ? unitResources.filter(item => ['Past papers', 'Examinations', 'Exam papers'].includes(item.category)) : []
       const yearGroups = Object.entries(tabResources.reduce((acc, item) => { const year = item.academic_year || 'Academic year not specified'; (acc[year] ||= []).push(item); return acc }, {})).sort(([a], [b]) => b.localeCompare(a))
       const key = unitKey(unit)
       return <section className="academic-library-unit-page">
@@ -322,14 +322,14 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
           {activeVideo?.unitKey === key && <div className="academic-library-inline-player"><div className="academic-library-player-heading"><div><strong>Now watching</strong><small>{activeVideo.video.title}</small></div><button type="button" aria-label="Close video player" onClick={() => setActiveVideo(null)}><X size={18}/></button></div><div className="academic-library-player-frame"><iframe src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(activeVideo.video.videoId)}?autoplay=1&rel=0&modestbranding=1`} title={activeVideo.video.title || 'Academic learning video'} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation" allowFullScreen/></div></div>}
           {videosByUnit[key] && <div className="academic-library-video-results"><strong>{videosByUnit[key].length ? `${videosByUnit[key].length} learning videos found` : 'No videos found. Try another topic.'}</strong>{videosByUnit[key].map(video => <article className={activeVideo?.video?.videoId === video.videoId ? 'academic-library-video-card is-playing' : 'academic-library-video-card'} key={video.videoId}><span className="academic-library-video-thumb"><img src={video.thumbnail || `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`} alt="" loading="lazy"/><span><Play size={17} fill="currentColor"/></span>{formatVideoDuration(video.duration) && <small>{formatVideoDuration(video.duration)}</small>}</span><span className="academic-library-video-copy"><strong>{video.title}</strong><small>{video.channel || 'YouTube'} · {formatVideoViews(video.views)}</small><span>{video.description || 'Learning video from YouTube.'}</span><span className="academic-library-video-actions"><button type="button" onClick={() => setActiveVideo({ unitKey: key, video })}><Play size={13} fill="currentColor"/> Watch in app</button></span></span></article>)}</div>}
         </div> : <div className="academic-library-unit-section">
-          <div className="academic-library-unit-section-heading"><div><h3>{activeUnitTab}</h3><p>{activeUnitTab === 'Notes' ? 'Lecture notes, revision materials and reading resources.' : activeUnitTab === 'CATs' ? 'Continuous assessment tests organized by academic year.' : 'Past and supplementary examination papers organized by academic year.'}</p></div>{isRep && <button type="button" className="myclass-primary-btn" onClick={() => { setDraft(current => ({ ...current, unit_id: units.find(item => item.unit_code === unit.unit_code)?.id || '', category: activeUnitTab === 'Examinations' ? 'Examinations' : activeUnitTab })); setUploadOpen(true) }}><Plus size={15}/> Add resource</button>}</div>
+          <div className="academic-library-unit-section-heading"><div><h3>{activeUnitTab}</h3><p>{activeUnitTab === 'Notes' ? 'Lecture notes, revision materials and reading resources.' : activeUnitTab === 'CATs' ? 'Continuous assessment tests organized by academic year.' : 'Past and supplementary examination papers organized by academic year.'}</p></div><button type="button" className="myclass-primary-btn" onClick={() => { setDraft(current => ({ ...current, unit_id: catalogueUnits.find(item => unitKey(item) === selectedUnit)?.id || '', category: activeUnitTab === 'Examinations' ? 'Past papers' : activeUnitTab === 'CATs' ? 'CATs' : 'Notes' })); setUploadOpen(true) }}><Plus size={15}/> Add resource</button></div>
           {!yearGroups.length ? <div className="academic-library-unit-empty"><FileText size={25}/><strong>No {activeUnitTab.toLowerCase()} uploaded yet</strong><p>Resources added for this unit will appear here, grouped by academic year.</p></div> : yearGroups.map(([year, items]) => <section className="academic-library-year-group" key={year}><h4>{year}</h4>{items.map(resource => <div className="academic-library-item" key={resource.id}><FileText size={18}/><div><strong>{resource.title}</strong><small>{resource.description || resource.category}{resource.source_url ? ' · External source' : ''}</small></div><button type="button" aria-label={(resource.source_url ? 'Open ' : 'Download ') + resource.title} onClick={() => download(resource)}><ArrowDownToLine size={18}/></button>{resource.uploaded_by === user.uid && <button type="button" aria-label={'Delete ' + resource.title} onClick={() => remove(resource)}><Trash2 size={16}/></button>}</div>)}</section>)}
         </div>}
       </section>
     })() : <>
       <div className="academic-library-results-heading"><strong>{loading ? 'Loading…' : groups.length + ' unit' + (groups.length === 1 ? '' : 's') + ' found'}</strong><small>Your course · Current year and semester first</small></div>
       {loading ? <div className="myclass-loading">Loading academic units and resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No units found in this scope</h3><p>No units for your course have been added to the library yet. Your class representative can add the course units.</p></div> : <div className="academic-library-groups">{groups.map(g => <button type="button" className="academic-library-unit-card" key={unitKey(g)} onClick={() => { setSelectedUnit(unitKey(g)); setActiveUnitTab('Notes'); setActiveVideo(null) }}><span className="academic-library-unit-card-code">{g.unit_code}</span><span className="academic-library-unit-card-copy"><strong>{g.unit_name}</strong><small>Year {g.year_of_study} · Semester {g.semester}</small><small>{g.items.length} saved resource{g.items.length === 1 ? '' : 's'}</small></span><span className="academic-library-unit-card-arrow">Open unit →</span></button>)}</div>}
-      {!isRep && <p className="myclass-rep-note">Showing materials for your course only. All academic years and semesters are available, with your active year and semester displayed first.</p>}
+      <p className="myclass-rep-note">Showing materials for your course only. All academic years and semesters are available, with your active year and semester displayed first. Students can contribute resources to existing units; only class representatives manage the unit catalogue.</p>
     </>}
   </div>
 }
