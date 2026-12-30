@@ -3,7 +3,7 @@ import { ClipboardList, Plus, Pencil, Trash2, CalendarClock } from 'lucide-react
 
 const blank={id:'',unit_id:'',title:'',description:'',due_at:'',attachment_url:'',attachment_path:'',attachment_name:''}
 const STATUSES=['Not started','In progress','Submitted']
-export default function ClassAssignments({supabase,user,profile,scope,units,isRep,onChanged,onItemsLoaded}){
+export default function ClassAssignments({supabase,user,profile,scope,units,isRep,managementOnly=false,onChanged,onItemsLoaded}){
  const [items,setItems]=useState([]),[progress,setProgress]=useState({})
  const [form,setForm]=useState(blank),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[file,setFile]=useState(null)
  async function load(){
@@ -53,9 +53,9 @@ export default function ClassAssignments({supabase,user,profile,scope,units,isRe
  const now=Date.now()
  return <section className="myclass-panel myclass-assignments">
   <div className="myclass-panel-heading"><div><ClipboardList size={19}/><h2>Assignments & tracker</h2></div><span>{items.length} assignments</span></div>
-  <p className="myclass-assignment-intro">See class assignments, deadlines and keep your own progress up to date.</p>
-  {isRep&&<button className="myclass-primary-btn" onClick={()=>{setForm(blank);setFile(null);setOpen(v=>!v)}}><Plus size={16}/> Add assignment</button>}
-  {open&&isRep&&<form className="myclass-upload-form" onSubmit={save}>
+  {!managementOnly&&<p className="myclass-assignment-intro">See class assignments, deadlines and keep your own progress up to date.</p>}
+  {isRep&&managementOnly&&<button className="myclass-primary-btn" onClick={()=>{setForm(blank);setFile(null);setOpen(v=>!v)}}><Plus size={16}/> Add assignment</button>}
+  {open&&isRep&&managementOnly&&<form className="myclass-upload-form" onSubmit={save}>
    <label>Unit<select value={form.unit_id} onChange={e=>setForm(v=>({...v,unit_id:e.target.value}))}><option value="">General assignment</option>{units.map(u=><option key={u.id} value={u.id}>{u.unit_code} · {u.unit_name}</option>)}</select></label>
    <label>Title<input value={form.title} onChange={e=>setForm(v=>({...v,title:e.target.value}))} maxLength={180} required/></label>
    <label>Due date and time<input type="datetime-local" value={form.due_at} onChange={e=>setForm(v=>({...v,due_at:e.target.value}))} required/></label>
@@ -68,11 +68,11 @@ export default function ClassAssignments({supabase,user,profile,scope,units,isRe
   {!items.length?<div className="myclass-panel-empty">No assignments have been published for this class yet.</div>:<div className="myclass-assignment-list">{items.map(item=>{
    const record=progress[item.id],status=record?.status||'Not started',overdue=new Date(item.due_at).getTime()<now&&status!=='Submitted'
    return <article className="myclass-assignment-card" key={item.id}>
-    <div className="myclass-assignment-head"><div><span>{units.find(u=>u.id===item.unit_id)?.unit_code||'CLASS'}</span><h3>{item.title}</h3></div>{isRep&&<div className="myclass-assignment-actions"><button onClick={()=>edit(item)} aria-label="Edit assignment"><Pencil size={15}/></button><button onClick={()=>remove(item.id)} aria-label="Delete assignment"><Trash2 size={15}/></button></div>}</div>
+    <div className="myclass-assignment-head"><div><span>{units.find(u=>u.id===item.unit_id)?.unit_code||'CLASS'}</span><h3>{item.title}</h3></div>{isRep&&managementOnly&&<div className="myclass-assignment-actions"><button onClick={()=>edit(item)} aria-label="Edit assignment"><Pencil size={15}/></button><button onClick={()=>remove(item.id)} aria-label="Delete assignment"><Trash2 size={15}/></button></div>}</div>
     {item.description&&<p>{item.description}</p>}
     <div className="myclass-assignment-meta"><span><CalendarClock size={14}/>{new Date(item.due_at).toLocaleString()}</span><span className={overdue?'is-overdue':''}>{overdue?'Overdue':status==='Submitted'?'Completed':status}</span></div>
     {item.attachment_url&&<a href={item.attachment_url} target="_blank" rel="noreferrer">Open assignment link</a>}{item.attachment_path&&<button type="button" className="myclass-attachment-link" onClick={async()=>{const {data,error}=await supabase.storage.from('class-library').createSignedUrl(item.attachment_path,300,{download:item.attachment_name||true});if(error)setMessage(error.message);else window.open(data.signedUrl,'_blank','noopener,noreferrer')}}>Download attachment · {item.attachment_name||'File'}</button>}
-    <label className="myclass-tracker-control">My progress<select value={status} onChange={e=>setStatus(item,e.target.value)}>{STATUSES.map(s=><option key={s}>{s}</option>)}</select></label>
+    {!managementOnly&&<label className="myclass-tracker-control">My progress<select value={status} onChange={e=>setStatus(item,e.target.value)}>{STATUSES.map(s=><option key={s}>{s}</option>)}</select></label>}
    </article>
   })}</div>}
  </section>
