@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Heart, Home, ImagePlus, MessageCircle, Search, Send, UserRound, X, Users } from 'lucide-react'
 import './ChukaVibe.css'
 
