@@ -208,7 +208,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       description: String(item.snippet || item.abstract || '').slice(0, 2000),
       academic_year: String(item.academic_year || item.date || '').slice(0, 40),
       source_url: sourceUrl, source_name: String(item.source || discoveryType).slice(0, 120), saved_by: user.uid,
-    }, { onConflict: 'faculty,course,year_of_study,semester,unit_code,lower(source_url)', ignoreDuplicates: true })
+    }, { onConflict: 'faculty,course,year_of_study,semester,unit_code,source_url', ignoreDuplicates: true })
     setSavingDiscoveryKey('')
     if (saveError) { setDiscoveryError(saveError.message); return }
     setDiscoveryNotice('Saved to the shared Academic Library for this unit.')
