@@ -26,3 +26,25 @@ create policy chuka_vibe_usernames_update_own on public.chuka_vibe_usernames
 revoke all on public.chuka_vibe_usernames from anon;
 grant select on public.chuka_vibe_usernames to anon, authenticated;
 grant insert, update on public.chuka_vibe_usernames to authenticated;
+
+-- Preserve public-chat reply relationships and enable realtime delivery.
+alter table public.chuka_vibe_posts
+  add column if not exists reply_to_id uuid
+  references public.chuka_vibe_posts(id) on delete set null;
+create index if not exists chuka_vibe_posts_reply_to_idx
+  on public.chuka_vibe_posts (reply_to_id)
+  where reply_to_id is not null;
+
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'chuka_vibe_posts'
+     ) then
+    alter publication supabase_realtime add table public.chuka_vibe_posts;
+  end if;
+end
+$$;
