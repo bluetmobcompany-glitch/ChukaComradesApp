@@ -6,6 +6,7 @@ import logging
 import os
 import re
 from pathlib import Path
+from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import urlparse
 
@@ -385,7 +386,7 @@ def update_library_review(
             "review_status": payload.review_status,
             "reviewer_notes": payload.reviewer_notes.strip(),
             "reviewed_by": admin_email,
-            "reviewed_at": "now()",
+            "reviewed_at": datetime.now(timezone.utc).isoformat(),
         },
     )
     updated = response.json()
