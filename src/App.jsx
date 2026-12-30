@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BedDouble, BookOpen, MapPinned, MessageCircle, Trophy, Settings, KeyRound, CalendarDays, UsersRound } from 'lucide-react'
+import { ChevronDown, UserRound, Download, Eye, EyeOff, GraduationCap, LogOut, Menu, X, ShoppingBag, House, BedDouble, BookOpen, MapPinned, MessageCircle, Video, Trophy, Settings, KeyRound, CalendarDays, UsersRound } from 'lucide-react'
 import LegalPages from './pages/LegalPages.jsx'
 import LandlordWelcomePage from './pages/LandlordWelcomePage.jsx'
 import LandlordAuthPage from './pages/LandlordAuthPage.jsx'
@@ -17,6 +17,7 @@ import MyEventTicketsPage from './pages/MyEventTicketsPage.jsx'
 import EventsOrganizerCheckinPage from './pages/EventsOrganizerCheckinPage.jsx'
 import EventsOrganizerReportsPage from './pages/EventsOrganizerReportsPage.jsx'
 import MyClassPage from './pages/MyClassPage.jsx'
+import ChukaVibePage from './pages/ChukaVibePage.jsx'
 import AcademicLibraryAdminPage from './pages/AcademicLibraryAdminPage.jsx'
 import CPLChairmanDashboard from './pages/CPLChairmanDashboard.jsx'
 import CPLPublicPage from './pages/CPLPublicPage.jsx'
@@ -348,7 +349,7 @@ function App() {
     { label:'Chuka Soko', href:'#/soko', Icon:ShoppingBag, detail:'Campus marketplace' },
     { label:'Hostel', href:'#/hostel', Icon:House, detail:'Student accommodation' },
     { label:'Chuka City', href:'#/chuka-city', Icon:MapPinned, detail:'Explore the city' },
-    { label:'Chuka Chat', href:'#/chat', Icon:MessageCircle, detail:'Connect with comrades' },
+    { label:'Chuka Vibe', href:'#/chat', Icon:Video, detail:'Videos, photos and campus stories' },
     { label:'Events', href:'#/events', Icon:CalendarDays, detail:'Campus happenings and meetups' },
     { label:'Clubs', href:'#/clubs', Icon:UsersRound, detail:'Student clubs and societies' },
     { label:'CPL', href:'#/cpl/public', Icon:Trophy, detail:'Campus league' }
@@ -473,7 +474,7 @@ function App() {
           </div>}
       </header>
       <main>
-        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library') ? <MyClassPage user={user} profile={profile} profileLoading={profileLoading} profileError={profileError} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : 'home'} authMode={authMode} setAuthMode={setAuthMode} authOpen={authOpen} setAuthOpen={setAuthOpen} email={email} setEmail={setEmail} password={password} setPassword={setPassword} confirmPassword={confirmPassword} setConfirmPassword={setConfirmPassword} showPassword={showPassword} setShowPassword={setShowPassword} showConfirmPassword={showConfirmPassword} setShowConfirmPassword={setShowConfirmPassword} busy={busy} authNotice={authNotice} authError={authError} handleAuth={handleAuth} handleGoogle={handleGoogle} handleForgotPassword={handleForgotPassword} /> : <>
+        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library') ? <MyClassPage user={user} profile={profile} profileLoading={profileLoading} profileError={profileError} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : 'home'} authMode={authMode} setAuthMode={setAuthMode} authOpen={authOpen} setAuthOpen={setAuthOpen} email={email} setEmail={setEmail} password={password} setPassword={setPassword} confirmPassword={confirmPassword} setConfirmPassword={setConfirmPassword} showPassword={showPassword} setShowPassword={setShowPassword} showConfirmPassword={showConfirmPassword} setShowConfirmPassword={setShowConfirmPassword} busy={busy} authNotice={authNotice} authError={authError} handleAuth={handleAuth} handleGoogle={handleGoogle} handleForgotPassword={handleForgotPassword} /> : legalRoute === '#/chat' ? <ChukaVibePage user={user} profile={profile} supabase={supabase} /> : <>
         {!user && <section id="community" className="landing-chat-logo" aria-label="Chuka community apps">
           <div className="chuka-city-brand">
             <a href="#/chuka-city" aria-label="Open Chuka City game"><img src={CITY_IMAGE} alt="Chuka City"/></a>
