@@ -206,7 +206,8 @@ def _repository_items(query: str, *, exams: bool, limit: int) -> list[dict[str, 
             while page < max_pages and len(output) < limit:
                 params: dict[str, Any] = {"dsoType": "item", "page": page, "size": min(50, limit)}
                 if query:
-                    params["query"] = f'"{query}"' if exams else query
+                    # DSpace discovery uses tokenized queries; quoting a unit code can suppress valid matches.
+                    params["query"] = query
                 payload, _ = _get_json(session, f"{CHUKA_DSPACE_API}/discover/search/objects", params=params)
                 try:
                     result = payload["_embedded"]["searchResult"]
@@ -220,7 +221,7 @@ def _repository_items(query: str, *, exams: bool, limit: int) -> list[dict[str, 
                     uuid = str(item.get("uuid") or "").strip()
                     if not title or not uuid or not re.fullmatch(r"[0-9a-fA-F-]{16,64}", uuid):
                         continue
-                    is_exam = bool(UNIT_CODE.match(title.upper()))
+                    is_exam = bool(UNIT_CODE.search(title.upper()))
                     if is_exam != exams:
                         continue
                     metadata = item.get("metadata") or {}
@@ -254,13 +255,15 @@ def _repository_items(query: str, *, exams: bool, limit: int) -> list[dict[str, 
                     break
                 page += 1
                 time.sleep(0.3)
-        except HTTPException:
+        except HTTPException as exc:
+            print(f"Chuka DSpace discovery request failed: exams={exams} detail={exc.detail}", flush=True)
             output = []
     finally:
         session.close()
 
     if output:
         return output[:limit]
+    print(f"Chuka DSpace discovery returned no matching items: exams={exams} query={query!r}", flush=True)
     fallback_source = "chuka_past_papers" if exams else "chuka_research"
     return _indexed_chuka_search(query, source=fallback_source, limit=limit)
 
