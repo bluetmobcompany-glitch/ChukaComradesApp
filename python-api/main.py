@@ -269,3 +269,126 @@ def ingest_library_discovery(
         raise HTTPException(status_code=502, detail="The Library database returned an unreadable response.") from exc
 
     return {"status": "saved_for_review", "result": result, "downloaded": 0, "published": 0}
+
+
+# Firebase ID tokens are verified against Google's published signing keys.
+# The allowlisted administrator email is configured server-side in Vercel.
+_FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "chuka-comrades-app")
+_FIREBASE_ADMIN_EMAIL = os.getenv("LIBRARY_ADMIN_EMAIL", "bluetmobcompany@gmail.com").strip().lower()
+
+
+def _verify_library_admin(authorization: str | None) -> str:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="A Firebase sign-in token is required.")
+    token = authorization[7:].strip()
+    if not token:
+        raise HTTPException(status_code=401, detail="A Firebase sign-in token is required.")
+    try:
+        import jwt
+        from jwt import PyJWKClient
+        jwks = PyJWKClient(
+            "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
+            cache_keys=True,
+        )
+        signing_key = jwks.get_signing_key_from_jwt(token)
+        claims = jwt.decode(
+            token,
+            signing_key.key,
+            algorithms=["RS256"],
+            audience=_FIREBASE_PROJECT_ID,
+            issuer=f"https://securetoken.google.com/{_FIREBASE_PROJECT_ID}",
+            options={"require": ["exp", "iat", "sub", "aud", "iss"]},
+            leeway=30,
+        )
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Library admin token verification failed: %s", type(exc).__name__)
+        raise HTTPException(status_code=401, detail="Your sign-in session is invalid or expired.") from exc
+
+    email = str(claims.get("email") or "").strip().lower()
+    if not email or email != _FIREBASE_ADMIN_EMAIL or claims.get("email_verified") is not True:
+        raise HTTPException(status_code=403, detail="This account is not authorised to manage the Academic Library.")
+    return email
+
+
+def _private_supabase_request(method: str, path: str, **kwargs: Any) -> requests.Response:
+    supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
+    service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not supabase_url or not service_key:
+        raise HTTPException(status_code=503, detail="The Library admin service is not configured.")
+    headers = {
+        "apikey": service_key,
+        "Authorization": f"Bearer {service_key}",
+        "Accept-Profile": "private",
+        "Content-Profile": "private",
+        "Accept": "application/json",
+    }
+    headers.update(kwargs.pop("headers", {}))
+    try:
+        response = requests.request(
+            method, f"{supabase_url}/rest/v1/{path}",
+            headers=headers, timeout=(5, 20), **kwargs,
+        )
+    except requests.RequestException as exc:
+        raise HTTPException(status_code=502, detail="The Library database is temporarily unavailable.") from exc
+    if not response.ok:
+        logging.getLogger(__name__).error(
+            "Library admin database request failed: method=%s path=%s status=%s response=%s",
+            method, path.split("?")[0], response.status_code, response.text[:1000],
+        )
+        raise HTTPException(status_code=502, detail="The Library database could not complete the admin request.")
+    return response
+
+
+class LibraryReviewUpdate(BaseModel):
+    review_status: str = Field(pattern=r"^(in_review|approved|rejected|changes_requested)$")
+    reviewer_notes: str = Field(default="", max_length=4000)
+
+
+@app.get("/api/v1/admin/library/reviews")
+def list_library_reviews(
+    authorization: str | None = Header(default=None),
+    status: str = Query(default="pending", pattern=r"^(pending|in_review|approved|rejected|changes_requested|all)$"),
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+) -> dict[str, Any]:
+    """Return the private review queue to the single allowlisted, verified Firebase admin."""
+    _verify_library_admin(authorization)
+    select = "id,document_id,source_id,review_type,review_status,priority,review_payload,reviewer_notes,created_at,updated_at,library_documents(id,title,canonical_url,description,document_status,rights_status,source_verified,content_verified)"
+    filters = "" if status == "all" else f"&review_status=eq.{status}"
+    response = _private_supabase_request(
+        "GET",
+        "library_review_queue",
+        params={"select": select, "order": "priority.asc,created_at.asc", "limit": limit, "offset": offset}
+        if status == "all" else
+        {"select": select, "review_status": f"eq.{status}", "order": "priority.asc,created_at.asc", "limit": limit, "offset": offset},
+    )
+    items = response.json()
+    return {"items": items, "count": len(items), "limit": limit, "offset": offset}
+
+
+@app.patch("/api/v1/admin/library/reviews/{review_id}")
+def update_library_review(
+    review_id: str,
+    payload: LibraryReviewUpdate,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    """Update one review decision. This endpoint does not publish or expose document files."""
+    admin_email = _verify_library_admin(authorization)
+    if not re.fullmatch(r"[0-9a-fA-F-]{36}", review_id):
+        raise HTTPException(status_code=422, detail="Invalid review identifier.")
+    response = _private_supabase_request(
+        "PATCH",
+        "library_review_queue",
+        params={"id": f"eq.{review_id}", "select": "id,document_id,review_type,review_status,reviewer_notes,reviewed_by,reviewed_at"},
+        headers={"Prefer": "return=representation"},
+        json={
+            "review_status": payload.review_status,
+            "reviewer_notes": payload.reviewer_notes.strip(),
+            "reviewed_by": admin_email,
+            "reviewed_at": "now()",
+        },
+    )
+    updated = response.json()
+    if not updated:
+        raise HTTPException(status_code=404, detail="Review item not found.")
+    return {"status": "updated", "item": updated[0], "published": False}
