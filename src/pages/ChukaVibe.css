@@ -118,3 +118,47 @@
 .vibe-thread-composer button{width:40px;height:40px;border:0;border-radius:50%;background:#00a884;color:white;display:grid;place-items:center}
 .vibe-thread-composer button:disabled{opacity:.45}
 @media(max-width:700px){.vibe-private-area{border-radius:0;min-height:calc(100dvh - 120px)}.vibe-private-layout{display:block;min-height:0}.vibe-conversation-list{border-right:0}.vibe-conversation-list.compact{display:none}.vibe-private-thread{min-height:calc(100dvh - 300px)}.vibe-thread-messages{max-height:none;min-height:calc(100dvh - 430px)}.vibe-back-chat{display:block}.vibe-private-heading{padding:14px}.vibe-private-lock{max-width:115px;text-align:right}}
+
+
+/* Compact navigation and reply presentation */
+.vibe-chat-heading{align-items:flex-start;flex-wrap:wrap}
+.vibe-chat-heading-tools{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.vibe-reply-style{display:flex;gap:3px;padding:3px;border-radius:20px;background:#17242b;border:1px solid rgba(255,255,255,.08)}
+.vibe-reply-style button{border:0;border-radius:16px;padding:6px 10px;background:transparent;color:#aebac1;font-size:10px;font-weight:800;cursor:pointer}
+.vibe-reply-style button.active{background:#075e54;color:#fff}
+.vibe-chat-message-wrap{width:100%;min-width:0;margin-bottom:13px}
+.vibe-chat-message-wrap .vibe-chat-message{margin-bottom:0}
+.vibe-facebook-replies{margin:5px 0 0 42px;padding:7px 10px;border-left:2px solid #00a884;display:flex;flex-direction:column;gap:7px;max-width:min(88%,520px)}
+.vibe-facebook-reply{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;color:#e9edef;font-size:11px;overflow-wrap:anywhere}
+.vibe-facebook-reply strong{color:#6ee7a0;white-space:nowrap}
+.vibe-facebook-reply span{min-width:0;overflow-wrap:anywhere}
+.vibe-facebook-reply time{margin-left:auto;color:#8fa0a8;font-size:9px;white-space:nowrap}
+@media(max-width:700px){
+  .vibe-header{padding:0 12px}
+  .vibe-campus-tag{margin-left:auto;font-size:7px;letter-spacing:.08em;text-align:right}
+  .vibe-mobile-nav{display:flex;width:100%;box-sizing:border-box;justify-content:space-evenly;gap:2px;padding:5px 4px}
+  .vibe-mobile-nav button{flex:1;min-width:0;padding:7px 2px;font-size:9px;white-space:nowrap}
+  .vibe-mobile-nav button span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .vibe-chat-heading{gap:10px;padding:11px 12px}
+  .vibe-chat-heading h1{font-size:19px}
+  .vibe-chat-heading p{font-size:11px}
+  .vibe-chat-heading-tools{width:100%;justify-content:space-between}
+  .vibe-reply-style button{padding:7px 11px}
+  .vibe-whatsapp .vibe-chat-list{height:calc(100dvh - 245px);min-height:280px;padding:12px 8px}
+  .vibe-chat-message{max-width:96%;gap:6px}
+  .vibe-chat-avatar{width:28px;height:28px;flex-basis:28px}
+  .vibe-chat-bubble{min-width:0;max-width:calc(100vw - 86px);padding:8px 9px 6px}
+  .vibe-chat-meta{gap:5px;flex-wrap:wrap}
+  .vibe-chat-meta strong{font-size:11px}
+  .vibe-chat-meta time{font-size:8px}
+  .vibe-facebook-replies{margin-left:33px;max-width:calc(100% - 36px);padding:6px 8px}
+  .vibe-chat-composer{gap:5px}
+  .vibe-chat-composer>input:not(.vibe-hidden-file){padding:12px 13px;font-size:12px}
+  .vibe-attach-button,.vibe-send-button{flex-basis:36px;width:36px;height:36px}
+}
+@media(max-width:380px){
+  .vibe-campus-tag{display:none}
+  .vibe-mobile-nav button{font-size:8px}
+  .vibe-chat-heading-tools{align-items:flex-start}
+  .vibe-live-pill{padding:6px 8px}
+}
