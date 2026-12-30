@@ -21,6 +21,7 @@ import ChukaVibePage from './pages/ChukaVibePage.jsx'
 import AcademicLibraryAdminPage from './pages/AcademicLibraryAdminPage.jsx'
 import CPLChairmanDashboard from './pages/CPLChairmanDashboard.jsx'
 import CPLPublicPage from './pages/CPLPublicPage.jsx'
+import CPLAccountPage from './pages/CPLAccountPage.jsx'
 import CPLPlayerRegistrationPage, { CPLCoachPlayerPaymentsPage } from './pages/CPLPlayerRegistrationPage.jsx'
 import { CPLInvitationPage } from './pages/CPLLeagueSettings.jsx'
 import { CPLChairmanTransferPage } from './pages/CPLLeagueOperations.jsx'
@@ -76,8 +77,6 @@ function App() {
   }, [sidebarOpen])
   const [hostelMenuOpen, setHostelMenuOpen] = useState(false)
   const [cplMenuOpen, setCplMenuOpen] = useState(() => window.location.hash.startsWith('#/cpl'))
-  const [cplPublicOpen, setCplPublicOpen] = useState(false)
-  const [cplAccountOpen, setCplAccountOpen] = useState(false)
   const [classMenuOpen, setClassMenuOpen] = useState(() => window.location.hash.startsWith('#/my-class'))
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [currentAccountPassword, setCurrentAccountPassword] = useState('')
@@ -225,6 +224,7 @@ function App() {
   if (legalRoute === '#/admin/academic-library') return <AcademicLibraryAdminPage user={user} />
   if (legalRoute.startsWith('#/cpl/invite/')) return <CPLInvitationPage user={user} />
   if (legalRoute === '#/cpl/public') return <CPLPublicPage />
+  if (legalRoute === '#/cpl/account') return <CPLAccountPage />
   if (legalRoute === '#/cpl/player') return <CPLPlayerRegistrationPage />
   if (legalRoute === '#/cpl/coach/players') return <CPLCoachPlayerPaymentsPage />
   if (legalRoute.startsWith('#/cpl/transfer/')) return <CPLChairmanTransferPage user={user} />
@@ -406,18 +406,8 @@ function App() {
               <ChevronDown className={'lp-sidebar-arrow'+(cplMenuOpen?' is-expanded':'')} size={15}/>
             </button>
             {cplMenuOpen && <div className="lp-sidebar-cpl-submenu">
-              <div className="lp-sidebar-cpl-nested">
-                <button type="button" aria-expanded={cplPublicOpen} onClick={()=>setCplPublicOpen(open=>!open)}>
-                  <strong>Public Page</strong><ChevronDown className={'lp-sidebar-arrow'+(cplPublicOpen?' is-expanded':'')} size={14}/>
-                </button>
-                {cplPublicOpen && <a href="#/cpl/public" onClick={closeSidebar}>View public page</a>}
-              </div>
-              <div className="lp-sidebar-cpl-nested">
-                <button type="button" aria-expanded={cplAccountOpen} onClick={()=>setCplAccountOpen(open=>!open)}>
-                  <strong>My Account</strong><ChevronDown className={'lp-sidebar-arrow'+(cplAccountOpen?' is-expanded':'')} size={14}/>
-                </button>
-                {cplAccountOpen && <a href="#/cpl" onClick={closeSidebar}>Account details</a>}
-              </div>
+              <a href="#/cpl/public" onClick={closeSidebar}>Public Page</a>
+              <a href="#/cpl/account" onClick={closeSidebar}>My Account</a>
             </div>}
           </div> : <a key={href} href={href} onClick={closeSidebar}><span className="lp-sidebar-icon"><Icon size={19}/></span><span className="lp-sidebar-link-copy"><strong>{label}</strong><small>{detail}</small></span><ChevronDown className="lp-sidebar-arrow" size={15}/></a>)}
         </nav>
