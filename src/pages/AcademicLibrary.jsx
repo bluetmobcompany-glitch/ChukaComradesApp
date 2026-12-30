@@ -1,24 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2, Youtube, Play, ChevronDown, X } from 'lucide-react'
 import './academic-library.css'
-import { CHUKA_PROGRAMMES } from '../data/chukaProgrammeCatalogue'
 import pythonApi from '../lib/pythonApi'
 
 const TYPES = ['Notes', 'Past papers', 'CATs', 'Practicals']
-const EMPTY = { search: '', course: '', year: '', semester: '', category: '' }
+const EMPTY = { search: '', year: '', semester: '', category: '' }
 const unitKey = item => [item.faculty, item.course, item.year_of_study, item.semester, item.unit_code].join('|')
-const normaliseCourse = value => String(value || '').toLocaleLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim()
-const courseMatchesProgramme = (course, filter, programme) => {
-  if (!filter) return true
-  const actual = normaliseCourse(course)
-  if (programme) {
-    return [programme.name, ...programme.aliases].some(alias => {
-      const candidate = normaliseCourse(alias)
-      return actual === candidate || actual.includes(candidate) || candidate.includes(actual)
-    })
-  }
-  return actual.includes(normaliseCourse(filter))
-}
 const YOUTUBE_SERVICE_URL = 'https://script.google.com/macros/s/AKfycbytmptHTK5qLxULJkNNsOHHcHfilh703FSArU4yAwJ5ugZLzKe5lVJnshSSTZEfCeIi/exec'
 
 function formatVideoDuration(value = '') {
@@ -35,15 +22,13 @@ function formatVideoViews(value) {
 
 export default function AcademicLibrary({ supabase, user, profile, units = [], isRep = false }) {
   const [catalogueUnits, setCatalogueUnits] = useState([])
-  const [programmeCatalogue, setProgrammeCatalogue] = useState(CHUKA_PROGRAMMES)
-  const [catalogueSource, setCatalogueSource] = useState('Local catalogue fallback')
   const [resources, setResources] = useState([])
   const [savedLinks, setSavedLinks] = useState([])
   const [savingDiscoveryKey, setSavingDiscoveryKey] = useState('')
   const [selectedUnitByDiscovery, setSelectedUnitByDiscovery] = useState({})
-  const [filters, setFilters] = useState(EMPTY)
-  const [libraryMode, setLibraryMode] = useState('my-class')
-  const [applied, setApplied] = useState(EMPTY)
+  const initialFilters = { ...EMPTY, year: String(profile?.year_of_study || ''), semester: String(profile?.semester || '') }
+  const [filters, setFilters] = useState(initialFilters)
+  const [applied, setApplied] = useState(initialFilters)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -57,7 +42,6 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   const [videoLoadingUnit, setVideoLoadingUnit] = useState('')
   const [videoErrors, setVideoErrors] = useState({})
   const [activeVideo, setActiveVideo] = useState(null)
-  const [courseAutocompleteOpen, setCourseAutocompleteOpen] = useState(false)
   const [discoveryType, setDiscoveryType] = useState('papers')
   const [discoveryQuery, setDiscoveryQuery] = useState('')
   const [discoveryItems, setDiscoveryItems] = useState([])
@@ -69,19 +53,13 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     if (!supabase || !user) return
     setLoading(true); setError('')
     try {
-      let unitQuery = supabase.from('class_units').select('*').order('course').order('year_of_study').order('semester').order('unit_code').limit(5000)
-      let resourceQuery = supabase.from('academic_library_resources').select('*').order('created_at', { ascending: false }).limit(5000)
-      let savedLinkQuery = supabase.from('academic_library_saved_links').select('*').order('created_at', { ascending: false }).limit(5000)
-      if (libraryMode === 'my-class') {
-        unitQuery = unitQuery.eq('faculty', profile.faculty).eq('course', profile.course).eq('year_of_study', Number(profile.year_of_study)).eq('semester', Number(profile.semester))
-        resourceQuery = resourceQuery.eq('faculty', profile.faculty).eq('course', profile.course).eq('year_of_study', Number(profile.year_of_study)).eq('semester', Number(profile.semester))
-        savedLinkQuery = savedLinkQuery.eq('faculty', profile.faculty).eq('course', profile.course).eq('year_of_study', Number(profile.year_of_study)).eq('semester', Number(profile.semester))
-      }
-      const [unitResult, resourceResult, savedLinkResult, programmeResult] = await Promise.all([
+      let unitQuery = supabase.from('class_units').select('*').eq('faculty', profile.faculty).eq('course', profile.course).order('year_of_study').order('semester').order('unit_code').limit(5000)
+      let resourceQuery = supabase.from('academic_library_resources').select('*').eq('faculty', profile.faculty).eq('course', profile.course).order('created_at', { ascending: false }).limit(5000)
+      let savedLinkQuery = supabase.from('academic_library_saved_links').select('*').eq('faculty', profile.faculty).eq('course', profile.course).order('created_at', { ascending: false }).limit(5000)
+      const [unitResult, resourceResult, savedLinkResult] = await Promise.all([
         unitQuery,
         resourceQuery,
         savedLinkQuery,
-        pythonApi.academic.programmes({ limit: 1000 }).catch(() => null),
       ])
       if (unitResult.error) throw unitResult.error
       if (resourceResult.error) throw resourceResult.error
@@ -89,22 +67,10 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       setCatalogueUnits(unitResult.data || [])
       setResources([...(resourceResult.data || []), ...(savedLinkResult.data || []).map(item => ({ ...item, id: 'saved-' + item.id, is_saved_link: true, file_name: '', storage_path: null, uploaded_by: item.saved_by }))])
       setSavedLinks(savedLinkResult.data || [])
-      if (Array.isArray(programmeResult?.items) && programmeResult.items.length) {
-        setProgrammeCatalogue(programmeResult.items)
-        setCatalogueSource(programmeResult.source || 'Chuka University programme catalogue')
-      } else {
-        setProgrammeCatalogue(CHUKA_PROGRAMMES)
-        setCatalogueSource('Cached catalogue fallback')
-      }
     } catch (err) { setError(err?.message || 'Could not load the academic catalogue.') }
     finally { setLoading(false) }
-  }, [supabase, user, profile, libraryMode])
+  }, [supabase, user, profile])
   useEffect(() => { load() }, [load])
-
-  const selectedProgramme = useMemo(
-    () => programmeCatalogue.find(programme => programme.name === applied.course) || null,
-    [applied.course, programmeCatalogue]
-  )
 
   const groups = useMemo(() => {
     const map = new Map()
@@ -125,40 +91,14 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       const semesterMatches = !applied.semester || Number(group.semester) === Number(applied.semester)
       const unitText = [group.unit_code, group.unit_name, group.course, group.faculty].join(' ').toLowerCase()
       const unitMatches = !term || unitText.includes(term)
-      const matchingResources = group.items.filter(r => (!applied.category || r.category === applied.category) &&
-        (!term || unitMatches || [r.title, r.description, r.category, r.academic_year, r.file_name].join(' ').toLowerCase().includes(term)))
+      const matchingResources = group.items.filter(r => !applied.category || r.category === applied.category)
       return { ...group, items: matchingResources, unitMatches }
     }).filter(group => {
-      const basic = courseMatchesProgramme(group.course, applied.course, selectedProgramme) &&
-        (!applied.year || Number(group.year_of_study) === Number(applied.year)) &&
+      const basic = (!applied.year || Number(group.year_of_study) === Number(applied.year)) &&
         (!applied.semester || Number(group.semester) === Number(applied.semester))
       return basic && (!term || group.unitMatches || group.items.length > 0)
-    }).sort((a,b) => String(a.course).localeCompare(String(b.course)) || Number(a.year_of_study)-Number(b.year_of_study) || Number(a.semester)-Number(b.semester) || String(a.unit_code).localeCompare(String(b.unit_code)))
-  }, [catalogueUnits, resources, applied, selectedProgramme])
-
-  const availableCourses = useMemo(() => {
-    const databaseCourses = [...new Set(
-      [...catalogueUnits, ...resources]
-        .map(item => String(item.course || '').trim())
-        .filter(Boolean)
-    )].sort((a, b) => a.localeCompare(b))
-    if (libraryMode !== 'all') return databaseCourses.map(name => ({ name, level: 'Current class', faculty: '', campus: '', aliases: [] }))
-    const knownNames = new Set(programmeCatalogue.map(programme => normaliseCourse(programme.name)))
-    const additionalDatabaseCourses = databaseCourses
-      .filter(name => !knownNames.has(normaliseCourse(name)))
-      .map(name => ({ name, level: 'In library data', faculty: '', campus: '', aliases: [] }))
-    return [...programmeCatalogue, ...additionalDatabaseCourses]
-  }, [catalogueUnits, resources, libraryMode, programmeCatalogue])
-
-  const courseSuggestions = useMemo(() => {
-    const term = normaliseCourse(filters.course)
-    const searchable = availableCourses.map(programme => ({
-      ...programme,
-      searchText: normaliseCourse([programme.name, programme.level, programme.faculty, programme.campus, ...(programme.aliases || [])].join(' '))
-    }))
-    const matches = term ? searchable.filter(programme => programme.searchText.includes(term)) : searchable
-    return matches.slice(0, 10)
-  }, [availableCourses, filters.course])
+    }).sort((a,b) => Number(b.year_of_study === Number(profile?.year_of_study)) - Number(a.year_of_study === Number(profile?.year_of_study)) || Number(b.semester === Number(profile?.semester)) - Number(a.semester === Number(profile?.semester)) || Number(a.year_of_study)-Number(b.year_of_study) || Number(a.semester)-Number(b.semester) || String(a.unit_code).localeCompare(String(b.unit_code)))
+  }, [catalogueUnits, resources, applied, profile])
 
   async function searchUnitVideos(unit) {
     const topic = (videoTopics[unitKey(unit)] || '').trim()
@@ -290,7 +230,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   }
 
   return <div className="academic-library">
-    <header className="academic-library-heading"><div><span>CHUKA UNIVERSITY · SHARED ACADEMIC REPOSITORY</span><h2>Academic Library</h2><p>Every listed unit stays visible, with its resources grouped underneath.</p></div>
+    <header className="academic-library-heading"><div><span>CHUKA UNIVERSITY · SHARED ACADEMIC REPOSITORY</span><h2>Academic Library</h2><p>{profile?.course || 'Your course'} · Materials across all years and semesters, with your current semester shown first.</p></div>
       {isRep && <button className="myclass-primary-btn" type="button" onClick={() => setUploadOpen(v => !v)}><Plus size={17}/> Contribute resource</button>}
     </header>
     {notice && <p className="myclass-notice" role="status">{notice}</p>}
@@ -304,39 +244,8 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <label className="myclass-file-field">Choose file<input required type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={e => setFile(e.target.files?.[0] || null)}/><small>{file ? file.name : 'PDF, Word, PowerPoint, Excel or image · Max 20 MB'}</small></label>
       <div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={uploading}>{uploading ? 'Publishing…' : 'Publish resource'}</button><button className="myclass-secondary-btn" type="button" onClick={() => setUploadOpen(false)}>Cancel</button></div>
     </form>}
-    <div className="academic-library-scope-switch" role="group" aria-label="Library scope"><button type="button" className={libraryMode==='my-class'?'is-active':''} onClick={()=>setLibraryMode('my-class')}>My class materials</button><button type="button" className={libraryMode==='all'?'is-active':''} onClick={()=>setLibraryMode('all')}>Explore all courses & years</button></div>
     <form className="academic-library-search" onSubmit={e => { e.preventDefault(); setApplied({ ...filters }) }}>
-      <label className="academic-library-query"><Search size={18}/><input value={filters.search} onChange={e => setFilters(v => ({ ...v, search: e.target.value }))} placeholder="Search unit code, unit name, notes, course or topic…"/></label>
-      <label className="academic-library-course-filter">Course / programme
-        <input
-          value={filters.course}
-          onFocus={() => setCourseAutocompleteOpen(true)}
-          onBlur={() => setCourseAutocompleteOpen(false)}
-          onChange={e => { setFilters(v => ({ ...v, course: e.target.value })); setCourseAutocompleteOpen(true) }}
-          placeholder={libraryMode === 'all' ? 'Type e.g. Engineering, Nursing…' : 'Search your class course…'}
-          autoComplete="off"
-          aria-label="Search and select a course or programme"
-          aria-expanded={courseAutocompleteOpen}
-          aria-controls="chuka-programme-suggestions"
-          role="combobox"
-          aria-autocomplete="list"
-        />
-        {courseAutocompleteOpen && <div className="academic-library-autocomplete" id="chuka-programme-suggestions" role="listbox">
-          {courseSuggestions.length ? courseSuggestions.map(programme => (
-            <button
-              key={programme.name}
-              type="button"
-              role="option"
-              aria-selected={filters.course === programme.name}
-              onMouseDown={event => event.preventDefault()}
-              onClick={() => { setFilters(v => ({ ...v, course: programme.name })); setCourseAutocompleteOpen(false) }}
-            >
-              <strong>{programme.name}</strong>
-              <small>{[programme.level, programme.faculty, programme.campus].filter(Boolean).join(' · ')}</small>
-            </button>
-          )) : <p>No matching programmes found. Try another keyword.</p>}
-        </div>}
-      </label>
+      <label className="academic-library-query"><Search size={18}/><input value={filters.search} onChange={e => setFilters(v => ({ ...v, search: e.target.value }))} placeholder="Search unit code or unit name…"/></label>
       <label>Year<select value={filters.year} onChange={e => setFilters(v => ({ ...v, year: e.target.value }))}><option value="">All years</option>{[1,2,3,4,5,6].map(y => <option key={y} value={y}>Year {y}</option>)}</select></label>
       <label>Semester<select value={filters.semester} onChange={e => setFilters(v => ({ ...v, semester: e.target.value }))}><option value="">All semesters</option><option value="1">Semester 1</option><option value="2">Semester 2</option></select></label>
       <label>Resource type<select value={filters.category} onChange={e => setFilters(v => ({ ...v, category: e.target.value }))}><option value="">All types</option>{TYPES.map(t => <option key={t}>{t}</option>)}</select></label>
@@ -394,9 +303,8 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       </div>}
       {!discoveryLoading && discoveryNotice && discoveryItems.length === 0 && <p className="academic-library-discovery-empty">No results found. Try a shorter topic or a unit code.</p>}
     </section>
-    {libraryMode === 'all' && <p className="academic-library-catalogue-note">{selectedProgramme ? <><strong>{selectedProgramme.level}</strong> · {selectedProgramme.faculty} · Campus: {selectedProgramme.campus}</> : `Browse all ${programmeCatalogue.length} programme entries from the university catalogue (${catalogueSource}). Search by programme name, qualification level, faculty or campus; entries remain visible even when no library resources have been uploaded.`}</p>}
-    <div className="academic-library-results-heading"><strong>{loading ? 'Loading…' : groups.length + ' unit' + (groups.length === 1 ? '' : 's') + ' found'}</strong><small>{libraryMode==='my-class'?'All units in your current class':'Units/resources currently available for the selected programme'}</small></div>
-    {loading ? <div className="myclass-loading">Loading academic units and resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No units found in this scope</h3><p>{libraryMode === 'all' ? (selectedProgramme ? 'This programme is in the Chuka programme catalogue, but no matching units or learning resources have been added to the library yet.' : 'No matching course units have been added to the library yet. Try another programme or keyword.') : 'Your class units will appear here once they are added by your class representative.'}</p></div> :
+    <div className="academic-library-results-heading"><strong>{loading ? 'Loading…' : groups.length + ' unit' + (groups.length === 1 ? '' : 's') + ' found'}</strong><small>All units in your course across academic years</small></div>
+    {loading ? <div className="myclass-loading">Loading academic units and resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No units found in this scope</h3><p>No units for your course have been added to the library yet. Your class representative can add the course units.</p></div> :
       <div className="academic-library-groups">{groups.map(g => <article className="academic-library-group" key={unitKey(g)}>
         <div className="academic-library-group-head"><span>{g.unit_code}</span><div><strong>{g.unit_name}</strong><small>{g.course} · Year {g.year_of_study} · Semester {g.semester}</small><small>{g.faculty}{g.academic_year ? ' · ' + g.academic_year : ''}</small></div></div>
         <div className="academic-library-items">{g.items.length ? g.items.map(r => <div className="academic-library-item" key={r.id}><FileText size={18}/><div><strong>{r.title}</strong><small>{r.category}{r.academic_year ? ' · ' + r.academic_year : ''}{r.description ? ' · ' + r.description : ''}{r.source_url ? ' · External link' : ''}</small></div><button type="button" aria-label={(r.source_url ? 'Open ' : 'Download ') + r.title} onClick={() => download(r)}><ArrowDownToLine size={18}/></button>{r.uploaded_by === user.uid && <button type="button" aria-label={'Delete ' + r.title} onClick={() => remove(r)}><Trash2 size={16}/></button>}</div>) : <div className="academic-library-no-resources">No resources uploaded for this unit yet.</div>}</div>
@@ -441,6 +349,6 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
           </div>}
         </div>
       </article>)}</div>}
-    {!isRep && <p className="myclass-rep-note">All units remain visible even before resources are uploaded. Switch to Explore all courses & years to browse the wider university catalogue and resources from previous student generations.</p>}
+    {!isRep && <p className="myclass-rep-note">This library is limited to your course. Browse other academic years and semesters using the filters above; your current year and semester are selected by default.</p>}
   </div>
 }
