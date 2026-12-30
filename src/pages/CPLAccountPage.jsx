@@ -25,7 +25,7 @@ export default function CPLAccountPage() {
     return onAuthStateChanged(auth, setUser)
   }, [])
 
-  const saveAccountType = value => { setAccountType(value); try { localStorage.setItem('cpl_account_type', value) } catch {} }
+  const saveAccountType = value => { setAccountType(value); setMode(value === 'player' ? 'signup' : 'signin'); try { localStorage.setItem('cpl_account_type', value) } catch {} }
 
   const authenticate = async event => {
     event.preventDefault()
@@ -97,7 +97,7 @@ export default function CPLAccountPage() {
       </section>
       <section className="myclass-empty myclass-auth-entry cpl-account-card">
         <img className="cpl-account-card-logo" src={`${import.meta.env.BASE_URL}chukalogo.png`} alt="Chuka University crest"/>
-        {user ? <>
+        {user && accountType ? <>
           <span className="myclass-eyebrow">CPL ACCOUNT</span>
           <h2>Welcome back.</h2>
           <p>{user.email || 'You are signed in.'}</p>
