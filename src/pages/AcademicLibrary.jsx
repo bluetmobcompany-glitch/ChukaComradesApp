@@ -245,6 +245,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <label className="myclass-file-field">Choose file<input required type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={e => setFile(e.target.files?.[0] || null)}/><small>{file ? file.name : 'PDF, Word, PowerPoint, Excel or image · Max 20 MB'}</small></label>
       <div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={uploading}>{uploading ? 'Publishing…' : 'Publish resource'}</button><button className="myclass-secondary-btn" type="button" onClick={() => setUploadOpen(false)}>Cancel</button></div>
     </form>}
+    {!selectedUnit && <>
     <form className="academic-library-search" onSubmit={e => { e.preventDefault(); setApplied({ ...filters }) }}>
       <label className="academic-library-query"><Search size={18}/><input value={filters.search} onChange={e => setFilters(v => ({ ...v, search: e.target.value }))} placeholder="Search your unit code or unit name…"/></label>
       <div className="academic-library-search-actions"><button className="myclass-primary-btn">Search unit</button><button className="myclass-secondary-btn" type="button" onClick={() => { setFilters(EMPTY); setApplied(EMPTY) }}>Clear</button></div>
@@ -301,6 +302,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       </div>}
       {!discoveryLoading && discoveryNotice && discoveryItems.length === 0 && <p className="academic-library-discovery-empty">No results found. Try a shorter topic or a unit code.</p>}
     </section>
+    </>}
     {selectedUnit ? (() => {
       const unit = groups.find(item => unitKey(item) === selectedUnit) || catalogueUnits.find(item => unitKey(item) === selectedUnit)
       if (!unit) return <div className="myclass-empty"><h3>Unit not found</h3><button type="button" className="myclass-secondary-btn" onClick={() => setSelectedUnit(null)}>Back to units</button></div>
