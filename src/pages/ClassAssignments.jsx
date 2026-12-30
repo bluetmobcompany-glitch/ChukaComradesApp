@@ -3,7 +3,7 @@ import { ClipboardList, Plus, Pencil, Trash2, CalendarClock } from 'lucide-react
 
 const blank={id:'',unit_id:'',title:'',description:'',due_at:'',attachment_url:'',attachment_path:'',attachment_name:''}
 const STATUSES=['Not started','In progress','Submitted']
-export default function ClassAssignments({supabase,user,profile,scope,units,isRep,onChanged}){
+export default function ClassAssignments({supabase,user,profile,scope,units,isRep,onChanged,onItemsLoaded}){
  const [items,setItems]=useState([]),[progress,setProgress]=useState({})
  const [form,setForm]=useState(blank),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[file,setFile]=useState(null)
  async function load(){
@@ -13,6 +13,7 @@ export default function ClassAssignments({supabase,user,profile,scope,units,isRe
   ])
   if(a.error||t.error)setMessage(a.error?.message||t.error?.message||'Could not load assignments.')
   setItems(a.data||[])
+  onItemsLoaded?.((a.data||[]).length)
   setProgress(Object.fromEntries((t.data||[]).map(x=>[x.assignment_id,x])))
  }
  useEffect(()=>{load()},[scope.faculty,scope.course,scope.year_of_study,scope.semester])
