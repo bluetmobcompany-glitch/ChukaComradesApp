@@ -188,7 +188,7 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
         {data.units.length ? <div className="myclass-unit-shortlist">{data.units.map(unit=><a key={unit.id} href="#/my-class/library" onClick={()=>setSelectedUnit(unit.id)}><span><strong>{unit.unit_code}</strong><small>{unit.unit_name}</small></span><ChevronRight size={17}/></a>)}</div> : <div className="myclass-panel-empty">Your registered class units will appear here.</div>}
         <a className="myclass-library-link" href="#/my-class/library">Open class library <ChevronRight size={16}/></a>
       </aside>
-      <ClassAssignments supabase={supabase} user={user} profile={profile} scope={scope} units={data.units} isRep={Boolean(data.representative)} onChanged={loadClass} onItemsLoaded={setAssignmentCount} />
+      <ClassAssignments supabase={supabase} user={user} profile={profile} scope={scope} units={data.units} isRep={false} onChanged={loadClass} onItemsLoaded={setAssignmentCount} />
     </div>}
   </section>
 }
