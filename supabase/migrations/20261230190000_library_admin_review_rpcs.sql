@@ -13,7 +13,7 @@ as $$
 declare
   result jsonb;
 begin
-  if current_setting('request.jwt.claim.role', true) <> 'service_role' then
+  if coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role')) <> 'service_role' then
     raise exception 'service role required' using errcode = '42501';
   end if;
   if p_status not in ('pending','in_review','approved','rejected','changes_requested','all')
@@ -63,7 +63,7 @@ as $$
 declare
   result jsonb;
 begin
-  if current_setting('request.jwt.claim.role', true) <> 'service_role' then
+  if coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role')) <> 'service_role' then
     raise exception 'service role required' using errcode = '42501';
   end if;
   if p_review_status not in ('in_review','approved','rejected','changes_requested')
