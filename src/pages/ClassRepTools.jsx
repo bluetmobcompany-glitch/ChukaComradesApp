@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ClassRepStudentGroups from './ClassRepStudentGroups'
+import ClassAssignments from './ClassAssignments'
 import { CalendarPlus, Megaphone, Pencil, Plus, Trash2, BookOpen, ClipboardList } from 'lucide-react'
 
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
@@ -104,6 +105,7 @@ export default function ClassRepTools({ supabase, user, scope, units, onChanged 
       <button className={tab==='units'?'active':''} onClick={()=>setTab('units')}>Units</button>
       <button className={tab==='announcements'?'active':''} onClick={()=>setTab('announcements')}>Announcements</button>
       <button className={tab==='students'?'active':''} onClick={()=>setTab('students')}>Students &amp; Groups</button>
+      <button className={tab==='assignments'?'active':''} onClick={()=>setTab('assignments')}>Assignments</button>
     </div>
     {message&&<p className="myclass-notice" role="status">{message}</p>}
     {tab==='timetable'&&<>
@@ -141,6 +143,7 @@ export default function ClassRepTools({ supabase, user, scope, units, onChanged 
       {units.map(x=><div className="myclass-manage-row" key={x.id}><span>{x.unit_code}</span><strong>{x.unit_name}</strong><div><button onClick={()=>editUnit(x)} aria-label="Edit unit"><Pencil size={15}/></button><button onClick={()=>remove('class_units',x.id)} aria-label="Delete unit"><Trash2 size={15}/></button></div></div>)}
     </>}
     {tab==='students'&&<ClassRepStudentGroups supabase={supabase} user={user} scope={scope} />}
+    {tab==='assignments'&&<ClassAssignments supabase={supabase} user={user} scope={scope} units={units} isRep={true} managementOnly onChanged={onChanged} />}
     {tab==='announcements'&&<>
       <button className="myclass-primary-btn" onClick={()=>{setAnnouncementForm(blankAnnouncement);setAnnouncementFile(null);setShowAnnouncement(v=>!v)}}><Megaphone size={16}/> Add announcement</button>
       {showAnnouncement&&<form className="myclass-upload-form" onSubmit={saveAnnouncement}><label>Title<input value={announcementForm.title} onChange={e=>setAnnouncementForm(v=>({...v,title:e.target.value}))} required maxLength={140}/></label><label className="myclass-full-field">Message<textarea value={announcementForm.body} onChange={e=>setAnnouncementForm(v=>({...v,body:e.target.value}))} rows={4} required/></label><label className="myclass-full-field">Attachment (optional)<input type="file" onChange={e=>setAnnouncementFile(e.target.files?.[0]||null)}/><small>{announcementFile?.name||announcementForm.attachment_name||'Attach notes, PDF, Word or other class files · Max 20 MB'}</small></label><label><span><input type="checkbox" checked={announcementForm.pinned} onChange={e=>setAnnouncementForm(v=>({...v,pinned:e.target.checked}))}/> Pin announcement</span></label><div className="myclass-form-actions"><button className="myclass-primary-btn" disabled={busy}>{announcementForm.id?'Update announcement':'Publish announcement'}</button><button type="button" className="myclass-secondary-btn" onClick={()=>setShowAnnouncement(false)}>Cancel</button></div></form>}
