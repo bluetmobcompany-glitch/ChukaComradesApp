@@ -29,6 +29,8 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [selectedUnit, setSelectedUnit] = useState('all')
+  const [showAllUnits, setShowAllUnits] = useState(false)
+  const [assignmentCount, setAssignmentCount] = useState(0)
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [uploadOpen, setUploadOpen] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -162,13 +164,14 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     {error && <div className="myclass-alert" role="alert">{error}</div>}
     {notice && <div className="myclass-notice" role="status">{notice}</div>}
     {loading ? <div className="myclass-loading">Loading your class…</div> : view === 'library' ? <AcademicLibrary supabase={supabase} user={user} profile={profile} units={data.units} isRep={Boolean(data.representative)} /> : <div className="myclass-home-grid">
+      <ClassNotifications supabase={supabase} user={user} scope={scope} timetable={data.timetable} assessments={data.assessments} units={data.units} />
       <section className="myclass-overview-stats" aria-label="Class overview">
-        <div className="myclass-overview-stat"><span>Class units</span><strong>{data.units.length}</strong><small>Units this semester</small></div>
-        <div className="myclass-overview-stat"><span>Assessments</span><strong>{data.assessments.length}</strong><small>Published exams &amp; CATs</small></div>
+        <button type="button" className="myclass-overview-stat myclass-overview-stat-button" aria-expanded={showAllUnits} onClick={() => setShowAllUnits(value => !value)}><span>Class units</span><strong>{data.units.length}</strong><small>{showAllUnits ? 'Hide class units' : 'Click to view all units'}</small></button>
+        <div className="myclass-overview-stat"><span>Assignments, CATs &amp; Exams</span><strong>{assignmentCount + data.assessments.length}</strong><small>All published academic work</small></div>
         <div className="myclass-overview-stat"><span>Timetable</span><strong>{data.timetable.length}</strong><small>Scheduled sessions</small></div>
         <div className="myclass-overview-stat"><span>Announcements</span><strong>{data.announcements.length}</strong><small>Class updates</small></div>
       </section>
-      <ClassNotifications supabase={supabase} user={user} scope={scope} timetable={data.timetable} assessments={data.assessments} units={data.units} />
+      {showAllUnits && <section className="myclass-units-expanded" aria-label="All class units"><div className="myclass-units-expanded-heading"><strong>All class units</strong><span>{data.units.length} units this semester</span></div>{data.units.length ? <div className="myclass-units-expanded-list">{data.units.map(unit => <a key={unit.id} href="#/my-class/library" onClick={() => setSelectedUnit(unit.id)}><span><strong>{unit.unit_code}</strong><small>{unit.unit_name}</small></span><ChevronRight size={17}/></a>)}</div> : <p className="myclass-panel-empty">Your class representative has not added the units yet.</p>}<a className="myclass-library-link" href="#/my-class/library">Open class library <ChevronRight size={16}/></a></section>}
       {data.representative && <ClassRepTools supabase={supabase} user={user} scope={scope} units={data.units} onChanged={loadClass} />}
       <div className="myclass-main-column">
         <section className="myclass-panel"><div className="myclass-panel-heading"><div><CalendarDays size={19}/><h2>Exams &amp; CAT timetable</h2></div><span>{data.assessments.length} assessments</span></div>
@@ -185,7 +188,7 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
         {data.units.length ? <div className="myclass-unit-shortlist">{data.units.map(unit=><a key={unit.id} href="#/my-class/library" onClick={()=>setSelectedUnit(unit.id)}><span><strong>{unit.unit_code}</strong><small>{unit.unit_name}</small></span><ChevronRight size={17}/></a>)}</div> : <div className="myclass-panel-empty">Your registered class units will appear here.</div>}
         <a className="myclass-library-link" href="#/my-class/library">Open class library <ChevronRight size={16}/></a>
       </aside>
-      <ClassAssignments supabase={supabase} user={user} profile={profile} scope={scope} units={data.units} isRep={Boolean(data.representative)} onChanged={loadClass} />
+      <ClassAssignments supabase={supabase} user={user} profile={profile} scope={scope} units={data.units} isRep={Boolean(data.representative)} onChanged={loadClass} onItemsLoaded={setAssignmentCount} />
     </div>}
   </section>
 }
