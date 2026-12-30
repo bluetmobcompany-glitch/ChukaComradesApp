@@ -15,7 +15,7 @@ CHUKA_LIBRARY_HOST = "library.chuka.ac.ke"
 CHUKA_REPOSITORY = "https://repository.chuka.ac.ke"
 CHUKA_REPOSITORY_HOST = "repository.chuka.ac.ke"
 CHUKA_DSPACE_API = f"{CHUKA_REPOSITORY}/server/api"
-UNIT_CODE = re.compile(r"\\b([A-Z]{3,5})[ _-]?(\\d{3,5})\\b")
+UNIT_CODE = re.compile(r"\b([A-Z]{3,5})[ _-]?(\d{3,5})\b")
 USER_AGENT = "ChukaComradesAcademicLibrary/1.0 (+https://chuka-comrades-app.vercel.app)"
 
 
@@ -236,14 +236,14 @@ def discover_units(prefix: str = "", limit: int = 100) -> list[dict[str, Any]]:
     """Infer candidate unit codes from DSpace results or indexed repository titles."""
     rows = _repository_items(prefix, exams=True, limit=min(limit * 3, 150))
     counts: dict[str, dict[str, Any]] = {}
-    normalized_prefix = re.sub(r"\\s+", "", prefix).upper()
+    normalized_prefix = re.sub(r"\s+", "", prefix).upper()
     for row in rows:
         codes = row.get("unit_codes") or [
             f"{letters} {number}"
             for letters, number in UNIT_CODE.findall(str(row.get("title") or "").upper())
         ]
         for code in codes:
-            normalized = re.sub(r"\\s+", "", code).upper()
+            normalized = re.sub(r"\s+", "", code).upper()
             if normalized_prefix and not normalized.startswith(normalized_prefix):
                 continue
             entry = counts.setdefault(normalized, {
