@@ -22,7 +22,7 @@ create table if not exists public.academic_library_saved_links (
 
 create unique index if not exists academic_library_saved_links_scope_url_uidx
   on public.academic_library_saved_links
-  (faculty, course, year_of_study, semester, unit_code, lower(source_url));
+  (faculty, course, year_of_study, semester, unit_code, source_url);
 
 create index if not exists academic_library_saved_links_scope_created_idx
   on public.academic_library_saved_links
