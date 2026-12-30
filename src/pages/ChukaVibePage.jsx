@@ -16,7 +16,7 @@ const KENYAN_COMMUNITIES = [
   'Somali', 'Suba', 'Swahili', 'Taita', 'Taveta', 'Teso (Iteso)',
   'Tharaka', 'Turkana', 'Waata', 'Walwana (Wamakotee)',
   'Yaaku (Mukogodo)', 'Kenyan Arab', 'Kenyan Asian',
-  'Kenyan European', 'Other / not listed'
+  'Kenyan European', 'Konso', 'Elmolo', 'Rundi', 'Washirazi', 'Wapemba', 'Tswaka', 'Vumba', 'Ndebele', 'Pare', 'Other / not listed'
 ]
 const COMMUNITY_SUBGROUPS = [
   'Abakayo', 'Abanyala', 'Abanyole', 'Abatsotso', 'Bukusu', 'Idakho',
@@ -236,7 +236,7 @@ function ChukaVibePage({ user, profile, supabase }) {
             </form>
           </section>}
           {tab === 'inbox' && <section className="vibe-inbox-empty"><span className="vibe-empty-icon"><MessageCircle size={28}/></span><span className="vibe-kicker">YOUR CONVERSATIONS</span><h1>Inbox</h1><p>Private messages and crew conversations belong here. The current repository has a Chat navigation link, but no working chat page or messaging tables yet. We’ll build this without mixing private messages into the public Vibe feed.</p></section>}
-          {tab === 'profile' && <div className="vibe-profile-head"><span className="vibe-avatar">{(profile?.full_name || user?.displayName || 'C').charAt(0).toUpperCase()}</span><div><span className="vibe-kicker">YOUR CREATOR SPACE</span><h1>{profile?.full_name || user?.displayName || 'Chuka student'}</h1><p>{visiblePosts.length} posts on Chuka Vibe</p></div></div>}
+          {tab === 'profile' && <div className="vibe-profile-head"><span className="vibe-avatar">{(profile?.full_name || user?.displayName || 'C').charAt(0).toUpperCase()}</span><div><span className="vibe-kicker">YOUR CREATOR SPACE</span><h1>{profile?.full_name || user?.displayName || 'Chuka student'}</h1><p>{visiblePosts.length} posts on Chuka Vibe</p><button type="button" className="vibe-community-edit" onClick={() => setCommunitySetupOpen(true)}>Edit community preference</button></div></div>}
           {tab === 'vibe' && <div className="vibe-feed-head"><div><span className="vibe-kicker">THE CAMPUS FEED</span><h1>Chuka Vibe</h1><p>See what your campus is talking about.</p></div><button type="button" onClick={() => setTab('create')}><Plus size={17}/> Create</button></div>}
           {notice && <p className="vibe-notice" role="status">{notice}</p>}
           {tab !== 'create' && tab !== 'inbox' && <div className="vibe-post-list">
