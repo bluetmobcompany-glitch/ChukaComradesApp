@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { createUserWithEmailAndPassword, GoogleAuthProvider, onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth'
 import { ArrowLeft, Eye, EyeOff, LockKeyhole, LogOut, Trophy, Users, UserRound } from 'lucide-react'
 import { auth, firebaseReady } from '../lib/firebase.js'
@@ -66,7 +67,7 @@ export default function CPLAccountPage() {
     finally { setBusy(false) }
   }
 
-  return <div className="cpl-account-page">
+  return createPortal(<div className="cpl-account-page">
     <header className="cpl-account-header">
       <a href="#/cpl/public"><ArrowLeft size={17}/> CPL Public Page</a>
       <a className="cpl-account-brand" href="#/cpl/public"><img src={`${import.meta.env.BASE_URL}chukalogo.png`} alt="Chuka University crest"/><span><b>CHUKA PREMIER LEAGUE</b><small>MY ACCOUNT</small></span></a>
@@ -109,5 +110,5 @@ export default function CPLAccountPage() {
       </section>
     </main>
     <footer><LockKeyhole size={14}/> CPL profiles and permissions are managed separately from Chuka student profiles.</footer>
-  </div>
+  </div>, document.body)
 }
