@@ -363,7 +363,7 @@ function ChukaVibePage({ user, profile, supabase }) {
               </div>
               {childReplies.length > 0 && <div className="vibe-facebook-replies">{childReplies.map(reply => <div className="vibe-facebook-reply" key={reply.id}><strong>@{reply.author_name || 'chuka_student'}</strong><span>{reply.caption || 'Shared media'}</span><time>{new Date(reply.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div>)}</div>}
             </article>
-          })
+          })}
           <div ref={bottomRef}/>
         </div>}
         {tab === 'vibe' && <form className="vibe-chat-composer" onSubmit={publishPost}><button type="button" className="vibe-attach-button" onClick={() => document.getElementById('vibe-chat-file')?.click()} aria-label="Attach photo or video"><ImagePlus size={20}/></button><input ref={composerRef} value={caption} onChange={e => setCaption(e.target.value)} placeholder={replyTo ? `Replying to @${replyTo.author_name}…` : 'Message the whole campus…'} aria-label="Public chat message"/><input id="vibe-chat-file" className="vibe-hidden-file" type="file" accept="image/*,video/*" onChange={e => setFile(e.target.files?.[0] || null)}/>{file && <span className="vibe-file-chip">{file.name}<button type="button" onClick={() => setFile(null)} aria-label="Remove attachment"><X size={13}/></button></span>}<button className="vibe-send-button" type="submit" disabled={posting || (!caption.trim() && !file)} aria-label="Send message">{posting ? '…' : <Send size={18}/>}</button></form>}
