@@ -14,7 +14,7 @@
 - **Private messaging:** Keep private conversations and crews separate from public posts. They are not part of the public feed MVP.
 - **No fabricated content:** Empty, loading and error states must be honest. Never seed fake student posts in production.
 
-“Everyone” means all eligible Chuka Comrades student accounts can discover the same campus community. It does not mean anonymous internet visitors should automatically have access to student-only content.
+**Visibility decision: public.** Anyone on the internet may view public Chuka Vibe posts without signing in. Only authenticated, eligible Chuka student accounts may create posts or interact (like, comment, follow, save). Public viewing must not expose private account data, student portal information, private messages, saved posts, reports or notifications.
 
 ## 2. Product goals
 
@@ -55,7 +55,7 @@ Instagram-inspired feed cards, not full-screen swipe-only videos.
 - Create shortcut.
 
 **Feed**
-- One shared campus feed for all eligible students.
+- One shared, publicly viewable campus feed.
 - Initial ordering: newest first, with pagination/infinite loading.
 - A post card contains creator avatar, display name, timestamp, optional campus context, content, and actions.
 - Photo posts support a single image initially; multi-photo carousel support can follow without changing the post concept.
@@ -202,12 +202,12 @@ Recommended constraints and indexes:
 
 ## 8. Media storage and security
 
-The existing migration configures the `chuka-vibe` bucket as public and uses public URLs. That is not the target security posture for a student-only feed.
+The existing migration configures the `chuka-vibe` bucket as public and uses public URLs. Public viewing is now an explicit product decision, so public media delivery may be retained for published posts. However, uploads and mutations must remain authenticated and owner-scoped. Never place private media in this public bucket. If private media is introduced later, store it separately in a private bucket and use signed access.
 
 Before broad release:
 1. Inspect the live bucket and existing media paths before changing anything.
 2. Plan a safe transition to a private bucket or private access model; do not break already published posts.
-3. Use authenticated reads/signed URLs for media if student-only access is required.
+3. Use public reads only for media explicitly attached to published public posts. Keep upload, update and delete operations authenticated and owner-scoped.
 4. Restrict uploads to the owner's UID folder.
 5. Enforce allowed MIME types and file-size limits in Storage and client validation.
 6. Prevent users from updating/deleting another student's files.
@@ -215,10 +215,12 @@ Before broad release:
 8. Do not expose service-role credentials in the browser.
 
 RLS:
-- Only signed-in eligible Chuka accounts can read student feed data.
+- Public, published posts and their approved public media can be read without signing in.
+- Only signed-in eligible Chuka accounts can create posts or interact (like, comment, follow).
 - A user can insert/update/delete only their own posts.
 - Likes, comments, follows, saves and notifications enforce ownership.
-- Saved posts and personal notification data are private to their owner.
+- Saved posts and personal notification data are private to their owner; never expose them through public feed queries.
+- Public profile fields must be explicitly allow-listed; do not expose student IDs, email addresses, phone numbers, portal/finance/academic records or other private profile fields.
 - Reports are not publicly readable.
 - Blocked users should not be able to interact with the blocker; define visibility behavior consistently.
 - Hidden, deleted or under-review content must not appear in normal feeds.
@@ -296,12 +298,13 @@ Before public rollout:
 ## 12. Acceptance criteria
 
 - `#/chat` continues to open Chuka Vibe.
-- All eligible Chuka students see the same campus-wide feed.
+- Anyone can view the same published campus-wide feed without signing in; only eligible Chuka students can publish and interact.
 - A signed-in student can publish video, photo and text posts.
 - Posts persist across devices and sessions.
 - Likes, comments, follows and saves persist across devices and sessions.
 - A student cannot edit/delete another student's post.
-- A signed-out visitor cannot publish or access private student-only content.
+- A signed-out visitor can view published public posts and approved public profile fields, but cannot publish or interact.
+- A signed-out visitor cannot access private profile data, saved posts, notifications, reports, messages or student portal information.
 - Student media follows the intended access policy.
 - Deleted, hidden and reported content is handled consistently.
 - Feed pagination does not duplicate or skip posts under normal use.
