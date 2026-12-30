@@ -307,7 +307,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       const unit = groups.find(item => unitKey(item) === selectedUnit) || catalogueUnits.find(item => unitKey(item) === selectedUnit)
       if (!unit) return <div className="myclass-empty"><h3>Unit not found</h3><button type="button" className="myclass-secondary-btn" onClick={() => setSelectedUnit(null)}>Back to units</button></div>
       const unitResources = resources.filter(item => unitKey(item) === selectedUnit)
-      const tabResources = activeUnitTab === 'Notes' ? unitResources.filter(item => item.category === 'Notes') : activeUnitTab === 'CATs' ? unitResources.filter(item => item.category === 'CATs') : activeUnitTab === 'Examinations' ? unitResources.filter(item => ['Past papers', 'Examinations', 'Exam papers'].includes(item.category)) : []
+      const tabResources = activeUnitTab === 'Notes' ? unitResources.filter(item => ['Notes', 'Practicals'].includes(item.category)) : activeUnitTab === 'CATs' ? unitResources.filter(item => item.category === 'CATs') : activeUnitTab === 'Examinations' ? unitResources.filter(item => ['Past papers', 'Examinations', 'Exam papers'].includes(item.category)) : []
       const yearGroups = Object.entries(tabResources.reduce((acc, item) => { const year = item.academic_year || 'Academic year not specified'; (acc[year] ||= []).push(item); return acc }, {})).sort(([a], [b]) => b.localeCompare(a))
       const key = unitKey(unit)
       return <section className="academic-library-unit-page">
