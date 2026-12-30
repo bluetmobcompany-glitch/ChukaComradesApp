@@ -3,6 +3,7 @@ import ClassRepTools from './ClassRepTools'
 import ClassAssignments from './ClassAssignments'
 import ClassNotifications from './ClassNotifications'
 import AcademicLibrary from './AcademicLibrary'
+import WholeSchoolLibrary from './WholeSchoolLibrary'
 import { ArrowDownToLine, BookOpen, CalendarDays, ChevronRight, Clock3, FileText, GraduationCap, LibraryBig, Megaphone, Plus, UploadCloud, Pencil, Trash2 } from 'lucide-react'
 
 const RESOURCE_CATEGORIES = ['Notes', 'Past papers', 'CATs', 'Practicals']
@@ -159,11 +160,12 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     <div className="myclass-class-card"><div className="myclass-class-icon"><GraduationCap size={25}/></div><div><span>YOUR CLASS</span><h2>{profile.course}</h2><p>{profile.faculty} · Year {profile.year_of_study} · Semester {profile.semester}</p></div><div className="myclass-class-status">{data.representative ? 'Class representative' : 'Student member'}</div></div>
     <nav className="myclass-tabs" aria-label="My Class sections">
       <a className={view === 'home' ? 'is-active' : ''} href="#/my-class"><GraduationCap size={17}/> Home</a>
-      <a className={view === 'library' ? 'is-active' : ''} href="#/my-class/library"><LibraryBig size={17}/> Library</a>
+      <a className={view === 'library' ? 'is-active' : ''} href="#/my-class/library"><LibraryBig size={17}/> My Class Library</a>
+      <a className={view === 'whole-library' ? 'is-active' : ''} href="#/my-class/whole-library"><BookOpen size={17}/> Whole School Library</a>
     </nav>
     {error && <div className="myclass-alert" role="alert">{error}</div>}
     {notice && <div className="myclass-notice" role="status">{notice}</div>}
-    {loading ? <div className="myclass-loading">Loading your class…</div> : view === 'library' ? <AcademicLibrary supabase={supabase} user={user} profile={profile} units={data.units} isRep={Boolean(data.representative)} /> : <div className="myclass-home-grid">
+    {loading ? <div className="myclass-loading">Loading your class…</div> : view === 'library' ? <AcademicLibrary supabase={supabase} user={user} profile={profile} units={data.units} isRep={Boolean(data.representative)} /> : view === 'whole-library' ? <WholeSchoolLibrary supabase={supabase} /> : <div className="myclass-home-grid">
       <ClassNotifications supabase={supabase} user={user} scope={scope} timetable={data.timetable} assessments={data.assessments} units={data.units} />
       <ClassAssignments supabase={supabase} user={user} profile={profile} scope={scope} units={data.units} isRep={false} onChanged={loadClass} onItemsLoaded={setAssignmentCount} />
       <section className="myclass-overview-stats" aria-label="Class overview">
