@@ -45,3 +45,5 @@
 /* Keep the signed-in primary action consistent with the rounded Chuka Comrades buttons. */
 .cpl-account-card .myclass-auth-submit{display:flex;align-items:center;justify-content:center;border:1px solid #176b4b;border-radius:12px;background:#176b4b;color:#fff;font-family:inherit;font-size:14px;font-weight:750;box-shadow:0 5px 14px rgba(23,107,75,.16);cursor:pointer;}
 .cpl-account-card .myclass-auth-submit:hover:not(:disabled){background:#10583d;border-color:#10583d;}
+
+.cpl-account-role-label{display:flex;flex-direction:column;gap:8px;margin:16px 0 10px;text-align:left;color:#244b38;font-size:13px;font-weight:700}.cpl-account-role-select{width:100%;min-height:48px;padding:0 14px;border:1px solid #d4e2d8;border-radius:12px;background:#fff;color:#173b29;font:inherit;font-size:14px;outline-offset:2px}.cpl-account-role-help{font-size:12px;line-height:1.55;color:#64766b;margin:8px 0 16px}.cpl-account-player{align-items:flex-start}
