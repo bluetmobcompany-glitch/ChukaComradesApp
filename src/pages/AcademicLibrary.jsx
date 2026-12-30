@@ -38,6 +38,9 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   const [programmeCatalogue, setProgrammeCatalogue] = useState(CHUKA_PROGRAMMES)
   const [catalogueSource, setCatalogueSource] = useState('Local catalogue fallback')
   const [resources, setResources] = useState([])
+  const [savedLinks, setSavedLinks] = useState([])
+  const [savingDiscoveryKey, setSavingDiscoveryKey] = useState('')
+  const [selectedUnitByDiscovery, setSelectedUnitByDiscovery] = useState({})
   const [filters, setFilters] = useState(EMPTY)
   const [libraryMode, setLibraryMode] = useState('my-class')
   const [applied, setApplied] = useState(EMPTY)
@@ -68,19 +71,24 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     try {
       let unitQuery = supabase.from('class_units').select('*').order('course').order('year_of_study').order('semester').order('unit_code').limit(5000)
       let resourceQuery = supabase.from('academic_library_resources').select('*').order('created_at', { ascending: false }).limit(5000)
+      let savedLinkQuery = supabase.from('academic_library_saved_links').select('*').order('created_at', { ascending: false }).limit(5000)
       if (libraryMode === 'my-class') {
         unitQuery = unitQuery.eq('faculty', profile.faculty).eq('course', profile.course).eq('year_of_study', Number(profile.year_of_study)).eq('semester', Number(profile.semester))
         resourceQuery = resourceQuery.eq('faculty', profile.faculty).eq('course', profile.course).eq('year_of_study', Number(profile.year_of_study)).eq('semester', Number(profile.semester))
+        savedLinkQuery = savedLinkQuery.eq('faculty', profile.faculty).eq('course', profile.course).eq('year_of_study', Number(profile.year_of_study)).eq('semester', Number(profile.semester))
       }
-      const [unitResult, resourceResult, programmeResult] = await Promise.all([
+      const [unitResult, resourceResult, savedLinkResult, programmeResult] = await Promise.all([
         unitQuery,
         resourceQuery,
+        savedLinkQuery,
         pythonApi.academic.programmes({ limit: 1000 }).catch(() => null),
       ])
       if (unitResult.error) throw unitResult.error
       if (resourceResult.error) throw resourceResult.error
+      if (savedLinkResult.error && savedLinkResult.error.code !== '42P01') throw savedLinkResult.error
       setCatalogueUnits(unitResult.data || [])
-      setResources(resourceResult.data || [])
+      setResources([...(resourceResult.data || []), ...(savedLinkResult.data || []).map(item => ({ ...item, id: 'saved-' + item.id, is_saved_link: true, file_name: '', storage_path: null, uploaded_by: item.saved_by }))])
+      setSavedLinks(savedLinkResult.data || [])
       if (Array.isArray(programmeResult?.items) && programmeResult.items.length) {
         setProgrammeCatalogue(programmeResult.items)
         setCatalogueSource(programmeResult.source || 'Chuka University programme catalogue')
@@ -178,8 +186,33 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   }
 
   async function download(r) {
+    if (r.source_url) { window.open(r.source_url, '_blank', 'noopener,noreferrer'); return }
     const { data, error: err } = await supabase.storage.from('class-library').createSignedUrl(r.storage_path, 300, { download: r.file_name })
     if (err) setNotice(err.message); else window.open(data.signedUrl, '_blank', 'noopener,noreferrer')
+  }
+
+  async function saveDiscoveryItem(item, key) {
+    const selectedId = selectedUnitByDiscovery[key] || ''
+    const unit = catalogueUnits.find(candidate => candidate.id === selectedId) ||
+      catalogueUnits.find(candidate => (item.unit_codes || []).some(code => String(code).toUpperCase() === String(candidate.unit_code).toUpperCase())) ||
+      catalogueUnits.find(candidate => discoveryQuery.toUpperCase().includes(String(candidate.unit_code).toUpperCase()))
+    if (!unit) { setDiscoveryError('Choose the class unit this resource belongs to, then save it.'); return }
+    const sourceUrl = String(item.url || '').trim()
+    if (!sourceUrl.startsWith('https://')) { setDiscoveryError('Only secure HTTPS resource links can be saved.'); return }
+    setSavingDiscoveryKey(key); setDiscoveryError(''); setDiscoveryNotice('')
+    const category = discoveryType === 'papers' ? 'Past papers' : discoveryType === 'research' ? 'Research' : discoveryType === 'library' ? 'Notes' : 'Other'
+    const { error: saveError } = await supabase.from('academic_library_saved_links').upsert({
+      faculty: unit.faculty, course: unit.course, year_of_study: Number(unit.year_of_study), semester: Number(unit.semester),
+      unit_code: unit.unit_code, unit_name: unit.unit_name, category,
+      title: String(item.title || item.unit_code || 'Academic resource').slice(0, 500),
+      description: String(item.snippet || item.abstract || '').slice(0, 2000),
+      academic_year: String(item.academic_year || item.date || '').slice(0, 40),
+      source_url: sourceUrl, source_name: String(item.source || discoveryType).slice(0, 120), saved_by: user.uid,
+    }, { onConflict: 'faculty,course,year_of_study,semester,unit_code,source_url', ignoreDuplicates: true })
+    setSavingDiscoveryKey('')
+    if (saveError) { setDiscoveryError(saveError.message); return }
+    setDiscoveryNotice('Saved to the shared Academic Library for this unit.')
+    await load()
   }
 
   async function upload(e) {
@@ -210,6 +243,14 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   }
 
   async function remove(r) {
+    if (r.is_saved_link) {
+      const originalId = r.id.replace(/^saved-/, '')
+      if (r.uploaded_by !== user.uid || !window.confirm('Remove this saved link from the university library?')) return
+      const { error: linkError } = await supabase.from('academic_library_saved_links').delete().eq('id', originalId)
+      setNotice(linkError?.message || 'Saved link removed.')
+      if (!linkError) await load()
+      return
+    }
     if (r.uploaded_by !== user.uid || !window.confirm('Remove this resource from the university library?')) return
     const { error: storageErr } = await supabase.storage.from('class-library').remove([r.storage_path])
     if (storageErr) { setNotice(storageErr.message); return }
@@ -234,7 +275,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       else if (discoveryType === 'units') result = await pythonApi.discovery.chukaUnits(query, 50)
       else result = await pythonApi.discovery.webSearch(query, 10)
       setDiscoveryItems(Array.isArray(result?.items) ? result.items : [])
-      setDiscoveryNotice(result?.notice || 'Discovery results are references only. Review each source before adding it to the permanent Library.')
+      setDiscoveryNotice(result?.notice || 'Save useful source links to the shared Library and associate each one with a class unit. External files remain hosted by their original source.')
     } catch (err) {
       setDiscoveryError(err?.message || 'Could not search this source. Please try again.')
     } finally { setDiscoveryLoading(false) }
@@ -318,18 +359,30 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       {discoveryNotice && <p className="academic-library-discovery-notice">{discoveryNotice}</p>}
       {discoveryItems.length > 0 && <div className="academic-library-discovery-results" aria-live="polite">
         <strong>{discoveryItems.length} discovery result{discoveryItems.length === 1 ? '' : 's'}</strong>
-        {discoveryItems.map((item, index) => <article className="academic-library-discovery-result" key={item.uuid || item.url || item.unit_code || index}>
-          <div><strong>{item.title || item.unit_code || 'Untitled source'}</strong>
-            {item.unit_code && <small>{item.unit_code} · {item.paper_count || 0} repository title match(es)</small>}
-            {item.unit_codes?.length > 0 && <small>Unit codes: {item.unit_codes.join(', ')}</small>}
-            {item.authors && <small>{item.authors}</small>}
-            {item.snippet && <p>{item.snippet}</p>}
-            {item.abstract && <p>{item.abstract}</p>}
-            {item.title_examples?.length > 0 && <small>Title examples: {item.title_examples.join(' · ')}</small>}
-            <small>{item.date || item.modified_at || item.source || 'External discovery'} · Requires content review</small>
-          </div>
-          {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={'Open source: ' + (item.title || 'discovery result')}>Open source <span aria-hidden="true">↗</span></a>}
-        </article>)}
+        {discoveryItems.map((item, index) => {
+          const key = item.uuid || item.url || item.unit_code || String(index)
+          const matchedUnit = catalogueUnits.find(candidate => (item.unit_codes || []).some(code => String(code).toUpperCase() === String(candidate.unit_code).toUpperCase())) ||
+            catalogueUnits.find(candidate => discoveryQuery.toUpperCase().includes(String(candidate.unit_code).toUpperCase()))
+          return <article className="academic-library-discovery-result" key={key}>
+            <div><strong>{item.title || item.unit_code || 'Untitled source'}</strong>
+              {item.unit_code && <small>{item.unit_code} · {item.paper_count || 0} repository title match(es)</small>}
+              {item.unit_codes?.length > 0 && <small>Unit codes: {item.unit_codes.join(', ')}</small>}
+              {item.authors && <small>{item.authors}</small>}
+              {item.snippet && <p>{item.snippet}</p>}
+              {item.abstract && <p>{item.abstract}</p>}
+              {item.title_examples?.length > 0 && <small>Title examples: {item.title_examples.join(' · ')}</small>}
+              <small>{item.date || item.modified_at || item.source || 'External discovery'} · External source link</small>
+            </div>
+            <div className="academic-library-discovery-result-actions">
+              {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={'Open source: ' + (item.title || 'discovery result')}>Open source <span aria-hidden="true">↗</span></a>}
+              {item.url && <select aria-label="Choose unit for saved resource" value={selectedUnitByDiscovery[key] || matchedUnit?.id || ''} onChange={event => setSelectedUnitByDiscovery(current => ({ ...current, [key]: event.target.value }))}>
+                <option value="">Choose unit</option>
+                {catalogueUnits.map(unit => <option key={unit.id} value={unit.id}>{unit.unit_code} · {unit.unit_name}</option>)}
+              </select>}
+              {item.url && <button type="button" className="myclass-primary-btn" disabled={savingDiscoveryKey === key} onClick={() => saveDiscoveryItem(item, key)}>{savingDiscoveryKey === key ? 'Saving…' : 'Save to Library'}</button>}
+            </div>
+          </article>
+        })}
       </div>}
       {!discoveryLoading && discoveryNotice && discoveryItems.length === 0 && <p className="academic-library-discovery-empty">No results found. Try a shorter topic or a unit code.</p>}
     </section>
@@ -338,7 +391,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     {loading ? <div className="myclass-loading">Loading academic units and resources…</div> : !groups.length ? <div className="myclass-empty"><BookOpen size={30}/><h3>No units found in this scope</h3><p>{libraryMode === 'all' ? (selectedProgramme ? 'This programme is in the Chuka programme catalogue, but no matching units or learning resources have been added to the library yet.' : 'No matching course units have been added to the library yet. Try another programme or keyword.') : 'Your class units will appear here once they are added by your class representative.'}</p></div> :
       <div className="academic-library-groups">{groups.map(g => <article className="academic-library-group" key={unitKey(g)}>
         <div className="academic-library-group-head"><span>{g.unit_code}</span><div><strong>{g.unit_name}</strong><small>{g.course} · Year {g.year_of_study} · Semester {g.semester}</small><small>{g.faculty}{g.academic_year ? ' · ' + g.academic_year : ''}</small></div></div>
-        <div className="academic-library-items">{g.items.length ? g.items.map(r => <div className="academic-library-item" key={r.id}><FileText size={18}/><div><strong>{r.title}</strong><small>{r.category}{r.academic_year ? ' · ' + r.academic_year : ''}{r.description ? ' · ' + r.description : ''}</small></div><button type="button" aria-label={'Download ' + r.title} onClick={() => download(r)}><ArrowDownToLine size={18}/></button>{r.uploaded_by === user.uid && <button type="button" aria-label={'Delete ' + r.title} onClick={() => remove(r)}><Trash2 size={16}/></button>}</div>) : <div className="academic-library-no-resources">No resources uploaded for this unit yet.</div>}</div>
+        <div className="academic-library-items">{g.items.length ? g.items.map(r => <div className="academic-library-item" key={r.id}><FileText size={18}/><div><strong>{r.title}</strong><small>{r.category}{r.academic_year ? ' · ' + r.academic_year : ''}{r.description ? ' · ' + r.description : ''}{r.source_url ? ' · External link' : ''}</small></div><button type="button" aria-label={(r.source_url ? 'Open ' : 'Download ') + r.title} onClick={() => download(r)}><ArrowDownToLine size={18}/></button>{r.uploaded_by === user.uid && <button type="button" aria-label={'Delete ' + r.title} onClick={() => remove(r)}><Trash2 size={16}/></button>}</div>) : <div className="academic-library-no-resources">No resources uploaded for this unit yet.</div>}</div>
         <div className="academic-library-video-area">
           <button type="button" className="academic-library-video-toggle" aria-expanded={videoPanelUnit === unitKey(g)} onClick={() => setVideoPanelUnit(current => current === unitKey(g) ? '' : unitKey(g))}>
             <span><Youtube size={17}/> Find learning videos</span><ChevronDown size={17} className={videoPanelUnit === unitKey(g) ? 'is-open' : ''}/>
