@@ -89,7 +89,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     return [...map.values()].map(group => {
       const yearMatches = !applied.year || Number(group.year_of_study) === Number(applied.year)
       const semesterMatches = !applied.semester || Number(group.semester) === Number(applied.semester)
-      const unitText = [group.unit_code, group.unit_name, group.course, group.faculty].join(' ').toLowerCase()
+      const unitText = [group.unit_code, group.unit_name].join(' ').toLowerCase()
       const unitMatches = !term || unitText.includes(term)
       const matchingResources = group.items.filter(r => !applied.category || r.category === applied.category)
       return { ...group, items: matchingResources, unitMatches }
