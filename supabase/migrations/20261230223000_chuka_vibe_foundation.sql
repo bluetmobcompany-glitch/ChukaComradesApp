@@ -25,20 +25,20 @@ create policy chuka_vibe_posts_public_read on public.chuka_vibe_posts
   for select to anon, authenticated using (true);
 drop policy if exists chuka_vibe_posts_create_own on public.chuka_vibe_posts;
 create policy chuka_vibe_posts_create_own on public.chuka_vibe_posts
-  for insert to authenticated
+  for insert to anon, authenticated
   with check (author_id = (select auth.jwt() ->> 'sub'));
 drop policy if exists chuka_vibe_posts_update_own on public.chuka_vibe_posts;
 create policy chuka_vibe_posts_update_own on public.chuka_vibe_posts
-  for update to authenticated
+  for update to anon, authenticated
   using (author_id = (select auth.jwt() ->> 'sub'))
   with check (author_id = (select auth.jwt() ->> 'sub'));
 drop policy if exists chuka_vibe_posts_delete_own on public.chuka_vibe_posts;
 create policy chuka_vibe_posts_delete_own on public.chuka_vibe_posts
-  for delete to authenticated
+  for delete to anon, authenticated
   using (author_id = (select auth.jwt() ->> 'sub'));
 
 grant select on public.chuka_vibe_posts to anon, authenticated;
-grant insert, update, delete on public.chuka_vibe_posts to authenticated;
+grant insert, update, delete on public.chuka_vibe_posts to anon, authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('chuka-vibe', 'chuka-vibe', true, 104857600,
@@ -54,14 +54,14 @@ create policy chuka_vibe_media_public_read on storage.objects
   using (bucket_id = 'chuka-vibe');
 drop policy if exists chuka_vibe_media_insert_own on storage.objects;
 create policy chuka_vibe_media_insert_own on storage.objects
-  for insert to authenticated
+  for insert to anon, authenticated
   with check (
     bucket_id = 'chuka-vibe'
     and (storage.foldername(name))[1] = (select auth.jwt() ->> 'sub')
   );
 drop policy if exists chuka_vibe_media_delete_own on storage.objects;
 create policy chuka_vibe_media_delete_own on storage.objects
-  for delete to authenticated
+  for delete to anon, authenticated
   using (
     bucket_id = 'chuka-vibe'
     and (storage.foldername(name))[1] = (select auth.jwt() ->> 'sub')
