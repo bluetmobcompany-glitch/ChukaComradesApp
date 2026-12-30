@@ -85,7 +85,7 @@ export default function CPLAccountPage() {
           <span className="myclass-eyebrow">CPL ACCOUNT</span>
           <h2>Welcome back.</h2>
           <p>{user.email || 'You are signed in.'}</p>
-          {!user.emailVerified && <p className="myclass-auth-error" role="status">Your email is not verified yet. Check your inbox for the verification link.</p>}
+          {notice && <p className="myclass-auth-notice" role="status">{notice}</p>}{!user.emailVerified && !notice && <p className="myclass-auth-error" role="status">Your email is not verified yet. Check your inbox for the verification link.</p>}
           <button className="myclass-auth-submit" type="button" onClick={()=>location.hash='#/cpl/public'}>Continue to CPL</button>
           <button className="cpl-account-signout" type="button" onClick={()=>signOut(auth)}><LogOut size={15}/> Sign out</button>
         </> : <>
@@ -108,6 +108,6 @@ export default function CPLAccountPage() {
         <div className="cpl-account-player"><UserRound size={18}/><div><b>Are you registering as a player?</b><small>Player registration is managed separately in the CPL Player Portal.</small></div><a href="#/cpl/player">Open Player Portal →</a></div>
       </section>
     </main>
-    <footer><LockKeyhole size={14}/> CPL accounts are separate from Chuka University student accounts.</footer>
+    <footer><LockKeyhole size={14}/> CPL profiles and permissions are managed separately from Chuka student profiles.</footer>
   </div>
 }
