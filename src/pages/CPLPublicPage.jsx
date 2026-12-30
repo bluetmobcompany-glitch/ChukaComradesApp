@@ -8,6 +8,10 @@ const divisions = [
 ]
 
 export default function CPLPublicPage() {
+  // Public CPL landing page intentionally remains blank while the new experience is prepared.
+  return <main className="cpl-public" aria-label="Chuka Premier League" />
+
+  /*
   const [menuOpen,setMenuOpen]=useState(false)
   const [accountPrompt,setAccountPrompt]=useState('')
   const openAccount = mode => setAccountPrompt(mode)
