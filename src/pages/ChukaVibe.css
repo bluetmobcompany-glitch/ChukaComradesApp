@@ -82,3 +82,5 @@
 .vibe-username-input input{border:0!important;box-shadow:none!important;padding-left:0!important;background:transparent!important}
 @media(max-width:1050px){.vibe-whatsapp .vibe-content{grid-template-columns:150px minmax(0,760px);gap:16px}}
 @media(max-width:700px){.vibe-whatsapp .vibe-content{padding:0 0 12px}.vibe-whatsapp .vibe-mobile-nav{position:static;overflow-x:auto;justify-content:flex-start}.vibe-whatsapp .vibe-mobile-nav button{min-width:65px}.vibe-whatsapp .vibe-chat-heading{border-radius:0;padding:13px 14px}.vibe-whatsapp .vibe-chat-list{height:calc(100dvh - 250px);min-height:300px;padding:14px 9px}.vibe-chat-message{max-width:94%}.vibe-chat-composer{border-radius:0;padding:8px 9px}.vibe-whatsapp .vibe-main{display:flex;flex-direction:column}.vibe-whatsapp .vibe-right-rail{display:none}}
+
+.vibe-reply-quote{margin:0 0 7px;padding:7px 9px;border-left:3px solid #25d366;border-radius:5px;background:rgba(0,0,0,.16);color:#b9d9ca;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
