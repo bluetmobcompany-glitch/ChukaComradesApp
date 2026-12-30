@@ -92,3 +92,34 @@
 .academic-library-discovery-result-actions select{max-width:220px;min-height:34px;padding:6px 9px;border:1px solid var(--border,#dbe2ea);border-radius:8px;background:var(--surface,#fff);color:inherit;font-size:11px}
 .academic-library-discovery-result-actions .myclass-primary-btn{justify-content:center;min-height:34px;padding:7px 10px;font-size:11px}
 @media(max-width:640px){.academic-library-discovery-result{display:grid;grid-template-columns:1fr}.academic-library-discovery-result-actions{width:100%;min-width:0}.academic-library-discovery-result-actions select{max-width:none;width:100%}.academic-library-discovery-result-actions .myclass-primary-btn{width:100%}}
+
+
+/* Dedicated unit pages */
+.academic-library-unit-card{display:flex;align-items:center;gap:13px;width:100%;min-width:0;padding:16px;border:1px solid var(--border,#e5e7eb);border-radius:15px;background:var(--surface,#fff);color:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
+.academic-library-unit-card:hover{border-color:var(--accent,#6366f1);background:var(--surface-soft,#f8fafc);transform:translateY(-1px)}
+.academic-library-unit-card-code{flex:none;padding:9px 10px;border-radius:10px;background:var(--accent-soft,#eef2ff);font-size:12px;font-weight:850}
+.academic-library-unit-card-copy{display:grid;gap:4px;min-width:0;flex:1}
+.academic-library-unit-card-copy strong{font-size:14px;line-height:1.4}
+.academic-library-unit-card-copy small{font-size:11px;color:var(--muted,#718096)}
+.academic-library-unit-card-arrow{flex:none;font-size:11px;font-weight:800;color:var(--accent,#4f46e5)}
+.academic-library-unit-page{display:grid;gap:15px;min-width:0}
+.academic-library-back{justify-self:start;border:0;background:transparent;color:var(--accent,#4f46e5);font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:5px 0}
+.academic-library-unit-hero{display:flex;align-items:center;gap:14px;padding:19px;border:1px solid var(--border,#e5e7eb);border-radius:16px;background:var(--surface,#fff)}
+.academic-library-unit-code{flex:none;padding:12px;border-radius:12px;background:var(--accent-soft,#eef2ff);font-size:14px;font-weight:900}
+.academic-library-unit-hero>div{display:grid;gap:4px;min-width:0}
+.academic-library-unit-hero h2{margin:0;font-size:21px;line-height:1.3}
+.academic-library-unit-hero p,.academic-library-unit-hero small{margin:0;color:var(--muted,#718096);font-size:12px;line-height:1.5}
+.academic-library-unit-tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 8px;border-bottom:1px solid var(--border,#e5e7eb)}
+.academic-library-unit-tabs button{flex:none;padding:10px 14px;border:1px solid var(--border,#d8dee8);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.academic-library-unit-tabs button.is-active{background:var(--accent,#4f46e5);border-color:var(--accent,#4f46e5);color:#fff}
+.academic-library-unit-section{display:grid;gap:13px;padding:16px;border:1px solid var(--border,#e5e7eb);border-radius:15px;background:var(--surface,#fff);min-width:0}
+.academic-library-unit-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.academic-library-unit-section-heading>div{display:grid;gap:4px}
+.academic-library-unit-section-heading h3{margin:0;font-size:16px}
+.academic-library-unit-section-heading p{margin:0;color:var(--muted,#718096);font-size:12px;line-height:1.5}
+.academic-library-year-group{display:grid;gap:3px;padding:10px 12px;border:1px solid var(--border,#e5e7eb);border-radius:11px}
+.academic-library-year-group h4{margin:0;padding:3px 0 8px;font-size:13px}
+.academic-library-unit-empty{display:grid;justify-items:center;gap:7px;padding:30px 14px;text-align:center;color:var(--muted,#718096)}
+.academic-library-unit-empty strong{color:var(--text,#172033);font-size:14px}
+.academic-library-unit-empty p{margin:0;max-width:440px;font-size:12px;line-height:1.5}
+@media(max-width:560px){.academic-library-unit-card{gap:9px;padding:12px}.academic-library-unit-card-arrow{font-size:10px}.academic-library-unit-hero{align-items:flex-start;padding:14px}.academic-library-unit-hero h2{font-size:18px}.academic-library-unit-section{padding:12px}.academic-library-unit-section-heading{align-items:flex-start;flex-direction:column}}
