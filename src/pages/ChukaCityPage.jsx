@@ -15,10 +15,31 @@ const blocks = Array.from({length:8},(_,row)=>Array.from({length:8},(_,col)=>({r
 function ChukaCityPage({ user, profile }) {
   const [selected, setSelected] = useState('town')
   const [showMap, setShowMap] = useState(false)
+  const [showStory, setShowStory] = useState(false)
   const active = districts.find(item=>item.id===selected) || districts[1]
   const ActiveIcon = active.icon
   const displayName = profile?.full_name || user?.displayName || user?.email?.split('@')[0] || 'Student'
   const initials = useMemo(()=>displayName.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase() || 'S',[displayName])
+
+  if (showStory) return <main className="city-prologue">
+    <div className="city-prologue-top"><a className="city-back" href="#/my-class"><ArrowLeft size={18}/> <span>Exit to Chuka Comrades</span></a><span>CHUKA CITY · THE BEGINNING</span></div>
+    <article className="city-prologue-card">
+      <span className="city-prologue-kicker">THE STORY OF MABWEZ</span>
+      <h1>Thirty thousand shillings.<br/><em>One big expectation.</em></h1>
+      <p className="city-prologue-subtitle">A new town. A new chapter. A life he has to figure out.</p>
+      <div className="city-prologue-rule"><span>CHAPTER 01</span><i/></div>
+      <div className="city-prologue-copy">
+        <p>Mabwez comes from the interior of Kisii. Home is familiar: the people, the routines, and the family that has done its best to give him a chance at something bigger.</p>
+        <p>Now he has arrived in Chuka as a university student. His parents have brought him here, placed <strong>KSh 30,000</strong> in his hands, and sent him off with one message: <em>“Make us proud.”</em></p>
+        <p>To them, the money is a starting point. To Mabwez, it is everything he has to begin with. He must think about where to stay, what to eat, how to get around, how to settle into campus, make friends, keep up with school, and find opportunities.</p>
+        <p>There is no one to make every decision for him. Some choices will help him move forward. Others may cost him money, time, trust, or a chance he cannot easily get back.</p>
+        <p><strong>His journey is now in your hands.</strong> Help Mabwez make the KSh 30,000 count, find his place in Chuka, build relationships, face everyday student challenges, and work towards making his parents proud — without losing sight of the person he wants to become.</p>
+      </div>
+      <div className="city-prologue-callout"><span>YOUR STARTING POINT</span><strong>KSh 30,000</strong><small>That is all Mabwez has to begin his life in Chuka.</small></div>
+      <button className="city-prologue-start" type="button" onClick={()=>{setShowStory(false);setShowMap(true)}}>ENTER CHUKA CITY <span>→</span></button>
+      <p className="city-prologue-foot">Every decision shapes the journey. Make it count.</p>
+    </article>
+  </main>
 
   if (!showMap) return <main className="city-story-landing">
     <div className="city-story-shade" />
@@ -29,7 +50,7 @@ function ChukaCityPage({ user, profile }) {
       <p className="city-story-lead">A new community.</p>
       <p className="city-story-copy">I found myself in the middle of nowhere at first, and had to find my way out.<br className="city-story-desktop-break"/> Still, Chuka remains the best.</p>
       <img className="city-story-logo" src={`${import.meta.env.BASE_URL}chukalogo.png`} alt="Chuka University logo"/>
-      <button className="city-story-play" type="button" onClick={()=>setShowMap(true)}><span>PLAY</span><span className="city-story-play-icon">▶</span></button>
+      <button className="city-story-play" type="button" onClick={()=>setShowStory(true)}><span>PLAY</span><span className="city-story-play-icon">▶</span></button>
       <span className="city-story-footnote">YOUR CITY. YOUR STORY. YOUR COMMUNITY.</span>
     </div>
   </main>
@@ -41,10 +62,10 @@ function ChukaCityPage({ user, profile }) {
   return <section className="city-page">
     <header className="city-topbar">
       <a className="city-back" href="#/my-class" aria-label="Back to Chuka Comrades"><ArrowLeft size={18}/><span>Chuka Comrades</span></a>
-      <div className="city-title"><span className="city-live-dot"/><div><strong>CHUKA CITY</strong><small>CITY MAP · PREVIEW</small></div></div>
+      <div className="city-title"><span className="city-live-dot"/><div><strong>CHUKA CITY</strong><small>MABWEZ'S JOURNEY</small></div></div>
       <div className="city-user"><span className="city-avatar">{initials}</span><span><strong>{displayName}</strong><small>{user.email || 'Signed-in student'}</small></span></div>
     </header>
-    <div className="city-intro"><div><span className="city-kicker">EXPLORE CHUKA</span><h1>Discover Chuka City.</h1><p>Explore the city layout and select a place to see its details.</p></div><span className="city-preview-pill"><Compass size={15}/> CITY MAP PREVIEW</span></div>
+    <div className="city-intro"><div><span className="city-kicker">EXPLORE CHUKA</span><h1>Discover Chuka City.</h1><p>Mabwez has arrived with KSh 30,000 and a promise to fulfil. Explore the city where his story begins.</p></div><span className="city-preview-pill"><Compass size={15}/> THE JOURNEY BEGINS</span></div>
     <div className="city-workspace">
       <div className="city-map-panel">
         <div className="city-map-toolbar"><div><strong>CHUKA CITY · 001</strong><small>City overview</small></div><span><i/> MAP OVERVIEW</span></div>
@@ -71,7 +92,7 @@ function ChukaCityPage({ user, profile }) {
         <div className="city-panel-heading"><span>MAP LOCATIONS</span><strong>{districts.length} places</strong></div>
         <div className="city-location-list">{districts.map(item=>{const Icon=item.icon;return <button type="button" key={item.id} className={selected===item.id?'is-selected':''} onClick={()=>setSelected(item.id)}><span className="city-location-icon"><Icon size={18}/></span><span><strong>{item.name}</strong><small>{item.type}</small></span><span className="city-location-arrow">↗</span></button>})}</div>
         <div className="city-location-detail"><span className="city-detail-kicker">SELECTED LOCATION</span><div className="city-detail-icon"><ActiveIcon size={23}/></div><h2>{active.name}</h2><span>{active.type}</span><p>{active.note}</p><div className="city-coordinates"><MapPin size={14}/> MAP SECTOR {String(districts.indexOf(active)+1).padStart(2,'0')}</div></div>
-        <div className="city-map-note"><LocateFixed size={16}/><span>This is a map-only preview. Interactive gameplay features will be introduced separately.</span></div>
+        <div className="city-map-note"><LocateFixed size={16}/><span>Chuka City is the setting for Mabwez’s story. Explore the districts as the world of the game takes shape.</span></div>
       </aside>
     </div>
     <footer className="city-footer"><span>CHUKA CITY 001</span><span>WORLD BUILD · PHASE 1</span><span><UserRound size={13}/> {user.email}</span></footer>
