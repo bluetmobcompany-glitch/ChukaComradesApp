@@ -2245,3 +2245,5 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .myclass-units-expanded-list a small{overflow:hidden;color:#65756a;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
 .myclass-units-expanded-list a>svg{flex:0 0 auto;color:#7c9583}
 @media(max-width:520px){.myclass-units-expanded{padding:13px}.myclass-units-expanded-list{grid-template-columns:minmax(0,1fr)}}
+
+.myclass-notifications{grid-column:1/-1}
