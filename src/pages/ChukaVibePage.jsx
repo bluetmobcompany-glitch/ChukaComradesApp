@@ -5,6 +5,7 @@ import './ChukaVibe.css'
 const POST_TYPES = ['video', 'photo', 'text']
 
 function ChukaVibePage({ user, profile, supabase }) {
+  const [showLaunchScreen, setShowLaunchScreen] = useState(true)
   const [tab, setTab] = useState('vibe')
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
@@ -31,6 +32,11 @@ function ChukaVibePage({ user, profile, supabase }) {
   }, [supabase])
 
   useEffect(() => { loadPosts() }, [loadPosts])
+
+  useEffect(() => {
+    const launchTimer = window.setTimeout(() => setShowLaunchScreen(false), 1450)
+    return () => window.clearTimeout(launchTimer)
+  }, [])
 
   const visiblePosts = useMemo(() => {
     let result = posts
@@ -103,6 +109,10 @@ function ChukaVibePage({ user, profile, supabase }) {
 
   return (
     <section className="chuka-vibe">
+      {showLaunchScreen && <div className="vibe-launch-screen" role="status" aria-label="Opening Chuka Vibe">
+        <img className="vibe-launch-logo" src={`${import.meta.env.BASE_URL}chukavibe.jpeg`} alt="Chuka Vibe"/>
+        <div className="vibe-launch-footer"><span>from</span><strong>CHUKA COMRADES</strong></div>
+      </div>}
       <header className="vibe-header">
         <a className="vibe-wordmark" href="#/chat"><span className="vibe-mark"><Play size={16} fill="currentColor"/></span><span>CHUKA <b>VIBE</b></span></a>
         <span className="vibe-campus-tag">YOUR CAMPUS. YOUR PEOPLE.</span>
