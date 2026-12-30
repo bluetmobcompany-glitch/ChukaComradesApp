@@ -27,7 +27,7 @@
 .cpl-account-forgot{justify-self:end;border:0;background:none;color:#167452;font:inherit;font-size:12px;cursor:pointer}
 .cpl-account-switch{margin:18px 0 0!important;color:#64748b!important;font-size:12px!important}
 .cpl-account-switch button{padding:0;border:0;background:none;color:#167452;font:inherit;font-weight:800;cursor:pointer}
-.cpl-account-signout{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:13px;padding:11px;border:1px solid #dce8df;border-radius:10px;background:#fff;color:#31583c;font:700 12px inherit;cursor:pointer}
+.cpl-account-signout{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:13px;padding:11px;border:1px solid #dce8df;border-radius:10px;background:#fff;color:#31583c;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .cpl-account-player{display:grid;grid-template-columns:28px 1fr;gap:7px 10px;align-items:center;margin-top:24px;padding-top:19px;border-top:1px solid #edf1ed;color:#28744a}
 .cpl-account-player>svg{grid-row:span 2}.cpl-account-player b,.cpl-account-player small{display:block}.cpl-account-player b{color:#284c35;font-size:11px}.cpl-account-player small{margin-top:4px;color:#728078;font-size:10px;line-height:1.5}.cpl-account-player a{grid-column:2;color:#176b4b;font-size:11px;font-weight:800;text-decoration:none}
 .cpl-account-page>footer{display:flex;align-items:center;justify-content:center;gap:8px;padding:17px 20px;border-top:1px solid #e3eae3;color:#77877c;font-size:11px;text-align:center}
