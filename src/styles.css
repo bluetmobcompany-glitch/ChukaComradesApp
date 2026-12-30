@@ -2227,3 +2227,21 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
   .myclass-overview-stat small{font-size:8px}
   .myclass-class-status{margin-left:0}
 }
+
+
+/* My Class home dashboard improvements */
+.myclass-overview-stat-button{width:100%;border:1px solid #dcebe2;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.myclass-overview-stat-button:hover{border-color:#8fbea1;background:linear-gradient(145deg,#f5fbf6,#fff);transform:translateY(-1px)}
+.myclass-overview-stat-button:focus-visible{outline:3px solid #a8d6b7;outline-offset:2px}
+.myclass-units-expanded{grid-column:1/-1;padding:17px;border:1px solid #dcebe2;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(20,45,55,.035)}
+.myclass-units-expanded-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.myclass-units-expanded-heading strong{color:#213d30;font-size:13px}
+.myclass-units-expanded-heading span{color:#839188;font-size:10px}
+.myclass-units-expanded-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.myclass-units-expanded-list a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:12px;border:1px solid #edf2ee;border-radius:11px;background:#fbfdfb;color:inherit;text-decoration:none}
+.myclass-units-expanded-list a:hover{border-color:#b9d8c2;background:#f3faf5}
+.myclass-units-expanded-list a>span{display:grid;gap:4px;min-width:0}
+.myclass-units-expanded-list a strong{color:#236344;font-size:11px}
+.myclass-units-expanded-list a small{overflow:hidden;color:#65756a;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.myclass-units-expanded-list a>svg{flex:0 0 auto;color:#7c9583}
+@media(max-width:520px){.myclass-units-expanded{padding:13px}.myclass-units-expanded-list{grid-template-columns:minmax(0,1fr)}}
