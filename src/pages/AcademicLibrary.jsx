@@ -274,8 +274,16 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       else if (discoveryType === 'research') result = await pythonApi.discovery.chukaResearch(query, 30)
       else if (discoveryType === 'units') result = await pythonApi.discovery.chukaUnits(query, 50)
       else result = await pythonApi.discovery.webSearch(query, 10)
-      setDiscoveryItems(Array.isArray(result?.items) ? result.items : [])
-      setDiscoveryNotice(result?.notice || 'Save useful source links to the shared Library and associate each one with a class unit. External files remain hosted by their original source.')
+      const items = Array.isArray(result?.items) ? result.items : []
+      setDiscoveryItems(items)
+      const usedIndexedFallback = items.some(item => item.discovery_method === 'search_engine_index')
+      if (usedIndexedFallback) {
+        setDiscoveryNotice('Live Chuka source search was unavailable or had no matches, so these results came from search-engine indexes. They are unverified references: open each source to confirm it is available and relevant before saving.')
+      } else if (!items.length && discoveryType !== 'web') {
+        setDiscoveryNotice('No matching results were found in the live Chuka source or its indexed fallback. Try a shorter query or use Wider web search.')
+      } else {
+        setDiscoveryNotice(result?.notice || 'Save useful source links to the shared Library and associate each one with a class unit. External files remain hosted by their original source.')
+      }
     } catch (err) {
       setDiscoveryError(err?.message || 'Could not search this source. Please try again.')
     } finally { setDiscoveryLoading(false) }
