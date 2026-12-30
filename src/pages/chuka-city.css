@@ -38,3 +38,114 @@
 .city-story-footnote{margin-top:30px;color:#8a9b8f;font-size:9px;font-weight:900;letter-spacing:2px}
 @media(max-width:520px){.city-story-landing{padding:26px 16px}.city-story-content{padding:20px 8px}.city-story-content h1{letter-spacing:-1.8px;margin-top:23px}.city-story-copy{line-height:1.75}.city-story-logo{margin:28px auto 20px}.city-story-play{min-width:174px;min-height:54px}.city-story-desktop-break{display:none}}
 @media(prefers-reduced-motion:reduce){.city-story-play{transition:none}}
+
+
+/* Landing screen refinement: compact, balanced and touch-friendly on phones */
+.city-story-landing{
+  min-height:100svh;
+  min-height:100dvh;
+  overflow-x:clip;
+  overflow-y:auto;
+  padding:clamp(20px,4vh,42px) clamp(16px,4vw,32px);
+}
+.city-story-content{
+  width:min(100%,780px);
+  padding:clamp(18px,4vh,42px) clamp(10px,2vw,20px);
+}
+.city-story-back{
+  min-height:42px;
+  margin:0 0 clamp(20px,4vh,38px);
+  padding:0 14px;
+  border-radius:999px;
+  box-shadow:0 5px 18px #173a260c;
+}
+.city-story-eyebrow{font-size:clamp(9px,1.1vw,11px);letter-spacing:clamp(1.4px,.25vw,2.6px)}
+.city-story-content h1{
+  max-width:100%;
+  font-size:clamp(36px,7.2vw,76px);
+  line-height:1.06;
+  letter-spacing:clamp(-3.2px,-.35vw,-1px);
+  text-wrap:balance;
+}
+.city-story-lead{font-size:clamp(18px,2.7vw,27px)}
+.city-story-copy{max-width:560px;text-wrap:pretty}
+.city-story-logo{flex:none}
+.city-story-play{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(max-width:620px){
+  .city-story-landing{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(ellipse at 100% 0%,#d9ecdf 0%,transparent 44%),
+      radial-gradient(ellipse at 0% 100%,#dcece2 0%,transparent 42%),
+      linear-gradient(155deg,#f8fbf8 0%,#edf5ef 55%,#f8faf7 100%);
+  }
+  .city-story-landing:before{width:112vw;right:-65%;top:-25%;box-shadow:0 0 0 22px #dcebe044,0 0 0 48px #dcebe026}
+  .city-story-landing:after{width:90vw;left:-65%;bottom:-20%;box-shadow:0 0 0 22px #dcebe044,0 0 0 48px #dcebe026}
+  .city-story-shade{background:linear-gradient(180deg,#ffffff30,transparent 55%)}
+  .city-story-content{
+    width:min(100%,440px);
+    padding:clamp(12px,3vh,24px) 4px;
+  }
+  .city-story-back{
+    align-self:flex-start;
+    margin:0 0 clamp(22px,5vh,38px);
+    min-height:40px;
+    padding:0 13px;
+    font-size:11px;
+  }
+  .city-story-eyebrow{gap:7px;font-size:9px;letter-spacing:1.55px}
+  .city-story-eyebrow:before,.city-story-eyebrow:after{width:15px}
+  .city-story-content h1{
+    margin-top:clamp(18px,4vh,30px);
+    font-size:clamp(36px,10.2vw,52px);
+    line-height:1.08;
+    letter-spacing:-1.8px;
+  }
+  .city-story-lead{margin-top:13px;font-size:20px}
+  .city-story-copy{
+    max-width:350px;
+    margin-top:12px;
+    padding:0 5px;
+    font-size:13px;
+    line-height:1.7;
+  }
+  .city-story-logo{
+    width:clamp(62px,18vw,82px);
+    height:clamp(62px,18vw,82px);
+    margin:clamp(20px,4vh,30px) auto 17px;
+  }
+  .city-story-play{
+    width:min(100%,260px);
+    min-height:52px;
+    gap:14px;
+    font-size:12px;
+  }
+  .city-story-footnote{
+    margin-top:22px;
+    font-size:8px;
+    letter-spacing:1.45px;
+    line-height:1.5;
+  }
+}
+@media(max-width:380px){
+  .city-story-landing{padding-left:14px;padding-right:14px}
+  .city-story-back{margin-bottom:18px}
+  .city-story-content h1{font-size:clamp(33px,9.6vw,38px);letter-spacing:-1.3px}
+  .city-story-lead{font-size:18px}
+  .city-story-copy{font-size:12px;line-height:1.6}
+  .city-story-logo{width:60px;height:60px;margin:18px auto 14px}
+  .city-story-footnote{margin-top:17px}
+}
+@media(max-height:700px) and (max-width:620px){
+  .city-story-content{padding-top:8px;padding-bottom:8px}
+  .city-story-back{margin-bottom:15px}
+  .city-story-content h1{margin-top:16px;font-size:clamp(32px,8.8vw,44px)}
+  .city-story-lead{margin-top:9px}
+  .city-story-copy{margin-top:8px}
+  .city-story-logo{width:54px;height:54px;margin:13px auto 11px}
+  .city-story-play{min-height:48px}
+  .city-story-footnote{margin-top:14px}
+}
