@@ -176,3 +176,31 @@
   .city-story-logo{margin-top:22px;margin-bottom:16px}
   .city-story-footnote{margin-top:18px}
 }
+
+
+/* Mabwez story prologue shown after Play and before entering the city */
+.city-prologue{min-height:100svh;box-sizing:border-box;padding:clamp(16px,3vw,34px);background:radial-gradient(ellipse at 90% 0%,#dceee2 0%,transparent 38%),linear-gradient(145deg,#f7faf6,#eaf3ec 55%,#f8faf7);color:#173a26;font-family:'DM Sans',sans-serif}
+.city-prologue-top{width:min(100%,900px);margin:0 auto 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.city-prologue-top>span{font-size:9px;font-weight:900;letter-spacing:1.7px;color:#668274}
+.city-prologue-card{width:min(100%,760px);box-sizing:border-box;margin:0 auto;padding:clamp(24px,5vw,54px);border:1px solid #e0ebe2;border-radius:24px;background:#ffffffed;box-shadow:0 22px 70px #173a2610}
+.city-prologue-kicker{display:inline-flex;align-items:center;gap:9px;color:#16836c;font-size:10px;font-weight:900;letter-spacing:2px}
+.city-prologue-kicker:before{content:"";width:24px;height:2px;background:#16836c}
+.city-prologue-card h1{margin:18px 0 10px;color:#173a26;font:900 clamp(34px,6vw,58px)/1.08 'Manrope',sans-serif;letter-spacing:-2px}
+.city-prologue-card h1 em{font-style:normal;color:#16836c}
+.city-prologue-subtitle{margin:0;color:#718178;font-size:14px;line-height:1.6}
+.city-prologue-rule{display:flex;align-items:center;gap:14px;margin:30px 0 20px;color:#16836c;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.city-prologue-rule i{height:1px;flex:1;background:#dce9df}
+.city-prologue-copy{max-width:650px;color:#53685b;font-size:15px;line-height:1.9}
+.city-prologue-copy p{margin:0 0 16px}
+.city-prologue-copy strong{color:#244a34}
+.city-prologue-copy em{color:#244a34;font-weight:700}
+.city-prologue-callout{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 18px;margin:26px 0 22px;padding:19px 21px;border:1px solid #d6e9dc;border-radius:15px;background:linear-gradient(110deg,#f0f8f2,#f8fbf8)}
+.city-prologue-callout span{color:#638071;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.city-prologue-callout strong{grid-column:2;grid-row:1/3;color:#176b4b;font:900 clamp(24px,4vw,34px) 'Manrope',sans-serif}
+.city-prologue-callout small{color:#718178;font-size:11px;line-height:1.5}
+.city-prologue-start{display:flex;align-items:center;justify-content:center;gap:22px;width:100%;min-height:56px;padding:0 22px;border:0;border-radius:12px;background:linear-gradient(135deg,#176b4b,#16836c);color:#fff;cursor:pointer;font:900 12px 'Manrope',sans-serif;letter-spacing:1.6px;box-shadow:0 10px 24px #176b4b25;transition:transform .18s,filter .18s}
+.city-prologue-start:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.city-prologue-start:focus-visible{outline:3px solid #7bbd9a;outline-offset:4px}
+.city-prologue-start span{font-size:20px}
+.city-prologue-foot{margin:16px 0 0;text-align:center;color:#91a096;font-size:10px}
+@media(max-width:560px){.city-prologue{padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}.city-prologue-top{margin-bottom:13px}.city-prologue-top .city-back{width:auto;min-width:0;padding:0 11px}.city-prologue-top .city-back span{display:inline!important;font-size:10px}.city-prologue-top>span{font-size:8px;letter-spacing:1px}.city-prologue-card{padding:24px 19px;border-radius:18px}.city-prologue-card h1{font-size:clamp(32px,9vw,43px);letter-spacing:-1.4px}.city-prologue-subtitle{font-size:12px}.city-prologue-rule{margin:23px 0 16px}.city-prologue-copy{font-size:13px;line-height:1.8}.city-prologue-copy p{margin-bottom:13px}.city-prologue-callout{padding:15px;gap:4px 10px}.city-prologue-callout small{font-size:10px}.city-prologue-start{min-height:53px}}
