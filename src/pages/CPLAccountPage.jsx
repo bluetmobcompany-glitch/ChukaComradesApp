@@ -64,6 +64,7 @@ export default function CPLAccountPage() {
         <div className="cpl-account-perks"><span><Users/> Follow the competition</span><span><Trophy/> Stay close to every match</span></div>
       </section>
       <section className="cpl-account-card">
+        <div className="cpl-account-card-brand"><img src={`${import.meta.env.BASE_URL}chukalogo.png`} alt="Chuka University crest"/><span>CHUKA COMRADES</span></div>
         {user ? <>
           <span className="cpl-account-eyebrow">YOU ARE SIGNED IN</span>
           <h2>Welcome back.</h2>
