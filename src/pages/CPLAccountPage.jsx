@@ -10,6 +10,7 @@ const googleMark = <svg className="myclass-google-logo" viewBox="0 0 48 48" aria
 export default function CPLAccountPage() {
   const [user,setUser] = useState(auth?.currentUser || null)
   const [mode,setMode] = useState('signin')
+  const [accountType,setAccountType] = useState('fan')
   const [email,setEmail] = useState('')
   const [password,setPassword] = useState('')
   const [confirmPassword,setConfirmPassword] = useState('')
@@ -33,12 +34,12 @@ export default function CPLAccountPage() {
         if (password !== confirmPassword) throw new Error('Your passwords do not match.')
         const credential = await createUserWithEmailAndPassword(auth,email.trim(),password)
         await sendEmailVerification(credential.user)
-        setNotice('Your Fan account has been created. Check your email to verify it.')
+        setNotice('Your account is ready. Verify your email, then sign in and continue to your selected CPL account type.')
         setPassword(''); setConfirmPassword('')
       } else {
         await signInWithEmailAndPassword(auth,email.trim(),password)
         setPassword('')
-        location.hash = '#/cpl/public'
+        setMode('signin')
       }
     } catch (authError) {
       setError(authError?.message || 'Could not complete your account request.')
@@ -50,10 +51,16 @@ export default function CPLAccountPage() {
     setBusy(true); setError(''); setNotice('')
     try {
       await signInWithPopup(auth,new GoogleAuthProvider())
-      location.hash = '#/cpl/public'
+      setMode('signin')
     } catch (authError) {
       setError(authError?.message || 'Google sign-in could not be completed.')
     } finally { setBusy(false) }
+  }
+
+  const continueToAccount = () => {
+    if (accountType === 'player') location.hash = '#/cpl/player'
+    else if (accountType === 'coach') location.hash = '#/cpl/coach/players'
+    else location.hash = '#/cpl/public'
   }
 
   const resetPassword = async () => {
@@ -87,13 +94,13 @@ export default function CPLAccountPage() {
           <h2>Welcome back.</h2>
           <p>{user.email || 'You are signed in.'}</p>
           {notice && <p className="myclass-auth-notice" role="status">{notice}</p>}{!user.emailVerified && !notice && <p className="myclass-auth-error" role="status">Your email is not verified yet. Check your inbox for the verification link.</p>}
-          <button className="myclass-auth-submit" type="button" onClick={()=>location.hash='#/cpl/public'}>Continue to CPL</button>
+          <label className="cpl-account-role-label">Choose your CPL account type<select className="cpl-account-role-select" value={accountType} onChange={event=>setAccountType(event.target.value)}><option value="fan">Fan account</option><option value="player">Player account</option><option value="coach">Coach account</option></select></label><p className="cpl-account-role-help">{accountType==='fan'?'Follow clubs, fixtures, results and the competition.':accountType==='player'?'Continue to player registration and your player profile.':'Coach access is subject to CPL team assignment and authorization.'}</p><button className="myclass-auth-submit" type="button" onClick={continueToAccount}>Continue</button>
           <button className="cpl-account-signout" type="button" onClick={()=>signOut(auth)}><LogOut size={15}/> Sign out</button>
         </> : <>
           <span className="myclass-eyebrow">{mode === 'signup' ? 'JOIN THE CPL COMMUNITY' : 'WELCOME BACK'}</span>
           <h2>{mode === 'signup' ? 'Create your Fan account' : 'Sign in to your account'}</h2>
-          <p>{mode === 'signup' ? 'Create your free Fan account and follow the competition.' : 'Use your CPL account details to continue.'}</p>
-          <button className="myclass-auth-google" type="button" onClick={googleSignIn} disabled={busy}>{googleMark} Continue with Google</button>
+          <p>{mode === 'signup' ? 'Set up your CPL access using your Chuka Comrades identity. Choose your account type below.' : 'Sign in with your existing Chuka Comrades account.'}</p>
+          {mode==='signup' && <label className="cpl-account-role-label">Choose your CPL account type<select className="cpl-account-role-select" value={accountType} onChange={event=>setAccountType(event.target.value)}><option value="fan">Fan account</option><option value="player">Player account</option><option value="coach">Coach account</option></select></label>}<button className="myclass-auth-google" type="button" onClick={googleSignIn} disabled={busy}>{googleMark} Continue with Google</button>
           <div className="cpl-account-divider"><span>OR CONTINUE WITH EMAIL</span></div>
           <form className="myclass-auth-form" onSubmit={authenticate}>
             <label>Email address<input type="email" autoComplete="email" placeholder="Enter email address" value={email} onChange={event=>setEmail(event.target.value)} required/></label>
@@ -106,7 +113,7 @@ export default function CPLAccountPage() {
           </form>
           <p className="cpl-account-switch">{mode==='signup'?'Already have an account?':'First time here?'} <button type="button" onClick={()=>{setMode(mode==='signup'?'signin':'signup');setError('');setNotice('')}}>{mode==='signup'?'Sign in':'Create account'}</button></p>
         </>}
-        <div className="cpl-account-player"><UserRound size={18}/><div><b>Are you registering as a player?</b><small>Player registration is managed separately in the CPL Player Portal.</small></div><a href="#/cpl/player">Open Player Portal →</a></div>
+        <div className="cpl-account-player"><UserRound size={18}/><div><b>One Chuka Comrades identity</b><small>Choose Fan, Player or Coach after signing in. Player and Coach access follows CPL registration and authorization.</small></div></div>
       </section>
     </main>
     <footer><LockKeyhole size={14}/> CPL profiles and permissions are managed separately from Chuka student profiles.</footer>
