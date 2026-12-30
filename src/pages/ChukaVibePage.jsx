@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Compass, Heart, Home, ImagePlus, MessageCircle, Plus, Search, Send, UserRound, Video, X, Users, Smile } from 'lucide-react'
+import { Heart, Home, ImagePlus, MessageCircle, Plus, Search, Send, UserRound, X, Users } from 'lucide-react'
 import './ChukaVibe.css'
 
 const KENYAN_COMMUNITIES = ['Abasuba','Aembu (Embu)','Aembu-Mbeere','Aweer (Boni)','Bajuni','Banyarwanda','Borana','Burji','Daasanach (Dasenach)','Dahalo','Duruma','Gabra','Gikuyu (Kikuyu)','Gosha','Ilchamus (Njemps)','Kalenjin','Kamba (Akamba)','Kauma','Kipsigis','Kisii (Abagusii)','Kuria','Luo','Maasai','Makonde','Maragoli','Meru','Mijikenda','Mbeere','Nandi','Nubi','Ogiek','Orma','Pokomo','Pokot','Pemba','Rendille','Sakuye','Samburu','Sengwer','Shona','Somali','Suba','Swahili','Taita','Taveta','Teso (Iteso)','Tharaka','Turkana','Waata','Walwana (Wamakotee)','Yaaku (Mukogodo)','Kenyan Arab','Kenyan Asian','Kenyan European','Other / not listed']
@@ -149,7 +149,7 @@ function ChukaVibePage({ user, profile, supabase }) {
       }
       const { error: insertError } = await supabase.from('chuka_vibe_posts').insert({
         author_id: user.uid, author_name: username, author_avatar_url: user.photoURL || '',
-        post_type: postType, caption: caption.trim(), media_url: mediaUrl, media_path: mediaPath
+        post_type: postType, caption: caption.trim(), media_url: mediaUrl, media_path: mediaPath, reply_to_id: replyTo?.id || null
       })
       if (insertError) throw insertError
       setCaption(''); setFile(null); setReplyTo(null); setTab('vibe')
@@ -163,8 +163,8 @@ function ChukaVibePage({ user, profile, supabase }) {
   }
   function startReply(post) {
     setReplyTo(post)
+    setCaption('')
     composerRef.current?.focus()
-    setCaption(`↪ @${post.author_name} `)
   }
 
   const navItems = [
@@ -207,7 +207,7 @@ function ChukaVibePage({ user, profile, supabase }) {
           {loading ? <div className="vibe-feed-state">Loading the campus conversation…</div> : error ? <div className="vibe-feed-state vibe-error">{error}<button type="button" onClick={loadPosts}>Try again</button></div> : visiblePosts.length === 0 ? <div className="vibe-feed-state"><span className="vibe-empty-icon"><MessageCircle size={28}/></span><h2>No messages yet</h2><p>Start the campus conversation. Your message will be visible to everyone.</p></div> : visiblePosts.map(post => <article className={post.author_id === user?.uid ? 'vibe-chat-message own' : 'vibe-chat-message'} key={post.id}>
             <div className="vibe-chat-avatar">{post.author_avatar_url ? <img src={post.author_avatar_url} alt=""/> : (post.author_name || 'C').charAt(0).toUpperCase()}</div>
             <div className="vibe-chat-bubble"><div className="vibe-chat-meta"><strong>@{post.author_name || 'chuka_student'}</strong>{post.author_id === user?.uid && <span>you</span>}<time>{new Date(post.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div>
-              {post.caption && <p>{post.caption}</p>}
+              {post.reply_to_id && posts.find(item => item.id === post.reply_to_id) && <div className="vibe-reply-quote">Replying to @{posts.find(item => item.id === post.reply_to_id).author_name}: {posts.find(item => item.id === post.reply_to_id).caption || 'Shared media'}</div>}{post.caption && <p>{post.caption}</p>}
               {post.media_url && post.post_type === 'video' && <video className="vibe-chat-media" src={post.media_url} controls playsInline preload="metadata"/>}
               {post.media_url && post.post_type === 'photo' && <img className="vibe-chat-media" src={post.media_url} alt="Shared in Chuka Vibe"/>}
               <div className="vibe-chat-actions"><button type="button" className={liked.has(post.id) ? 'liked' : ''} onClick={() => toggleLike(post.id)}><Heart size={15} fill={liked.has(post.id) ? 'currentColor' : 'none'}/></button><button type="button" onClick={() => startReply(post)}>Reply</button></div>
