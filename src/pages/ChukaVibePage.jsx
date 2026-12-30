@@ -186,7 +186,7 @@ function ChukaVibePage({ user, profile, supabase }) {
   }
 
   async function toggleLike(id) {
-    if (!user?.uid || !supabase) { setUsernameOpen(true); return }
+    if (!user?.uid || !username || !supabase) { setUsernameOpen(true); return }
     const alreadyLiked = liked.has(id)
     setLiked(current => { const next = new Set(current); alreadyLiked ? next.delete(id) : next.add(id); return next })
     setLikeCounts(current => ({ ...current, [id]: Math.max(0, (current[id] || 0) + (alreadyLiked ? -1 : 1)) }))
@@ -269,7 +269,7 @@ function ChukaVibePage({ user, profile, supabase }) {
   }
 
   async function openPrivateChat(identity) {
-    if (!user?.uid || !supabase || !identity?.user_id) return
+    if (!user?.uid || !username || !supabase || !identity?.user_id) { setUsernameOpen(true); return }
     const [userA, userB] = [user.uid, identity.user_id].sort()
     const { error: createError } = await supabase.from('chuka_vibe_conversations')
       .upsert({ user_a_id: userA, user_b_id: userB }, { onConflict: 'user_a_id,user_b_id', ignoreDuplicates: true })
