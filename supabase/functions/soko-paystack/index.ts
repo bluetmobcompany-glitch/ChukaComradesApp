@@ -199,6 +199,7 @@ export default {
       return json({ success: true, requires_payment: true, reference, fee_kes: 20, free_requests_remaining: 0, authorization_url: paystackResult.data.authorization_url });
     }
 
+    if (body?.action === "initialize_listing") return json({ error: "Product listings are free to publish. Submit the listing directly from Chuka Soko." }, 410);
     if (body?.action !== "initialize_listing") return json({ error: "Unsupported payment action" }, 400);
 
     const listing = body?.listing ?? {};
