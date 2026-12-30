@@ -111,10 +111,10 @@ function ChukaVibePage({ user, profile, supabase }) {
     if (!supabase) { setLoading(false); setError('Chuka Vibe is not connected to Supabase.'); return }
     setLoading(true)
     setError('')
-    const { data, error: loadError } = await supabase.from('chuka_vibe_posts').select('*').order('created_at', { ascending: true }).limit(100)
+    const { data, error: loadError } = await supabase.from('chuka_vibe_posts').select('*').order('created_at', { ascending: false }).limit(100)
     if (loadError) setError(loadError.message)
     else {
-      setPosts(data || [])
+      setPosts([...(data || [])].reverse())
       const ids = (data || []).map(post => post.id)
       if (ids.length) {
         const { data: reactions } = await supabase.from('chuka_vibe_likes').select('post_id,user_id').in('post_id', ids)
