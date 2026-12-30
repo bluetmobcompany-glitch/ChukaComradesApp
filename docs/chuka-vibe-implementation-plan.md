@@ -206,13 +206,12 @@ The existing migration configures the `chuka-vibe` bucket as public and uses pub
 
 Before broad release:
 1. Inspect the live bucket and existing media paths before changing anything.
-2. Plan a safe transition to a private bucket or private access model; do not break already published posts.
-3. Use public reads only for media explicitly attached to published public posts. Keep upload, update and delete operations authenticated and owner-scoped.
-4. Restrict uploads to the owner's UID folder.
-5. Enforce allowed MIME types and file-size limits in Storage and client validation.
-6. Prevent users from updating/deleting another student's files.
-7. Clean up an uploaded object if its database post insert fails.
-8. Do not expose service-role credentials in the browser.
+2. Use public reads only for media explicitly attached to published public posts. Keep upload, update and delete operations authenticated and owner-scoped.
+3. Restrict uploads to the owner's UID folder.
+4. Enforce allowed MIME types and file-size limits in Storage and client validation.
+5. Prevent users from updating/deleting another student's files.
+6. Clean up an uploaded object if its database post insert fails.
+7. Do not expose service-role credentials in the browser.
 
 RLS:
 - Public, published posts and their approved public media can be read without signing in.
@@ -320,6 +319,6 @@ Before public rollout:
 - Algorithmic personalized ranking.
 - Creator monetization.
 - Advanced video editing/effects.
-- Public anonymous access to student content.
+- Public access to private account data or private conversations.
 
 These can be reconsidered after the core campus feed is stable and students are using it.
