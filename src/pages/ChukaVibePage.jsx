@@ -4,6 +4,29 @@ import './ChukaVibe.css'
 
 const POST_TYPES = ['video', 'photo', 'text']
 
+// Inclusive cultural-community directory; self-description remains available.
+const KENYAN_COMMUNITIES = [
+  'Abasuba', 'Aembu (Embu)', 'Aembu-Mbeere', 'Aweer (Boni)', 'Bajuni',
+  'Banyarwanda', 'Borana', 'Burji', 'Daasanach (Dasenach)', 'Dahalo',
+  'Duruma', 'Gabra', 'Gikuyu (Kikuyu)', 'Gosha', 'Ilchamus (Njemps)',
+  'Kalenjin', 'Kamba (Akamba)', 'Kauma', 'Kipsigis', 'Kisii (Abagusii)',
+  'Kuria', 'Luo', 'Maasai', 'Makonde', 'Maragoli', 'Meru', 'Mijikenda',
+  'Mbeere', 'Nandi', 'Nubi', 'Ogiek', 'Orma', 'Pokomo', 'Pokot',
+  'Pemba', 'Rendille', 'Sakuye', 'Samburu', 'Sengwer', 'Shona',
+  'Somali', 'Suba', 'Swahili', 'Taita', 'Taveta', 'Teso (Iteso)',
+  'Tharaka', 'Turkana', 'Waata', 'Walwana (Wamakotee)',
+  'Yaaku (Mukogodo)', 'Kenyan Arab', 'Kenyan Asian',
+  'Kenyan European', 'Other / not listed'
+]
+const COMMUNITY_SUBGROUPS = [
+  'Abakayo', 'Abanyala', 'Abanyole', 'Abatsotso', 'Bukusu', 'Idakho',
+  'Isukha', 'Kabras', 'Kisa', 'Marachi', 'Marama', 'Samia', 'Tachoni',
+  'Tiriki', 'Wanga', 'Chonyi', 'Digo', 'Giriama', 'Jibana', 'Kambe',
+  'Kauma', 'Rabai', 'Ribe', 'Arror', 'Bong’omek', 'Cherangany',
+  'Endo', 'Keiyo', 'Marakwet', 'Nandi', 'Sabaot', 'Terik', 'Tugen',
+  'Endorois', 'Other / self-describe'
+]
+
 function ChukaVibePage({ user, profile, supabase }) {
   const [showLaunchScreen, setShowLaunchScreen] = useState(true)
   const [tab, setTab] = useState('vibe')
@@ -16,6 +39,59 @@ function ChukaVibePage({ user, profile, supabase }) {
   const [posting, setPosting] = useState(false)
   const [query, setQuery] = useState('')
   const [liked, setLiked] = useState(() => new Set())
+  const [communitySetupOpen, setCommunitySetupOpen] = useState(false)
+  const [communitySaving, setCommunitySaving] = useState(false)
+  const [communityName, setCommunityName] = useState('')
+  const [subcommunityName, setSubcommunityName] = useState('')
+  const [customCommunity, setCustomCommunity] = useState('')
+  const [communityError, setCommunityError] = useState('')
+
+  // Cultural identity is sensitive: the profile is owner-only under RLS and is
+  // never copied into public posts or creator profile content.
+  useEffect(() => {
+    let active = true
+    async function loadCommunityProfile() {
+      if (!user?.uid || !supabase) return
+      const { data, error: profileError } = await supabase
+        .from('chuka_vibe_profiles')
+        .select('community_name, subcommunity_name')
+        .eq('user_id', user.uid)
+        .maybeSingle()
+      if (!active) return
+      if (profileError) {
+        setCommunityError('Community setup is temporarily unavailable. Please try again later.')
+        setCommunitySetupOpen(true)
+      } else if (data?.community_name) {
+        setCommunityName(data.community_name)
+        setSubcommunityName(data.subcommunity_name || '')
+      } else {
+        setCommunitySetupOpen(true)
+      }
+    }
+    loadCommunityProfile()
+    return () => { active = false }
+  }, [user?.uid, supabase])
+
+  async function saveCommunityProfile(event) {
+    event.preventDefault()
+    if (!user?.uid || !supabase) return
+    const selectedCommunity = communityName === 'Other / not listed' ? customCommunity.trim() : communityName.trim()
+    if (!selectedCommunity) {
+      setCommunityError('Choose your community or enter its name.')
+      return
+    }
+    setCommunitySaving(true)
+    setCommunityError('')
+    const { error: saveError } = await supabase.from('chuka_vibe_profiles').upsert({
+      user_id: user.uid,
+      community_name: selectedCommunity,
+      subcommunity_name: subcommunityName.trim() || null,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' })
+    if (saveError) setCommunityError('We could not save your community. Please try again.')
+    else setCommunitySetupOpen(false)
+    setCommunitySaving(false)
+  }
 
   const loadPosts = useCallback(async () => {
     if (!supabase) { setLoading(false); setError('Chuka Vibe is not connected to Supabase yet.'); return }
@@ -112,6 +188,25 @@ function ChukaVibePage({ user, profile, supabase }) {
       {showLaunchScreen && <div className="vibe-launch-screen" role="status" aria-label="Opening Chuka Vibe">
         <img className="vibe-launch-logo" src={`${import.meta.env.BASE_URL}chukavibe.jpeg`} alt="Chuka Vibe"/>
         <div className="vibe-launch-footer"><span>from</span><strong>CHUKA COMRADES</strong></div>
+      </div>}
+      {user?.uid && communitySetupOpen && <div className="vibe-community-overlay" role="dialog" aria-modal="true" aria-labelledby="vibe-community-title">
+        <form className="vibe-community-card" onSubmit={saveCommunityProfile}>
+          <div className="vibe-community-brand"><img src={import.meta.env.BASE_URL + 'chukavibe.jpeg'} alt="" /></div>
+          <span className="vibe-kicker">WELCOME TO YOUR COMMUNITY</span>
+          <h1 id="vibe-community-title">Find your people</h1>
+          <p>Choose the cultural community you identify with. This helps us shape community spaces, discovery and future community chats.</p>
+          <label htmlFor="vibe-community-select">Your community</label>
+          <input id="vibe-community-select" list="vibe-community-options" value={communityName} onChange={event => setCommunityName(event.target.value)} placeholder="Search or choose a community" autoComplete="off" />
+          <datalist id="vibe-community-options">{KENYAN_COMMUNITIES.map(name => <option key={name} value={name} />)}</datalist>
+          {communityName === 'Other / not listed' && <><label htmlFor="vibe-community-custom">Community name</label><input id="vibe-community-custom" value={customCommunity} onChange={event => setCustomCommunity(event.target.value)} placeholder="Enter your community" maxLength={80}/></>}
+          <label htmlFor="vibe-community-subgroup">Sub-community (optional)</label>
+          <input id="vibe-community-subgroup" list="vibe-community-subgroups" value={subcommunityName} onChange={event => setSubcommunityName(event.target.value)} placeholder="Choose or enter a sub-community" maxLength={80}/>
+          <datalist id="vibe-community-subgroups">{COMMUNITY_SUBGROUPS.map(name => <option key={name} value={name} />)}</datalist>
+          <small className="vibe-community-privacy">Your choice is private by default. It will not appear on your public profile or posts. You can change it later.</small>
+          {communityError && <p className="vibe-error" role="alert">{communityError}</p>}
+          <button className="vibe-publish" type="submit" disabled={communitySaving}>{communitySaving ? 'Saving…' : 'Save and continue'}</button>
+          <button className="vibe-community-skip" type="button" onClick={() => setCommunitySetupOpen(false)}>Skip for now</button>
+        </form>
       </div>}
       <header className="vibe-header">
         <a className="vibe-wordmark" href="#/chat"><span className="vibe-mark"><Play size={16} fill="currentColor"/></span><span>CHUKA <b>VIBE</b></span></a>
