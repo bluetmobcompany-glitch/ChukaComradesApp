@@ -47,3 +47,68 @@
 .cpl-account-card .myclass-auth-submit:hover:not(:disabled){background:#10583d;border-color:#10583d;}
 
 .cpl-account-role-label{display:flex;flex-direction:column;gap:8px;margin:16px 0 10px;text-align:left;color:#244b38;font-size:13px;font-weight:700}.cpl-account-role-select{width:100%;min-height:48px;padding:0 14px;border:1px solid #d4e2d8;border-radius:12px;background:#fff;color:#173b29;font:inherit;font-size:14px;outline-offset:2px}.cpl-account-role-help{font-size:12px;line-height:1.55;color:#64766b;margin:8px 0 16px}.cpl-account-player{align-items:flex-start}
+
+
+/* Mobile-first CPL account layout: keep the sign-in card inside narrow viewports. */
+.cpl-account-page,
+.cpl-account-page *{box-sizing:border-box}
+.cpl-account-page{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+.cpl-account-header{width:100%;min-width:0}
+.cpl-account-header>a:first-child{flex:0 1 auto;min-width:0;white-space:nowrap}
+.cpl-account-brand{min-width:0;flex:0 1 auto}
+.cpl-account-brand span{min-width:0}
+.cpl-account-main{min-width:0}
+.cpl-account-intro,.cpl-account-card{min-width:0}
+.cpl-account-card .myclass-auth-form,
+.cpl-account-card .myclass-auth-form>label,
+.cpl-account-card .myclass-auth-form label>span{min-width:0;max-width:100%}
+.cpl-account-card .myclass-auth-form input{width:100%;min-width:0;max-width:100%}
+.cpl-account-card .myclass-auth-form label>span{display:flex;width:100%}
+.cpl-account-card .myclass-auth-form label>span input{flex:1 1 auto}
+.cpl-account-card .myclass-auth-form label>span button{flex:0 0 40px}
+.cpl-account-card .myclass-auth-google,
+.cpl-account-card .myclass-auth-submit,
+.cpl-account-role-select{max-width:100%;min-width:0}
+@media(max-width:600px){
+ .cpl-account-header{min-height:60px;padding:8px 12px;gap:8px}
+ .cpl-account-header>a:first-child{gap:4px;font-size:10px}
+ .cpl-account-brand{gap:6px;letter-spacing:.3px}
+ .cpl-account-brand img{width:27px;height:27px}
+ .cpl-account-brand b{font-size:8px;letter-spacing:.45px;white-space:nowrap}
+ .cpl-account-brand small{font-size:7px;letter-spacing:1px}
+ .cpl-account-main{width:calc(100% - 28px);max-width:480px;min-height:0;margin:0 auto;padding:22px 0 28px;display:flex;flex-direction:column;align-items:stretch;gap:17px}
+ .cpl-account-intro>span{font-size:9px;letter-spacing:1.3px}
+ .cpl-account-intro h1{font-size:clamp(30px,8vw,39px);line-height:1.06;letter-spacing:-1.3px;margin:8px 0}
+ .cpl-account-intro>p{max-width:100%;font-size:12px;line-height:1.5;margin:0}
+ .cpl-account-perks{display:none}
+ .cpl-account-card{width:100%;max-width:none;margin:0;padding:20px 16px;border-radius:16px}
+ .cpl-account-card-logo{width:48px;height:48px;margin-bottom:10px}
+ .cpl-account-card h2{font-size:23px;margin:8px 0}
+ .cpl-account-card>p{font-size:12px;margin-bottom:14px;overflow-wrap:anywhere}
+ .cpl-account-card .myclass-auth-form{gap:12px}
+ .cpl-account-card .myclass-auth-form>label{width:100%;font-size:12px}
+ .cpl-account-card .myclass-auth-form input{min-height:44px;padding:10px 12px;font-size:16px}
+ .cpl-account-card .myclass-auth-form label>span button{min-width:40px;min-height:44px}
+ .cpl-account-card .myclass-auth-google{min-height:46px;font-size:13px}
+ .cpl-account-card .myclass-auth-submit{min-height:46px}
+ .cpl-account-divider{margin:14px 0;font-size:8px}
+ .cpl-account-role-label{font-size:12px;margin:12px 0 8px}
+ .cpl-account-role-select{min-height:44px;font-size:14px}
+ .cpl-account-player{margin-top:18px;padding-top:14px;grid-template-columns:24px minmax(0,1fr)}
+ .cpl-account-player small{overflow-wrap:anywhere}
+ .cpl-account-page>footer{padding:13px 14px;font-size:9px;line-height:1.45}
+}
+@media(max-width:360px){
+ .cpl-account-header{padding-inline:8px}
+ .cpl-account-header>a:first-child{font-size:9px}
+ .cpl-account-brand img{width:23px;height:23px}
+ .cpl-account-brand b{font-size:7px;letter-spacing:0}
+ .cpl-account-brand small{font-size:6px}
+ .cpl-account-main{width:calc(100% - 22px)}
+ .cpl-account-card{padding:18px 13px}
+}
+@media(max-height:720px) and (max-width:600px){
+ .cpl-account-main{padding-top:14px;padding-bottom:18px;gap:12px}
+ .cpl-account-intro h1{font-size:30px}
+ .cpl-account-card-logo{width:40px;height:40px}
+}
