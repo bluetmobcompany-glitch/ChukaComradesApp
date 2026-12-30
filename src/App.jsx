@@ -17,6 +17,7 @@ import MyEventTicketsPage from './pages/MyEventTicketsPage.jsx'
 import EventsOrganizerCheckinPage from './pages/EventsOrganizerCheckinPage.jsx'
 import EventsOrganizerReportsPage from './pages/EventsOrganizerReportsPage.jsx'
 import MyClassPage from './pages/MyClassPage.jsx'
+import AcademicLibraryAdminPage from './pages/AcademicLibraryAdminPage.jsx'
 import CPLChairmanDashboard from './pages/CPLChairmanDashboard.jsx'
 import CPLPublicPage from './pages/CPLPublicPage.jsx'
 import CPLPlayerRegistrationPage, { CPLCoachPlayerPaymentsPage } from './pages/CPLPlayerRegistrationPage.jsx'
@@ -220,6 +221,7 @@ function App() {
     }
   }, [user])
 
+  if (legalRoute === '#/admin/academic-library') return <AcademicLibraryAdminPage user={user} />
   if (legalRoute.startsWith('#/cpl/invite/')) return <CPLInvitationPage user={user} />
   if (legalRoute === '#/cpl/public') return <CPLPublicPage />
   if (legalRoute === '#/cpl/player') return <CPLPlayerRegistrationPage />
