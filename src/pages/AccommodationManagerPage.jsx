@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { EmailAuthProvider, GoogleAuthProvider, linkWithCredential, onAuthStateChanged, reauthenticateWithCredential, reauthenticateWithPopup, sendPasswordResetEmail, signOut, updatePassword } from 'firebase/auth'
 import { auth, firebaseReady } from '../lib/firebase.js'
-import { supabase, supabaseReady } from '../lib/supabase.js'
+import { hostelSupabase as supabase, hostelSupabaseReady as supabaseReady } from '../lib/supabase.js'
 import AccommodationDirectoryPage from './AccommodationDirectoryPage.jsx'
 import AccommodationSemestersPage from './AccommodationSemestersPage.jsx'
 import './accommodation-manager.css'
