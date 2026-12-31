@@ -162,3 +162,101 @@
   .vibe-chat-heading-tools{align-items:flex-start}
   .vibe-live-pill{padding:6px 8px}
 }
+
+
+/* WeChat-inspired Chuka Vibe visual system: calm green, warm white and clean surfaces. */
+.chuka-vibe.vibe-whatsapp{
+  --vibe-chat-bg:#f5f7f6;--vibe-chat-panel:#ffffff;--vibe-chat-green:#07c160;
+  --vibe-line:#e7ece9;--vibe-muted:#84918b;
+  background:#f5f7f6;color:#17221c;min-height:100dvh;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.vibe-whatsapp .vibe-header{height:62px;background:#fff;color:#17221c;border-bottom:1px solid #e8eeea;padding:0 max(18px,calc((100% - 1180px)/2));}
+.vibe-whatsapp .vibe-wordmark{color:#17221c;font-weight:800;letter-spacing:-.04em}
+.vibe-whatsapp .vibe-wordmark b{color:#07a84f}
+.vibe-whatsapp .vibe-mark{background:#07c160;color:#fff;border-radius:11px}
+.vibe-whatsapp .vibe-campus-tag,.vibe-whatsapp .vibe-kicker{color:#07a84f}
+.vibe-header-profile{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:#edf8f1;color:#079b49;cursor:pointer;margin-left:12px}
+.vibe-whatsapp .vibe-content{grid-template-columns:190px minmax(0,720px) 220px;gap:22px;max-width:1180px;margin:0 auto;padding:22px 18px 90px}
+.vibe-whatsapp .vibe-rail{background:#fff;border:1px solid #e8eeea;border-radius:16px;padding:10px;height:max-content;position:sticky;top:78px}
+.vibe-whatsapp .vibe-rail button,.vibe-whatsapp .vibe-mobile-nav button{color:#52615a;border-radius:11px}
+.vibe-whatsapp .vibe-rail button.active,.vibe-whatsapp .vibe-mobile-nav button.active{background:#e9f8ef;color:#079b49}
+.vibe-whatsapp .vibe-rail-note,.vibe-whatsapp .vibe-campus-card,.vibe-whatsapp .vibe-guidelines{background:#fff;border:1px solid #e8eeea;border-radius:14px;color:#536159}
+.vibe-whatsapp .vibe-mobile-nav{background:#fff;border-bottom:1px solid #e8eeea}
+.vibe-whatsapp .vibe-main{min-width:0}
+.vibe-whatsapp .vibe-chat-heading{background:#fff;border:1px solid #e8eeea;border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.vibe-whatsapp .vibe-chat-heading h1,.vibe-whatsapp .vibe-private-heading h1,.vibe-whatsapp .vibe-feed-head h1{color:#17221c}
+.vibe-whatsapp .vibe-chat-heading p,.vibe-whatsapp .vibe-campus-card p,.vibe-whatsapp .vibe-guidelines p{color:#75827b}
+.vibe-whatsapp .vibe-live-pill{color:#079b49;background:#effaf3;border-color:#d5f0df}
+.vibe-whatsapp .vibe-live-pill i{background:#07c160}
+.vibe-whatsapp .vibe-reply-style{background:#f1f5f2;border-color:#e4ebe6}
+.vibe-whatsapp .vibe-reply-style button{color:#647169}
+.vibe-whatsapp .vibe-reply-style button.active{background:#07c160;color:#fff}
+.vibe-whatsapp .vibe-chat-list{height:auto;min-height:0;overflow:visible;padding:0;background:none}
+.vibe-whatsapp .vibe-chat-message-wrap{margin:0 0 14px;padding:15px 16px;background:#fff;border:1px solid #e8eeea;border-radius:16px;box-shadow:0 2px 8px rgba(20,50,32,.035)}
+.vibe-whatsapp .vibe-chat-message{max-width:100%;gap:10px;margin:0;align-items:center}
+.vibe-whatsapp .vibe-chat-message.own{flex-direction:row}
+.vibe-whatsapp .vibe-chat-avatar{width:40px;height:40px;flex-basis:40px;background:#dff5e7;color:#078b42}
+.vibe-whatsapp .vibe-chat-bubble,.vibe-whatsapp .vibe-chat-message.own .vibe-chat-bubble{min-width:0;max-width:100%;flex:1;padding:0;background:transparent;border-radius:0;box-shadow:none}
+.vibe-whatsapp .vibe-chat-meta{margin:0 0 8px;gap:7px}
+.vibe-whatsapp .vibe-chat-meta strong{font-size:13px;color:#17221c}
+.vibe-whatsapp .vibe-chat-meta span{color:#079b49}
+.vibe-whatsapp .vibe-chat-meta time{color:#9aa69f}
+.vibe-whatsapp .vibe-chat-bubble p{color:#35423a;font-size:14px;line-height:1.6}
+.vibe-whatsapp .vibe-chat-media{width:100%;max-height:620px;object-fit:cover;border-radius:12px;background:#f0f3f1;margin-top:10px}
+.vibe-whatsapp .vibe-chat-actions{border-top:1px solid #eef2ef;color:#718078}
+.vibe-whatsapp .vibe-chat-actions button{color:#64736a}
+.vibe-whatsapp .vibe-chat-actions button.liked{color:#e34d66}
+.vibe-whatsapp .vibe-facebook-replies{border-left-color:#07c160;background:#f5faf6;border-radius:0 10px 10px 0}
+.vibe-whatsapp .vibe-facebook-reply{color:#35423a}
+.vibe-whatsapp .vibe-facebook-reply strong{color:#079b49}
+.vibe-whatsapp .vibe-chat-composer{position:sticky;bottom:8px;margin-top:12px;padding:10px;background:#fff;border:1px solid #e5ece7;border-radius:16px;box-shadow:0 5px 20px rgba(25,50,35,.08)}
+.vibe-whatsapp .vibe-chat-composer>input:not(.vibe-hidden-file){background:#f3f6f4;color:#26352c;border:1px solid #edf1ee}
+.vibe-whatsapp .vibe-chat-composer>input::placeholder{color:#98a39c}
+.vibe-whatsapp .vibe-attach-button{color:#079b49}
+.vibe-whatsapp .vibe-send-button,.vibe-whatsapp .vibe-publish{background:#07c160;color:#fff}
+.vibe-whatsapp .vibe-feed-state,.vibe-whatsapp .vibe-inbox-empty{background:#fff;border:1px dashed #dce8df;color:#344239}
+.vibe-whatsapp .vibe-feed-state h2,.vibe-whatsapp .vibe-inbox-empty h1{color:#17221c}
+.vibe-whatsapp .vibe-feed-state p,.vibe-whatsapp .vibe-inbox-empty p{color:#718078}
+.vibe-whatsapp .vibe-empty-icon{background:#e9f8ef;color:#079b49}
+.vibe-whatsapp .vibe-private-area{background:#fff;border:1px solid #e5ece7}
+.vibe-whatsapp .vibe-private-heading{background:#fff;border-color:#e8eeea}
+.vibe-whatsapp .vibe-private-heading h1{color:#17221c}
+.vibe-whatsapp .vibe-private-lock{color:#718078}
+.vibe-whatsapp .vibe-user-search{background:#f3f6f4;color:#718078}
+.vibe-whatsapp .vibe-user-search input{color:#26352c}
+.vibe-whatsapp .vibe-user-search button{background:#07c160}
+.vibe-whatsapp .vibe-user-results{background:#f7faf8}
+.vibe-whatsapp .vibe-user-results button,.vibe-whatsapp .vibe-conversation-list>button{color:#26352c}
+.vibe-whatsapp .vibe-user-results button:hover,.vibe-whatsapp .vibe-conversation-list>button:hover,.vibe-whatsapp .vibe-conversation-list>button.active{background:#eaf7ef}
+.vibe-whatsapp .vibe-user-results small,.vibe-whatsapp .vibe-conversation-list small,.vibe-whatsapp .vibe-thread-head small{color:#819087}
+.vibe-whatsapp .vibe-private-layout{border-color:#e8eeea}
+.vibe-whatsapp .vibe-conversation-list{border-color:#e8eeea}
+.vibe-whatsapp .vibe-conversation-list h3{color:#718078}
+.vibe-whatsapp .vibe-private-thread{background:#f5f7f6}
+.vibe-whatsapp .vibe-thread-head,.vibe-whatsapp .vibe-thread-composer{background:#fff;border-color:#e8eeea}
+.vibe-whatsapp .vibe-thread-head strong{color:#17221c}
+.vibe-whatsapp .vibe-thread-messages{background:#f5f7f6}
+.vibe-whatsapp .vibe-dm-message{background:#fff;color:#26352c;border:1px solid #e8eeea}
+.vibe-whatsapp .vibe-dm-message.own{background:#e5f7eb;color:#17472b}
+.vibe-whatsapp .vibe-thread-composer input{background:#f3f6f4;color:#26352c}
+.vibe-whatsapp .vibe-thread-composer button{background:#07c160}
+.vibe-whatsapp .vibe-community-card{background:#fff;color:#17221c;border-color:#e5ece7}
+.vibe-whatsapp .vibe-community-card h1{color:#17221c}
+.vibe-whatsapp .vibe-community-card>p,.vibe-whatsapp .vibe-community-privacy{color:#718078}
+.vibe-whatsapp .vibe-community-card input{background:#f7faf8;color:#26352c;border-color:#dfe8e2}
+.vibe-whatsapp .vibe-community-card label{color:#35423a}
+.vibe-whatsapp .vibe-community-skip{color:#079b49}
+.vibe-whatsapp .vibe-launch-screen{background:#f5f7f6;color:#079b49}
+.vibe-whatsapp .vibe-launch-footer strong{color:#079b49}
+@media(max-width:700px){
+ .vibe-whatsapp .vibe-content{padding:12px 0 90px}
+ .vibe-whatsapp .vibe-main{padding:0 10px}
+ .vibe-whatsapp .vibe-chat-heading{border-radius:0 0 14px 14px;margin-bottom:10px;padding:14px}
+ .vibe-whatsapp .vibe-chat-list{padding:0}
+ .vibe-whatsapp .vibe-chat-message-wrap{border-radius:14px;margin-bottom:10px;padding:13px}
+ .vibe-whatsapp .vibe-chat-composer{bottom:6px;border-radius:14px}
+ .vibe-whatsapp .vibe-private-area{border-radius:14px;min-height:calc(100dvh - 150px)}
+ .vibe-whatsapp .vibe-private-layout{border-radius:0 0 14px 14px}
+ .vibe-header-profile{width:34px;height:34px;flex:0 0 34px}
+}
