@@ -349,3 +349,16 @@
 .soko-quick-searches button{min-height:31px;padding:0 11px;border:1px solid #e7e9f0;border-radius:999px;background:#fff;color:#5d6880;font-size:10px;font-weight:750;cursor:pointer;transition:all .15s}
 .soko-quick-searches button:hover{border-color:#f1b274;background:#fff7ef;color:#b96219}
 @media(max-width:700px){.soko-quick-searches{gap:6px;margin:10px 0 2px}.soko-quick-searches button{min-height:30px;padding:0 10px;font-size:9px}}
+
+
+/* Fast paths and practical product filters */
+.soko-discovery-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 auto 22px;max-width:1240px;padding:0 22px}
+.soko-discovery-nav button{display:flex;align-items:center;gap:11px;min-width:0;padding:15px;border:1px solid #e8ebf1;border-radius:15px;background:#fff;color:#26334a;text-align:left;cursor:pointer;box-shadow:0 5px 18px rgba(20,35,60,.035)}
+.soko-discovery-nav button>svg:first-child{flex:none;color:#bd6b28}.soko-discovery-nav button>svg:last-child{margin-left:auto;flex:none;color:#98a0ad}
+.soko-discovery-nav button span{display:grid;gap:3px;min-width:0}.soko-discovery-nav strong{font-size:12px}.soko-discovery-nav small{font-size:10px;color:#858da0}
+.soko-filter-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
+.soko-filter-row label{display:flex;align-items:center;gap:7px;min-width:170px;flex:1;padding:0 11px;border:1px solid #e5e8ef;border-radius:10px;background:#fff;color:#8a93a4}
+.soko-filter-row input{width:100%;min-width:0;height:39px;border:0;outline:0;background:transparent;color:#28344a;font-size:11px}
+.soko-filter-row select{height:41px;max-width:190px;padding:0 10px;border:1px solid #e5e8ef;border-radius:10px;background:#fff;color:#465269;font-size:11px}
+.soko-filter-row>button{height:39px;padding:0 12px;border:0;border-radius:9px;background:#fff2e7;color:#a85b20;font-size:10px;font-weight:800;cursor:pointer}
+@media(max-width:680px){.soko-discovery-nav{grid-template-columns:1fr;gap:7px;padding:0 13px;margin-bottom:14px}.soko-discovery-nav button{padding:11px 12px;border-radius:12px}.soko-filter-row{display:grid;grid-template-columns:1fr 1fr}.soko-filter-row label{grid-column:1/-1}.soko-filter-row select{max-width:none;width:100%}.soko-filter-row>button{grid-column:1/-1}}
