@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, BedDouble, CheckCircle2, ChevronRight, Film, ImagePlus, LoaderCircle, MapPin, Plus, Trash2, UploadCloud, X } from 'lucide-react'
-import { supabase } from '../lib/supabase.js'
+import { hostelSupabase as supabase } from '../lib/supabase.js'
 import './landlord-room-management.css'
 
 const BUCKET = 'hostel-room-media'
