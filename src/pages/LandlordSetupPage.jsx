@@ -92,14 +92,14 @@ export default function LandlordSetupPage() {
         whatsapp: whatsapp.trim() || null,
         id_front_path: idPath,
         ownership_proof_path: proofPath,
-        status: 'pending_review',
+        status: 'approved',
         updated_at: new Date().toISOString()
       }
       const { data, error: saveError } = await supabase.from('landlord_profiles').upsert(values, { onConflict: 'id' }).select().single()
       if (saveError) throw saveError
       setExisting(data)
       setIdFront(null); setOwnershipProof(null)
-      setNotice('Your landlord profile has been submitted for verification. You can return here to update your details if needed.')
+      setNotice('Your landlord profile is active. You can now publish hostels and manage rooms. Keep your ID and ownership details accurate for student safety.')
     } catch (e) {
       if (uploaded.length) await supabase.storage.from(BUCKET).remove(uploaded).catch(() => {})
       setError(e.message || 'We could not submit your profile. Please try again.')
@@ -118,9 +118,9 @@ export default function LandlordSetupPage() {
     <main className="landlord-setup-main">
       <section className="landlord-setup-card">
         <div className="landlord-setup-icon"><ShieldCheck size={23}/></div>
-        <span className="landlord-setup-kicker">LANDLORD VERIFICATION</span>
+        <span className="landlord-setup-kicker">LANDLORD ACCOUNT SETUP</span>
         <h1>Complete your profile</h1>
-        <p className="landlord-setup-intro">Provide your identity and property ownership documents. Your details will be reviewed before you can publish hostel listings.</p>
+        <p className="landlord-setup-intro">Provide accurate identity and property ownership details to protect students. Your landlord account is activated automatically after setup; listings are free to publish.</p>
         {existing?.status && <div className="landlord-setup-status"><span>Profile status</span><strong>{existing.status.replaceAll('_',' ')}</strong></div>}
         <form className="landlord-setup-form" onSubmit={submit}>
           <label>Full name <span>As shown on your national ID</span><input value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Enter your full name" autoComplete="name" required/></label>
@@ -133,7 +133,7 @@ export default function LandlordSetupPage() {
           </div>
           {error && <div className="landlord-setup-error" role="alert">{error}</div>}
           {notice && <div className="landlord-setup-notice" role="status"><CheckCircle2 size={17}/>{notice}</div>}
-          <button className="landlord-setup-submit" type="submit" disabled={saving}>{saving?'Submitting securely…':existing?'Update and submit for review':'Submit landlord profile'}</button>
+          <button className="landlord-setup-submit" type="submit" disabled={saving}>{saving?'Submitting securely…':existing?'Update and submit for review':'Activate free landlord account'}</button>
           <small className="landlord-setup-privacy"><ShieldCheck size={14}/> Your ID and ownership documents are kept in private storage and are not publicly accessible.</small>
         </form>
       </section>
