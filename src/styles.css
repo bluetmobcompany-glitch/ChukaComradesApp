@@ -2331,3 +2331,13 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
   .myclass-auth-entry .myclass-auth-toggle,
   .myclass-auth-entry>.myclass-auth-text{min-height:39px}
 }
+
+/* Public 2027 tools promoted on the signed-out student landing card. */
+.myclass-public-2027{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:2px 0}
+.myclass-public-2027>a{display:grid;gap:4px;min-width:0;padding:10px 11px;border:1px solid #e2e8e8;border-radius:11px;background:#f8faf9;color:#253840;text-align:left;text-decoration:none}
+.myclass-public-2027>a:hover{border-color:#a8c8b6;background:#f1f7f3}
+.myclass-public-2027>a>span{color:#98702f;font-size:8px;font-weight:900;letter-spacing:.8px}
+.myclass-public-2027>a>strong{font-size:11px;line-height:1.25}
+.myclass-public-2027>a>small{color:#74818a;font-size:9px;line-height:1.35}
+.myclass-public-2027>a b{color:#1a6548}
+@media(max-width:480px){.myclass-public-2027{gap:6px}.myclass-public-2027>a{padding:8px}.myclass-public-2027>a>strong{font-size:10px}.myclass-public-2027>a>small{font-size:8px}}
