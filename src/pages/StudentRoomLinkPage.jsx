@@ -24,7 +24,7 @@ export default function StudentRoomLinkPage({view='my',student}){
   const [mpesaCodes,setMpesaCodes]=useState({})
   const [paymentInfo,setPaymentInfo]=useState(null)
   const [selectedRoom,setSelectedRoom]=useState('')
-  const [loading,setLoading]=useState(false)
+  const [loading,setLoading]=useState(true)
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
   useEffect(()=>{if(!auth){setChecking(false);return}return onAuthStateChanged(auth,u=>{setUser(u??null);setChecking(false)})},[])
@@ -45,7 +45,7 @@ export default function StudentRoomLinkPage({view='my',student}){
       const {data:bookingRows,error:bookingError}=await supabase.from('hostel_student_requests').select('id,hostel_id,room_type_id,request_type,status,preferred_visit_at,scheduled_visit_at,room_id,reservation_expires_at,student_note,landlord_note,mpesa_transaction_code,mpesa_code_entered_by,payment_status,payment_submitted_at,payment_reviewed_at,created_at').eq('student_id',user.uid).order('created_at',{ascending:false})
       if(bookingError)throw bookingError
       setBookingRequests(bookingRows||[])
-      const {data:links,error:linkError}=await supabase.from('hostel_resident_links').select('id,room_id,status,initiated_by,created_at,landlord_hostels(name),hostel_rooms(room_number)').order('created_at',{ascending:false})
+      const {data:links,error:linkError}=await supabase.from('hostel_resident_links').select('id,student_id,room_id,status,initiated_by,created_at,landlord_hostels(name),hostel_rooms(room_number)').eq('student_id',user.uid).order('created_at',{ascending:false})
       if(linkError)throw linkError
       setRequests(links||[])
       const activeLink=(links||[]).find(item=>item.status==='active')
@@ -114,7 +114,8 @@ export default function StudentRoomLinkPage({view='my',student}){
   if(!user)return <main className="srl-page"><section className="srl-panel"><h1>Sign in required</h1><p>Sign in to your Chuka Comrades student account to request a room link.</p><a href="#home">Return to Chuka Comrades</a></section></main>
   return <main className="srl-page">
     <header className="srl-top"><a href="#home"><ArrowLeft size={17}/> Chuka Comrades</a><span>{view==='find'?'FIND HOSTEL':'MY HOSTEL'}</span></header>
-    <section className="srl-hero"><span><House size={20}/> CHUKA HOUSE CONNECT</span><h1>{view==='find'?'Find a hostel':'My Hostel'}</h1><p>{view==='find'?'Explore approved hostels, compare room types and request a link to your chosen room.':'View your hostel room link, invitations and rent information.'}</p><div className="srl-student-identity"><div><small>STUDENT NAME</small><strong>{student?.full_name||'Profile name unavailable'}</strong></div><div><small>REGISTRATION NUMBER</small><strong>{student?.registration_number||'Not available'}</strong></div></div><nav className="srl-view-switch"><a className={view==='find'?'active':''} href="#/hostel">Find Hostel</a><a className={view==='my'?'active':''} href="#/my-room">My Hostel</a></nav></section>
+    <section className="srl-hero"><span><House size={20}/> CHUKA HOUSE CONNECT</span><h1>{view==='find'?'Find a hostel':'My Hostel'}</h1><p>{view==='find'?'Find a safe place to stay, compare rooms and contact landlords directly.':'View your hostel room link, invitations and rent information.'}</p><div className="srl-student-identity"><div><small>STUDENT NAME</small><strong>{student?.full_name||'Profile name unavailable'}</strong></div><div><small>REGISTRATION NUMBER</small><strong>{student?.registration_number||'Not available'}</strong></div></div><nav className="srl-view-switch"><a className={view==='find'?'active':''} href="#/hostel">Find Hostel</a><a className={view==='my'?'active':''} href="#/my-room">My Hostel</a></nav></section>
+    {view==='find'&&<section className="srl-safety-panel" aria-label="Hostel safety and support"><div className="srl-safety-icon"><ShieldCheck size={22}/></div><div className="srl-safety-copy"><strong>Stay alert. Find a hostel safely.</strong><p><b>Never get scammed:</b> visit the hostel in person, confirm the room and landlord, and never pay before you have viewed the room and agreed on the terms.</p><p><b>Live safely:</b> arrange meetings in a public place or at the hostel with someone you trust. Do not share passwords, PINs or one-time codes.</p><p><b>Need help?</b> Report a room or safety issue from your My Hostel page and our accommodation support team can follow up.</p><a href="#/my-room" className="srl-safety-report">Open My Hostel to report an issue <ArrowLeft size={14}/></a></div></section>}
     {notice&&<div className="srl-notice"><CheckCircle2 size={17}/>{notice}</div>}
     {error&&<div className="srl-error">{error}</div>}
     {view==='find' && <section className="srl-panel">
@@ -143,7 +144,7 @@ export default function StudentRoomLinkPage({view='my',student}){
               <label className="srl-wide">Message to landlord (optional)<textarea rows="3" maxLength="1000" value={requestNote} onChange={e=>setRequestNote(e.target.value)} placeholder={requestKind==='visit'?'Tell the landlord when you would like to view the hostel.':'Share any room requirements or questions.'}/></label>
               <button className="srl-submit srl-wide" type="submit" disabled={loading}>{loading?'Sending request…':requestKind==='visit'?'Send visit request':'Send booking request'}</button>
             </form>
-            <p className="srl-booking-hint">No payment is made in the app. If the landlord reserves a room, pay the deposit directly and submit only your M-Pesa transaction code here.</p>
+            <p className="srl-booking-hint">Chuka House Connect is free. Any rent or deposit is agreed directly with the landlord. View the room first, meet safely in public, and never pay before you have verified the room and landlord.</p>
           </div>}
         </div>
         {(hostel.hostel_room_types||[]).map(type=><div className="srl-type" key={type.id}>
