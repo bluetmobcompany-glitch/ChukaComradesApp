@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AlertCircle, Camera, CheckCircle2, Clock3, RefreshCw, Send } from 'lucide-react'
-import { supabase } from '../lib/supabase.js'
+import { hostelSupabase as supabase } from '../lib/supabase.js'
 import './student-room-issues.css'
 
 const BUCKET = 'hostel-room-issues'
