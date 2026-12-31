@@ -25,7 +25,15 @@ export default function ClubsPage({ user, student }) {
   const [error,setError] = useState('')
   const [notice,setNotice] = useState('')
   const [applications,setApplications] = useState([])
-  const [members,setMembers] = useState([])\n  const [posts,setPosts] = useState([])\n  const [postDraft,setPostDraft] = useState('')\n  const [postType,setPostType] = useState('post')\n  const [mediaUrl,setMediaUrl] = useState('')\n  const [mediaType,setMediaType] = useState('image')\n  const [commentDrafts,setCommentDrafts] = useState({})\n  const [comments,setComments] = useState({})\n  const [myReactions,setMyReactions] = useState({})
+  const [members,setMembers] = useState([])
+  const [posts,setPosts] = useState([])
+  const [postDraft,setPostDraft] = useState('')
+  const [postType,setPostType] = useState('post')
+  const [mediaUrl,setMediaUrl] = useState('')
+  const [mediaType,setMediaType] = useState('image')
+  const [commentDrafts,setCommentDrafts] = useState({})
+  const [comments,setComments] = useState({})
+  const [myReactions,setMyReactions] = useState({})
 
   const refresh = async () => {
     if (!supabaseReady || !supabase) { setLoading(false); return }
@@ -53,31 +61,6 @@ export default function ClubsPage({ user, student }) {
     setLogoPreview(preview)
     return ()=>URL.revokeObjectURL(preview)
   },[logoFile])
-  useEffect(()=>{
-    const params=new URLSearchParams(window.location.search)
-    const reference=params.get('reference')||params.get('trxref')
-    if(params.get('club_payment')!=='1'||!reference||!user||!supabase) return
-    let active=true
-    const finish=async()=>{
-      try{
-        const action=reference.startsWith('clubs-reg-')?'verify_registration':'verify_renewal'
-        const {data,error:e}=await supabase.functions.invoke('chuka-clubs-payments',{body:{action,reference}})
-        if(e) throw e
-        if(!data?.success) throw new Error(data?.error||'Payment confirmation is still pending.')
-        if(!active)return
-        window.history.replaceState({},document.title,window.location.pathname+'#/clubs')
-        setNotice(action==='verify_registration'?'Payment confirmed. Your club profile is now active.':'Payment confirmed. Club management access has been restored.')
-        await refresh()
-      }catch(e){
-        if(!active)return
-        setError((e.message||'Payment confirmation failed.')+' Do not pay again if Paystack already charged you.')
-      }
-    }
-    finish()
-    return ()=>{active=false}
-  },[user?.uid])
-
-
   const filtered = useMemo(()=>clubs.filter(c=>
     (category==='All'||c.category===category) &&
     [c.name,c.acronym,c.description,c.category].join(' ').toLowerCase().includes(search.toLowerCase())
@@ -87,25 +70,33 @@ export default function ClubsPage({ user, student }) {
 
   async function registerClub(event) {
     event.preventDefault()
-    if (!user) { setError('Sign in to Chuka Comrades before registering a club.'); return }
-    if (!student?.full_name || !student?.registration_number) { setError('Complete your student profile before registering a club.'); return }
+    if (!user) { setError('Sign in to Chuka Comrades before creating a club.'); return }
+    if (!student?.full_name || !student?.registration_number) { setError('Complete your student profile before creating a club.'); return }
     if (!supabaseReady || !supabase) { setError('The club service is not configured yet.'); return }
     setSaving(true); setError('')
     try {
       const slug=slugify(form.name)
-      let logo_path=null
+      let logo_url=null
       if(logoFile){
         const extension=logoFile.type==='image/png'?'png':logoFile.type==='image/webp'?'webp':'jpg'
-        logo_path=`${user.uid}/clubs/${slug}-${crypto.randomUUID()}.${extension}`
-        const {error:uploadError}=await supabase.storage.from('club-logos').upload(logo_path,logoFile,{cacheControl:'3600',contentType:logoFile.type,upsert:false})
+        const logoPath=`${user.uid}/clubs/${slug}-${crypto.randomUUID()}.${extension}`
+        const {error:uploadError}=await supabase.storage.from('club-logos').upload(logoPath,logoFile,{cacheControl:'3600',contentType:logoFile.type,upsert:false})
         if(uploadError) throw new Error(`Logo upload failed: ${uploadError.message}`)
+        logo_url=supabase.storage.from('club-logos').getPublicUrl(logoPath).data.publicUrl
       }
-      const payload = {...form, logo_path, membership_fee_kes:form.membership_fee_type==='paid'?Number(form.membership_fee_kes):0, slug}
-      const {data,error:invokeError}=await supabase.functions.invoke('chuka-clubs-payments',{body:{action:'initialize_registration',club:payload}})
-      if (invokeError) throw invokeError
-      if (!data?.authorization_url) throw new Error(data?.error||'Could not start club registration payment.')
-      window.location.assign(data.authorization_url)
-    } catch(e) { setError(e.message||'Registration could not be started.') }
+      const payload={owner_id:user.uid,owner_user_id:user.uid,name:form.name.trim(),acronym:form.acronym.trim(),slug,
+        category:form.category,description:form.description.trim(),purpose:form.purpose.trim(),objectives:form.purpose.trim(),
+        campus_location:form.campus_location,contact_email:form.contact_email.trim()||null,
+        contact_whatsapp:form.contact_whatsapp.trim()||null,contact_phone:form.contact_whatsapp.trim()||null,
+        joining_method:form.visibility==='public'?'instant':'approval',membership_fee_type:'free',membership_fee_kes:0,
+        visibility:form.visibility,is_public:form.visibility==='public',status:'active',logo_url}
+      const {data,error:e}=await supabase.from('clubs').insert(payload).select().single()
+      if(e) throw e
+      setClubs(current=>[data,...current]);setMyClubs(current=>[data,...current])
+      setSelected(data);setShowRegister(false);setTab('club');setForm(EMPTY_FORM);setLogoFile(null)
+      setNotice('Your club is live! You are its founder and first member.')
+      await refresh();await loadClubPosts(data)
+    } catch(e) { setError(e.message||'Club could not be created.') }
     finally { setSaving(false) }
   }
 
@@ -128,7 +119,35 @@ export default function ClubsPage({ user, student }) {
     finally { setSaving(false) }
   }
 
-  async function loadClubPosts(club) {\n    if(!supabase||!club?.id)return\n    const {data,error:e}=await supabase.from('club_posts').select('*').eq('club_id',club.id).order('pinned',{ascending:false}).order('created_at',{ascending:false})\n    if(e){setError(e.message);return}\n    setPosts(data||[])\n    const ids=(data||[]).map(p=>p.id)\n    if(ids.length){const [{data:rows},{data:likes}]=await Promise.all([supabase.from('club_post_comments').select('*').in('post_id',ids).order('created_at'),supabase.from('club_post_reactions').select('*').in('post_id',ids)]);const grouped={};(rows||[]).forEach(row=>(grouped[row.post_id]??=[]).push(row));setComments(grouped);const mine={};(likes||[]).forEach(row=>{if(row.student_id===user?.uid)mine[row.post_id]=true});setMyReactions(mine);setPosts((data||[]).map(post=>({...post,_reactionCount:(likes||[]).filter(l=>l.post_id===post.id).length,_myReaction:mine[post.id]})))}else{setComments({});setPosts(data||[]);setMyReactions({})}\n  }\n\n  async function publishPost(event){\n    event.preventDefault();if(!user||!selected)return\n    if(!myMemberships.some(m=>m.club_id===selected.id&&m.status==='active')&&!myClubs.some(c=>c.id===selected.id)){setError('Join this club before posting.');return}\n    setSaving(true);setError('')\n    try{const {error:e}=await supabase.from('club_posts').insert({club_id:selected.id,author_id:user.uid,post_type:postType,body:postDraft.trim(),media_url:mediaUrl.trim()||null,media_type:mediaUrl.trim()?mediaType:null})\n      if(e)throw e;setPostDraft('');setMediaUrl('');setPostType('post');await loadClubPosts(selected)}catch(e){setError(e.message||'Post could not be published.')}finally{setSaving(false)}\n  }\n\n  async function toggleReaction(post){\n    if(!user)return setError('Sign in to react to posts.')\n    const mine=myReactions[post.id]\n    try{if(mine){const {error:e}=await supabase.from('club_post_reactions').delete().eq('post_id',post.id).eq('student_id',user.uid);if(e)throw e}else{const {error:e}=await supabase.from('club_post_reactions').insert({post_id:post.id,club_id:selected.id,student_id:user.uid,reaction:'like'});if(e&&e.code!=='23505')throw e}await loadClubPosts(selected)}catch(e){setError(e.message)}\n  }\n\n  async function addComment(post){\n    const body=(commentDrafts[post.id]||'').trim();if(!body||!user)return\n    try{const {error:e}=await supabase.from('club_post_comments').insert({post_id:post.id,club_id:selected.id,author_id:user.uid,body});if(e)throw e;setCommentDrafts(v=>({...v,[post.id]:''}));await loadClubPosts(selected)}catch(e){setError(e.message)}\n  }\n\n  async function openManagement(club) {
+  async function loadClubPosts(club) {
+    if(!supabase||!club?.id)return
+    const {data,error:e}=await supabase.from('club_posts').select('*').eq('club_id',club.id).order('pinned',{ascending:false}).order('created_at',{ascending:false})
+    if(e){setError(e.message);return}
+    setPosts(data||[])
+    const ids=(data||[]).map(p=>p.id)
+    if(ids.length){const [{data:rows},{data:likes}]=await Promise.all([supabase.from('club_post_comments').select('*').in('post_id',ids).order('created_at'),supabase.from('club_post_reactions').select('*').in('post_id',ids)]);const grouped={};(rows||[]).forEach(row=>(grouped[row.post_id]??=[]).push(row));setComments(grouped);const mine={};(likes||[]).forEach(row=>{if(row.student_id===user?.uid)mine[row.post_id]=true});setMyReactions(mine);setPosts((data||[]).map(post=>({...post,_reactionCount:(likes||[]).filter(l=>l.post_id===post.id).length,_myReaction:mine[post.id]})))}else{setComments({});setPosts(data||[]);setMyReactions({})}
+  }
+
+  async function publishPost(event){
+    event.preventDefault();if(!user||!selected)return
+    if(!myMemberships.some(m=>m.club_id===selected.id&&m.status==='active')&&!myClubs.some(c=>c.id===selected.id)){setError('Join this club before posting.');return}
+    setSaving(true);setError('')
+    try{const {error:e}=await supabase.from('club_posts').insert({club_id:selected.id,author_id:user.uid,post_type:postType,body:postDraft.trim(),media_url:mediaUrl.trim()||null,media_type:mediaUrl.trim()?mediaType:null})
+      if(e)throw e;setPostDraft('');setMediaUrl('');setPostType('post');await loadClubPosts(selected)}catch(e){setError(e.message||'Post could not be published.')}finally{setSaving(false)}
+  }
+
+  async function toggleReaction(post){
+    if(!user)return setError('Sign in to react to posts.')
+    const mine=myReactions[post.id]
+    try{if(mine){const {error:e}=await supabase.from('club_post_reactions').delete().eq('post_id',post.id).eq('student_id',user.uid);if(e)throw e}else{const {error:e}=await supabase.from('club_post_reactions').insert({post_id:post.id,club_id:selected.id,student_id:user.uid,reaction:'like'});if(e&&e.code!=='23505')throw e}await loadClubPosts(selected)}catch(e){setError(e.message)}
+  }
+
+  async function addComment(post){
+    const body=(commentDrafts[post.id]||'').trim();if(!body||!user)return
+    try{const {error:e}=await supabase.from('club_post_comments').insert({post_id:post.id,club_id:selected.id,author_id:user.uid,body});if(e)throw e;setCommentDrafts(v=>({...v,[post.id]:''}));await loadClubPosts(selected)}catch(e){setError(e.message)}
+  }
+
+  async function openManagement(club) {
     setSelected(club); setTab('manage'); setNotice(''); setError('')
     if (!user) return
     const [{data:apps},{data:people}] = await Promise.all([
