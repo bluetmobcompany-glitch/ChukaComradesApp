@@ -99,3 +99,7 @@
 .soko-store-billing small{font-size:12px;line-height:1.45;opacity:.76}
 .soko-trial-note{padding:11px 12px;border-radius:10px;background:rgba(37,99,235,.07);font-size:13px;line-height:1.5}
 @media(max-width:560px){.soko-store-billing{align-items:stretch;flex-direction:column}.soko-store-billing .soko-service-primary{width:100%}}
+
+
+.soko-service-safety-note{margin:12px 0;padding:11px 12px;border:1px solid #dcecdf;border-radius:10px;background:#f2faf4;color:#28613b;font-size:11px;line-height:1.55}
+.soko-trial-note{padding:11px 12px;border-radius:10px;background:#f2faf4;color:#28613b;font-size:11px;line-height:1.55}
