@@ -1,5 +1,5 @@
 import { useEffect,useState } from 'react'
-import { supabase } from '../lib/supabase.js'
+import { hostelSupabase as supabase } from '../lib/supabase.js'
 import './student-rent-payments.css'
 const money=n=>Number(n||0).toLocaleString('en-KE')
 export default function StudentRentPayments({user}){
