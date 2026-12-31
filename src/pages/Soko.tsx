@@ -74,6 +74,9 @@ export default function Soko({ user }: { user: User | null }) {
   const [listingsError, setListingsError] = useState('')
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All items')
+  const [locationFilter, setLocationFilter] = useState('')
+  const [priceFilter, setPriceFilter] = useState('any')
+  const [sortOrder, setSortOrder] = useState<'newest'|'price-low'|'price-high'>('newest')
   const [selected, setSelected] = useState<Listing | null>(null)
   const [myListings, setMyListings] = useState<Listing[]>([])
   const [activeTab, setActiveTab] = useState<'browse' | 'mine' | 'requests' | 'my-requests'>('browse')
@@ -508,12 +511,16 @@ export default function Soko({ user }: { user: User | null }) {
 
   const visibleListings = useMemo(() => {
     const needle = query.trim().toLowerCase()
+    const area = locationFilter.trim().toLowerCase()
     return listings.filter(item => {
       const categoryMatch = category === 'All items' || item.category === category
       const textMatch = !needle || [item.title, item.description, item.category, item.location, item.seller_name].join(' ').toLowerCase().includes(needle)
-      return categoryMatch && textMatch
-    })
-  }, [listings, query, category])
+      const locationMatch = !area || item.location.toLowerCase().includes(area)
+      const price = Number(item.price_kes || 0)
+      const priceMatch = priceFilter === 'any' || (priceFilter === 'under-500' && price > 0 && price <= 500) || (priceFilter === '500-2000' && price >= 500 && price <= 2000) || (priceFilter === 'over-2000' && price > 2000) || (priceFilter === 'on-request' && !item.price_kes)
+      return categoryMatch && textMatch && locationMatch && priceMatch
+    }).sort((a,b) => sortOrder === 'price-low' ? Number(a.price_kes || 0)-Number(b.price_kes || 0) : sortOrder === 'price-high' ? Number(b.price_kes || 0)-Number(a.price_kes || 0) : new Date(b.created_at).getTime()-new Date(a.created_at).getTime())
+  }, [listings, query, category, locationFilter, priceFilter, sortOrder])
 
   if (!user) {
     return <main className="soko-page">
@@ -541,6 +548,12 @@ export default function Soko({ user }: { user: User | null }) {
       </div>
       <div className="soko-search"><Search size={19}/><input aria-label="Search all of Chuka Soko" placeholder="Try laptop, bedsitter, laundry, food, printing…" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Enter") document.getElementById("soko-listings")?.scrollIntoView({ behavior: "smooth" }) }} /><button type="button" onClick={() => document.getElementById('soko-listings')?.scrollIntoView({ behavior: 'smooth' })}>Find</button></div>
     </section>
+
+    <nav className="soko-discovery-nav" aria-label="Explore Chuka Soko">
+      <button type="button" onClick={() => document.getElementById('soko-listings')?.scrollIntoView({behavior:'smooth'})}><ShoppingBag size={18}/><span><strong>Shop products</strong><small>Find items for sale</small></span><ArrowRight size={15}/></button>
+      <button type="button" onClick={() => document.getElementById('soko-services')?.scrollIntoView({behavior:'smooth'})}><Store size={18}/><span><strong>Find services & stores</strong><small>Discover local providers</small></span><ArrowRight size={15}/></button>
+      <button type="button" onClick={() => {setActiveTab('requests');document.getElementById('soko-listings')?.scrollIntoView({behavior:'smooth'})}}><MessageCircle size={18}/><span><strong>What people need</strong><small>Browse buyer requests</small></span><ArrowRight size={15}/></button>
+    </nav>
 
     {loading ? <section className="soko-loading">Preparing your marketplace…</section> : !ready ? <section className="soko-setup-wrap">
       <div className="soko-setup-card">
@@ -570,13 +583,19 @@ export default function Soko({ user }: { user: User | null }) {
         <div className="soko-category-strip" aria-label="Marketplace categories">
           {CATEGORIES.map(item => <button type="button" key={item} className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item}</button>)}
         </div>
-        <div className="soko-results-line"><span><SlidersHorizontal size={15}/> {visibleListings.length} {visibleListings.length === 1 ? 'listing' : 'listings'} {category !== 'All items' ? `in ${category}` : 'available'}</span><span>Newest first</span></div>
+        <div className="soko-filter-row" aria-label="Filter products">
+          <label><MapPin size={14}/><input aria-label="Filter by location" value={locationFilter} onChange={event=>setLocationFilter(event.target.value)} placeholder="Filter by area"/></label>
+          <select aria-label="Filter by price" value={priceFilter} onChange={event=>setPriceFilter(event.target.value)}><option value="any">Any price</option><option value="under-500">Under KSh 500</option><option value="500-2000">KSh 500–2,000</option><option value="over-2000">Above KSh 2,000</option><option value="on-request">Price on request</option></select>
+          <select aria-label="Sort products" value={sortOrder} onChange={event=>setSortOrder(event.target.value as 'newest'|'price-low'|'price-high')}><option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select>
+          {(locationFilter||priceFilter!=='any'||sortOrder!=='newest')&&<button type="button" onClick={()=>{setLocationFilter('');setPriceFilter('any');setSortOrder('newest')}}>Reset filters</button>}
+        </div>
+        <div className="soko-results-line"><span><SlidersHorizontal size={15}/> {visibleListings.length} {visibleListings.length === 1 ? 'listing' : 'listings'} {category !== 'All items' ? `in ${category}` : 'available'}</span><span>{sortOrder==='newest'?'Newest first':sortOrder==='price-low'?'Lowest price first':'Highest price first'}</span></div>
         {listingsLoading ? <div className="soko-empty-state"><span className="soko-spinner"/><h3>Loading listings…</h3><p>Finding the latest items around Chuka.</p></div> : listingsError ? <div className="soko-empty-state soko-load-error"><h3>We couldn't load the marketplace</h3><p>{listingsError}</p><button type="button" className="soko-secondary-button" onClick={() => setReady(false)}>Check your details and retry</button></div> : visibleListings.length ? <div className="soko-listing-grid">
           {visibleListings.map(item => <article className="soko-listing-card" key={item.id} onClick={() => setSelected(item)} tabIndex={0} onKeyDown={event => { if (event.key === 'Enter') setSelected(item) }}>
             <div className="soko-listing-image">{item.image_url ? <img src={item.image_url} alt={item.title} loading="lazy"/> : <div className="soko-image-placeholder"><ShoppingBag size={34}/><span>{item.category}</span></div>}<span className="soko-condition">{item.item_condition}</span></div>
             <div className="soko-listing-info"><span className="soko-listing-category">{item.category}</span><h3>{item.title}</h3><strong className="soko-listing-price">{money(item.price_kes)}</strong><div className="soko-listing-meta"><span><MapPin size={13}/> {item.location}</span><span>{timeAgo(item.created_at)}</span></div><div className="soko-seller-line"><span className="soko-seller-name">{item.seller_name}</span><span className="soko-view-details">View details <ArrowRight size={13}/></span></div></div>
           </article>)}
-        </div> : <div className="soko-empty-state"><div className="soko-empty-icon"><ShoppingBag size={26}/></div><h3>{query || category !== 'All items' ? 'No matching listings yet' : 'The marketplace is ready for its first listings'}</h3><p>{query || category !== 'All items' ? 'Try another search or choose a different category.' : 'New products and services posted by Chuka students will appear here. Check back soon.'}</p>{(query || category !== 'All items') && <button type="button" className="soko-secondary-button" onClick={() => { setQuery(''); setCategory('All items') }}>Clear filters</button>}</div>}
+        </div> : <div className="soko-empty-state"><div className="soko-empty-icon"><ShoppingBag size={26}/></div><h3>{query || category !== 'All items' ? 'No matching listings yet' : 'The marketplace is ready for its first listings'}</h3><p>{query || category !== 'All items' ? 'Try another search or choose a different category.' : 'New products and services posted by Chuka students will appear here. Check back soon.'}</p>{(query || category !== 'All items') && <button type="button" className="soko-secondary-button" onClick={() => { setQuery(''); setCategory('All items'); setLocationFilter(''); setPriceFilter('any'); setSortOrder('newest') }}>Clear filters</button>}</div>}
         </>}
       </section>
       <SokoServices user={user} phone={phone} whatsapp={whatsapp} searchQuery={query}/>
