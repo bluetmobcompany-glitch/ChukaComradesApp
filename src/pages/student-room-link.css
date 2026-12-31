@@ -104,5 +104,5 @@
 .srl-landlord-connect h2{margin:0 0 7px;color:#193b2b;font-size:18px}
 .srl-landlord-connect p{margin:0 0 8px;color:#4d6656;font-size:13px;line-height:1.6}
 .srl-landlord-connect strong{display:block;color:#315b3e;font-size:12px;line-height:1.5}
-.srl-landlord-connect a{display:inline-flex;margin-top:12px;padding:9px 12px;border-radius:10px;background:#214d32;color:#fff;text-decoration:none;font-size:12px;font-weight:750}
+.srl-landlord-contact{display:block;margin-top:12px;color:#315b3e;font-size:12px;font-weight:750}
 @media(max-width:600px){.srl-landlord-connect{gap:10px;padding:14px}.srl-landlord-connect-icon{flex-basis:36px;width:36px;height:36px}.srl-landlord-connect h2{font-size:16px}.srl-landlord-connect p{font-size:12px}}
