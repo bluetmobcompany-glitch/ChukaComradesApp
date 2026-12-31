@@ -113,6 +113,14 @@ Deno.serve(async (req: Request) => {
 
     const user = await identity(req);
     if (action === "status") {
+      const { data: profile, error } = await db.from("student_profiles").select("id").eq("id", user.uid).maybeSingle();
+      if (error) throw error;
+      return json({ access: Boolean(profile), free: true, reason: profile ? null : "student_profile_missing", semester: null, subscription: null });
+    }
+    if (action === "initialize" || action === "verify") {
+      return json({ success: true, access: true, free: true, message: "Chuka House Connect access is free. No subscription payment is required." });
+    }
+    if (action === "status") {
       const { data: profile, error } = await db.from("student_profiles").select("id,email").eq("id", user.uid).maybeSingle();
       if (error) throw error;
       if (!profile) return json({ access: false, reason: "student_profile_missing", semester: null, subscription: null });
