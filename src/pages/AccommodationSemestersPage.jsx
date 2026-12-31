@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CalendarDays, CheckCircle2, Clock3, Plus, RefreshCw, Users, Zap } from 'lucide-react'
-import { supabase } from '../lib/supabase.js'
+import { hostelSupabase as supabase } from '../lib/supabase.js'
 import './accommodation-semesters.css'
 
 const dateLabel = value => value ? new Date(value+'T00:00:00').toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}) : '—'
