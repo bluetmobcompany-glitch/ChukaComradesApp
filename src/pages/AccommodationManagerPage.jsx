@@ -15,7 +15,7 @@ const sections = [
   { id:'directory', label:'Student & landlord search', Icon:Search },
   { id:'semesters', label:'Semester subscriptions', Icon:CalendarDays },
   { id:'properties', label:'Hostel approvals', Icon:House },
-  { id:'complaints', label:'Student complaints', Icon:MessageSquareWarning },
+  { id:'complaints', label:'Support reports', Icon:MessageSquareWarning },
   { id:'activity', label:'Activity history', Icon:Activity },
   { id:'profile', label:'Profile & security', Icon:KeyRound }
 ]
