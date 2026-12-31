@@ -691,3 +691,32 @@
 @media (max-width: 600px) {
   .vibe-facebook-comments { margin-left: 42px; padding-left: 10px; padding-right: 8px; }
 }
+
+
+/* Chuka Vibe comment action and rich private-message attachments */
+.vibe-whatsapp .vibe-chat-actions button.comment-active { color: #1877f2 !important; }
+.vibe-whatsapp .vibe-chat-actions button span { white-space: nowrap; }
+.vibe-whatsapp .vibe-facebook-comments { margin-top: 7px; }
+.vibe-whatsapp .vibe-facebook-replies { display: flex; flex-direction: column; gap: 8px; }
+.vibe-whatsapp .vibe-facebook-reply {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 9px;
+  padding: 9px 12px; border-radius: 16px; background: #e4e6eb;
+}
+.vibe-whatsapp .vibe-facebook-reply span { flex: 1 1 100%; overflow-wrap: anywhere; }
+.vibe-whatsapp .vibe-facebook-reply time { margin-left: auto; }
+.vibe-whatsapp .vibe-dm-attach {
+  display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px;
+  color: #1877f2; cursor: pointer; border-radius: 50%;
+}
+.vibe-whatsapp .vibe-dm-attach:hover { background: #eef4ff; }
+.vibe-whatsapp .vibe-dm-attach input { display: none; }
+.vibe-whatsapp .vibe-dm-media {
+  display: block; max-width: min(100%, 360px); max-height: 360px;
+  margin: 6px 0; border-radius: 12px; object-fit: contain;
+}
+.vibe-whatsapp .vibe-thread-composer { display: flex; align-items: center; gap: 7px; }
+.vibe-whatsapp .vibe-thread-composer input:not([type="file"]) { min-width: 0; flex: 1; }
+@media (max-width: 600px) {
+  .vibe-whatsapp .vibe-dm-media { max-width: 100%; max-height: 300px; }
+  .vibe-whatsapp .vibe-chat-actions button { font-size: 12px !important; }
+}
