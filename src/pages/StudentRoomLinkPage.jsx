@@ -46,9 +46,27 @@ export default function StudentRoomLinkPage({view='my',student}){
     if(!user||!supabase)return
     setLoading(true);setError('')
     try{
-      const {data:profile,error:profileError}=await supabase.from('student_profiles').select('id').eq('id',user.uid).maybeSingle()
-      if(profileError)throw profileError
-      if(!profile)throw new Error('Complete your student profile before requesting a hostel link.')
+      const profileValues={
+        id:user.uid,
+        email:user.email||'',
+        full_name:student?.full_name||user.displayName||'Student',
+        registration_number:student?.registration_number||'',
+        faculty:student?.faculty||'',
+        course:student?.course||'',
+        year_of_study:Number(student?.year_of_study)||null,
+        semester:Number(student?.semester)||null,
+        phone:student?.phone||null,
+        whatsapp:student?.whatsapp||null,
+        is_class_rep:Boolean(student?.is_class_rep)
+      }
+      if(profileValues.registration_number&&profileValues.faculty&&profileValues.course&&profileValues.year_of_study&&profileValues.semester){
+        const {error:profileError}=await supabase.from('student_profiles').upsert(profileValues,{onConflict:'id'})
+        if(profileError)throw profileError
+      }else{
+        const {data:profile,error:profileError}=await supabase.from('student_profiles').select('id').eq('id',user.uid).maybeSingle()
+        if(profileError)throw profileError
+        if(!profile)throw new Error('Complete your student profile before requesting a hostel link.')
+      }
       const {data:properties,error:hostelError}=await supabase.from('landlord_hostels').select('id,name,area,landmark,image_paths,hostel_room_types(id,name,description,rent_amount,rent_period,deposit_amount,provided_items,included_in_rent,image_paths,video_path,hostel_rooms(id,room_number,availability,listing_status))').eq('status','approved').order('name')
       if(hostelError)throw hostelError
       setHostels(properties||[])
