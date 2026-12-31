@@ -30,6 +30,7 @@ function ChukaVibePage({ user, profile, supabase }) {
   const [communityError, setCommunityError] = useState('')
   const [replyTo, setReplyTo] = useState(null)
   const [replyStyle, setReplyStyle] = useState('facebook')
+  const [expandedComments, setExpandedComments] = useState(() => new Set())
   const [likeCounts, setLikeCounts] = useState({})
   const [conversations, setConversations] = useState([])
   const [activeConversation, setActiveConversation] = useState(null)
@@ -358,10 +359,10 @@ function ChukaVibePage({ user, profile, supabase }) {
                   {replyStyle === 'whatsapp' && parentPost && <div className="vibe-reply-quote">Replying to @{parentPost.author_name}: {parentPost.caption || 'Shared media'}</div>}{post.caption && <p>{post.caption}</p>}
                   {post.media_url && post.post_type === 'video' && <video className="vibe-chat-media" src={post.media_url} controls playsInline preload="metadata"/>}
                   {post.media_url && post.post_type === 'photo' && <img className="vibe-chat-media" src={post.media_url} alt="Shared in Chuka Vibe"/>}
-                  <div className="vibe-chat-actions"><button type="button" className={liked.has(post.id) ? 'liked' : ''} onClick={() => toggleLike(post.id)}><Heart size={15} fill={liked.has(post.id) ? 'currentColor' : 'none'}/><span>Like · {likeCounts[post.id] || 0}</span></button><button type="button" onClick={() => startReply(post)}><MessageCircle size={15}/> Comment</button></div>
+                  <div className="vibe-chat-actions"><button type="button" className={liked.has(post.id) ? 'liked' : ''} onClick={() => toggleLike(post.id)}><Heart size={15} fill={liked.has(post.id) ? 'currentColor' : 'none'}/><span>Like · {likeCounts[post.id] || 0}</span></button><button type="button" onClick={() => { setExpandedComments(current => { const next = new Set(current); next.add(post.id); return next }); startReply(post) }}><MessageCircle size={15}/> Comment</button></div>
                 </div>
               </div>
-              {childReplies.length > 0 && <div className="vibe-facebook-replies">{childReplies.map(reply => <div className="vibe-facebook-reply" key={reply.id}><strong>@{reply.author_name || 'chuka_student'}</strong><span>{reply.caption || 'Shared media'}</span><time>{new Date(reply.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div>)}</div>}
+              {childReplies.length > 0 && <div className="vibe-facebook-comments"><button type="button" className="vibe-comments-toggle" aria-expanded={expandedComments.has(post.id)} onClick={() => setExpandedComments(current => { const next = new Set(current); next.has(post.id) ? next.delete(post.id) : next.add(post.id); return next })}>{expandedComments.has(post.id) ? 'Hide comments' : `View ${childReplies.length === 1 ? 'comment' : `all ${childReplies.length} comments`}`} <span>{expandedComments.has(post.id) ? '⌃' : '⌄'}</span></button>{expandedComments.has(post.id) && <div className="vibe-facebook-replies">{childReplies.map(reply => <div className="vibe-facebook-reply" key={reply.id}><strong>@{reply.author_name || 'chuka_student'}</strong><span>{reply.caption || 'Shared media'}</span><time>{new Date(reply.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div>)}</div>}</div>}
             </article>
           })}
           <div ref={bottomRef}/>
