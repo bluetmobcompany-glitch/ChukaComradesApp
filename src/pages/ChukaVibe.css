@@ -437,3 +437,234 @@
     max-width: 980px;
   }
 }
+
+
+/* Refined desktop experience: proper app header, balanced three-column frame and spacious feed. */
+@media (min-width: 900px) {
+  .chuka-vibe.vibe-whatsapp {
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    background: #f0f2f5;
+  }
+  .vibe-whatsapp .vibe-header {
+    display: flex !important;
+    flex: 0 0 68px;
+    height: 68px;
+    min-height: 68px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 clamp(28px, 4vw, 64px) !important;
+    background: #fff;
+    border-bottom: 1px solid #e4e6eb;
+    box-shadow: 0 1px 3px rgba(0,0,0,.035);
+    position: relative;
+    z-index: 35;
+  }
+  .vibe-whatsapp .vibe-wordmark {font-size: 19px;gap: 10px}
+  .vibe-whatsapp .vibe-mark {width: 36px;height: 36px;display:grid;place-items:center}
+  .vibe-whatsapp .vibe-campus-tag {
+    display: block !important;
+    margin-left: 28px;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .14em;
+    color: #89929c;
+  }
+  .vibe-whatsapp .vibe-header-profile {
+    display: grid !important;
+    margin-left: auto;
+    width: 42px;
+    height: 42px;
+    background: #eef4ff;
+    color: #1877f2;
+  }
+  .vibe-whatsapp .vibe-mobile-nav {display:none !important}
+  .vibe-whatsapp .vibe-content {
+    display: grid !important;
+    grid-template-columns: 220px minmax(0, 760px) 260px;
+    align-items: start;
+    justify-content: center;
+    gap: clamp(22px, 2.2vw, 36px);
+    width: 100%;
+    max-width: 1480px;
+    height: calc(100dvh - 68px);
+    max-height: calc(100dvh - 68px);
+    min-height: 0;
+    margin: 0 auto;
+    padding: 26px 28px 22px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .vibe-whatsapp .vibe-rail {
+    display: flex !important;
+    flex-direction: column;
+    gap: 7px;
+    position: sticky;
+    top: 22px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #e4e6eb;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.035);
+  }
+  .vibe-whatsapp .vibe-rail button {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 48px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: #4b5563;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+  }
+  .vibe-whatsapp .vibe-rail button:hover {background:#f4f7fb;transform:translateX(2px)}
+  .vibe-whatsapp .vibe-rail button.active {background:#eaf2ff;color:#1877f2}
+  .vibe-whatsapp .vibe-rail-note {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 12px;
+    padding: 15px 12px 8px;
+    border-top: 1px solid #edf0f3;
+    background: transparent;
+    border-radius: 0;
+  }
+  .vibe-whatsapp .vibe-rail-note strong {font-size:13px;color:#20242a}
+  .vibe-whatsapp .vibe-rail-note span {font-size:11px;line-height:1.5;color:#89929c}
+  .vibe-whatsapp .vibe-main {
+    display: flex !important;
+    flex-direction: column;
+    width: 100%;
+    max-width: 760px;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0 !important;
+    overflow: hidden;
+    background: transparent;
+  }
+  .vibe-whatsapp .vibe-main:has(.vibe-chat-list) {width:100%;max-width:760px;margin:0;padding:0!important}
+  .vibe-whatsapp .vibe-chat-heading {
+    display: flex !important;
+    flex: 0 0 auto;
+    padding: 0 2px 17px;
+    margin: 0;
+    border: 0;
+    background: transparent;
+  }
+  .vibe-whatsapp .vibe-chat-heading h1 {font-size:26px;line-height:1.2;font-weight:800;color:#20242a}
+  .vibe-whatsapp .vibe-chat-composer {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 18px !important;
+    padding: 14px 16px !important;
+    border: 1px solid #e4e6eb !important;
+    border-radius: 16px !important;
+    background: #fff !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,.035) !important;
+  }
+  .vibe-whatsapp .vibe-chat-composer>input:not(.vibe-hidden-file) {
+    height: 46px;
+    padding: 0 18px !important;
+    background: #f0f2f5 !important;
+    border: 1px solid transparent !important;
+    border-radius: 24px !important;
+    font-size: 14px !important;
+  }
+  .vibe-whatsapp .vibe-chat-composer>input:focus {outline:2px solid #cfe0ff;border-color:#8bb7ff!important}
+  .vibe-whatsapp .vibe-attach-button,.vibe-whatsapp .vibe-send-button {width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center}
+  .vibe-whatsapp .vibe-chat-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto !important;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 3px 24px 0 !important;
+    background: transparent !important;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd2dc transparent;
+  }
+  .vibe-whatsapp .vibe-chat-message-wrap {
+    margin: 0 0 15px !important;
+    padding: 18px 20px 10px !important;
+    border: 1px solid #e4e6eb !important;
+    border-radius: 16px !important;
+    background: #fff !important;
+    box-shadow: 0 2px 8px rgba(20,35,55,.035) !important;
+    transition: box-shadow .18s ease, transform .18s ease;
+  }
+  .vibe-whatsapp .vibe-chat-message-wrap:hover {box-shadow:0 5px 18px rgba(20,35,55,.07)!important}
+  .vibe-whatsapp .vibe-chat-avatar {width:44px!important;height:44px!important;flex-basis:44px!important;font-size:15px}
+  .vibe-whatsapp .vibe-chat-meta {gap:8px;margin-bottom:10px!important}
+  .vibe-whatsapp .vibe-chat-meta strong {font-size:14px!important}
+  .vibe-whatsapp .vibe-chat-meta time {width:auto!important;margin-left:0!important;font-size:11px!important}
+  .vibe-whatsapp .vibe-chat-bubble p {font-size:15px!important;line-height:1.6!important}
+  .vibe-whatsapp .vibe-chat-media {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 560px;
+    margin: 14px auto 0;
+    object-fit: contain;
+    border-radius: 12px !important;
+    background: #f7f8fa;
+  }
+  .vibe-whatsapp .vibe-chat-actions {margin:14px -20px 0!important;padding:5px 12px 0}
+  .vibe-whatsapp .vibe-facebook-replies {margin:10px 0 0 54px!important;max-width:calc(100% - 54px);padding:10px 13px}
+  .vibe-whatsapp .vibe-right-rail {
+    display: flex !important;
+    flex-direction: column;
+    gap: 14px;
+    position: sticky;
+    top: 22px;
+    width: 100%;
+  }
+  .vibe-whatsapp .vibe-campus-card,.vibe-whatsapp .vibe-guidelines {
+    display: block !important;
+    padding: 19px;
+    border: 1px solid #e4e6eb;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.03);
+  }
+  .vibe-whatsapp .vibe-campus-card h3 {margin:9px 0 7px;font-size:18px;line-height:1.25;color:#20242a}
+  .vibe-whatsapp .vibe-campus-card p,.vibe-whatsapp .vibe-guidelines p {font-size:12px;line-height:1.65;color:#6b7280}
+  .vibe-whatsapp .vibe-guidelines strong {font-size:13px;color:#20242a}
+  .vibe-whatsapp .vibe-private-area {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0 !important;
+    margin: 0;
+    border: 1px solid #e4e6eb !important;
+    border-radius: 16px !important;
+    box-shadow: 0 2px 10px rgba(20,35,55,.04);
+  }
+  .vibe-whatsapp .vibe-private-layout {grid-template-columns:minmax(220px,280px) minmax(0,1fr)!important}
+  .vibe-whatsapp .vibe-private-heading {padding:17px 18px!important}
+  .vibe-whatsapp .vibe-user-search {margin:9px 16px 12px!important}
+  .vibe-whatsapp .vibe-conversation-list {padding:12px!important}
+  .vibe-whatsapp .vibe-thread-messages {padding:22px clamp(18px,3vw,38px)!important}
+  .vibe-whatsapp .vibe-thread-composer {padding:12px 18px!important}
+  .vibe-whatsapp .vibe-notice {border-radius:10px;margin:0 0 12px;padding:10px 13px}
+}
+@media (min-width: 1320px) {
+  .vibe-whatsapp .vibe-content {grid-template-columns:230px minmax(0,780px) 270px;gap:34px;padding-left:34px;padding-right:34px}
+  .vibe-whatsapp .vibe-main,.vibe-whatsapp .vibe-main:has(.vibe-chat-list) {max-width:780px}
+}
+@media (min-width: 900px) and (max-width: 1120px) {
+  .vibe-whatsapp .vibe-content {grid-template-columns:190px minmax(0,1fr);gap:20px;padding:20px}
+  .vibe-whatsapp .vibe-right-rail {display:none!important}
+}
