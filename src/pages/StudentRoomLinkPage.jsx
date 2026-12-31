@@ -25,6 +25,7 @@ export default function StudentRoomLinkPage({view='my',student}){
   const [paymentInfo,setPaymentInfo]=useState(null)
   const [selectedRoom,setSelectedRoom]=useState('')
   const [loading,setLoading]=useState(true)
+  const [hasLoadedOnce,setHasLoadedOnce]=useState(false)
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
   const [showSupportForm,setShowSupportForm]=useState(false)
@@ -61,7 +62,7 @@ export default function StudentRoomLinkPage({view='my',student}){
       setRequests(links||[])
       const activeLink=(links||[]).find(item=>item.status==='active')
       if(activeLink){const {data:details}=await supabase.rpc('student_get_room_payment_details',{p_room_id:activeLink.room_id});setPaymentInfo(details||null)}else setPaymentInfo(null)
-    }catch(e){setError(e.message||'Could not load hostel information.')}finally{setLoading(false)}
+    }catch(e){setError(e.message||'Could not load hostel information.')}finally{setLoading(false);setHasLoadedOnce(true)}
   }
   useEffect(()=>{if(user)load()},[user])
   async function respondInvite(link,status){
@@ -140,7 +141,7 @@ export default function StudentRoomLinkPage({view='my',student}){
   const availableHostels=hostels.filter(hasFreeRoom)
   const visibleHostels=availableHostels.filter(hostel=>!searchTerm||String(hostel.name||'').toLocaleLowerCase().includes(searchTerm))
   const activeRoomLink=requests.find(item=>item.status==='active')
-  if(checking)return <main className="srl-page"><p>Checking your account…</p></main>
+  if(checking || (loading && !hasLoadedOnce))return <main className="srl-page srl-loading-screen" role="status" aria-live="polite"><div className="srl-loader-content"><div className="srl-loader-orbit"><img src={`${import.meta.env.BASE_URL}hostel-logo.png`} alt="Chuka Hostel logo"/></div><strong>Chuka House Connect</strong><span>{checking?'Checking your account…':'Finding available hostels…'}</span><div className="srl-loader-dots" aria-hidden="true"><i/><i/><i/></div></div></main>
   if(!user)return <main className="srl-page"><section className="srl-panel"><h1>Sign in required</h1><p>Sign in to your Chuka Comrades student account to request a room link.</p><a href="#home">Return to Chuka Comrades</a></section></main>
   return <main className="srl-page">
     <header className="srl-top"><a href="#home"><ArrowLeft size={17}/> Chuka Comrades</a><span>{view==='find'?'FIND HOSTEL':'MY HOSTEL'}</span></header>
