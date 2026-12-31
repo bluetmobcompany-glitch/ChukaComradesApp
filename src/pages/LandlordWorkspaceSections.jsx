@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Banknote, Building2, CheckCircle2, CreditCard, Phone, Plus, RefreshCw, Users, XCircle } from 'lucide-react'
-import { supabase } from '../lib/supabase.js'
+import { hostelSupabase as supabase } from '../lib/supabase.js'
 import './landlord-workspace-sections.css'
 import LandlordRentCollection from './LandlordRentCollection.jsx'
 
