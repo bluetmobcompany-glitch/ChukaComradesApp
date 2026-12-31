@@ -106,3 +106,57 @@
 .srl-landlord-connect strong{display:block;color:#315b3e;font-size:12px;line-height:1.5}
 .srl-landlord-contact{display:block;margin-top:12px;color:#315b3e;font-size:12px;font-weight:750}
 @media(max-width:600px){.srl-landlord-connect{gap:10px;padding:14px}.srl-landlord-connect-icon{flex-basis:36px;width:36px;height:36px}.srl-landlord-connect h2{font-size:16px}.srl-landlord-connect p{font-size:12px}}
+
+
+/* Refined Chuka House Connect student experience */
+.srl-page{background:linear-gradient(180deg,#f4f7fa 0%,#eef3f7 100%);color:#172b3d}
+.srl-top{height:62px;background:#102b42;box-shadow:0 3px 16px rgba(10,34,52,.12)}
+.srl-hero{max-width:1050px;margin:26px auto 20px;padding:24px 26px 20px;border:1px solid #e1e9ee;border-radius:22px;background:linear-gradient(135deg,#fff 0%,#f7fbfd 72%,#f1f7f8 100%);box-shadow:0 12px 32px rgba(21,47,67,.06)}
+.srl-brand-lockup{display:inline-flex!important;align-items:center;gap:10px!important;color:#94602f!important;font-size:10px!important;font-weight:900;letter-spacing:.13em}
+.srl-brand-lockup img{width:46px;height:46px;object-fit:cover;border-radius:50%;border:2px solid #e5ecee;background:#fff;box-shadow:0 4px 12px rgba(22,48,65,.1)}
+.srl-hero h1{margin:13px 0 6px;color:#142e43;font-size:clamp(28px,4vw,40px);letter-spacing:-.04em}
+.srl-hero>p{margin:0;color:#687b8b;font-size:14px}
+.srl-student-identity>div{background:#f8fafb;border-color:#e6edf1}
+.srl-view-switch a{padding:10px 16px;border-radius:10px}
+.srl-view-switch a.active{background:#173d58;border-color:#173d58;box-shadow:0 5px 12px rgba(23,61,88,.15)}
+.srl-safety-panel,.srl-landlord-connect,.srl-support-panel{width:min(100% - 36px,1014px);box-sizing:border-box;margin:14px auto}
+.srl-safety-panel{padding:18px 20px;border-color:#dce7f2;background:linear-gradient(135deg,#f9fcff,#eef5ff);box-shadow:0 8px 22px rgba(32,76,126,.045)}
+.srl-safety-copy>strong{color:#173a60}
+.srl-landlord-connect{padding:20px 22px;border-color:#d9e8dc;background:linear-gradient(120deg,#f8fcf8,#eaf5ed);box-shadow:0 8px 22px rgba(34,95,55,.045)}
+.srl-landlord-connect h2{font-size:20px;letter-spacing:-.025em}
+.srl-landlord-connect p{max-width:760px}
+.srl-support-panel{padding:10px;border:1px solid #e1e8ee;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(16,34,58,.035)}
+.srl-support-toggle{width:100%;display:flex;align-items:center;gap:12px;margin:0;padding:10px 12px;background:transparent;color:#20394e;text-align:left}
+.srl-support-toggle:hover{background:#f7fafc}
+.srl-support-toggle-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#fff2e9;color:#a34d20}
+.srl-support-toggle-copy{display:grid;gap:3px;flex:1;min-width:0}
+.srl-support-toggle-copy strong{font-size:13px;color:#20394e}
+.srl-support-toggle-copy small{font-size:11px;font-weight:500;color:#7a8997;line-height:1.4}
+.srl-support-toggle-mark{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:50%;background:#edf2f5;color:#50677a;font-size:19px}
+.srl-support-expanded{padding:14px 12px 8px;border-top:1px solid #edf1f4}
+.srl-support-heading{display:block}
+.srl-support-heading strong{font-size:15px}
+.srl-support-heading p{font-size:12px}
+.srl-support-form{gap:10px}
+.srl-support-form label{font-size:12px}
+.srl-support-form input,.srl-support-form select,.srl-support-form textarea{font-size:13px}
+.srl-panel{box-shadow:0 8px 24px rgba(16,34,58,.045);border-color:#e1e8ee}
+.srl-title h2{color:#19364d;font-size:20px}
+.srl-hostel{border-radius:15px;padding:16px;box-shadow:0 3px 12px rgba(16,34,58,.025)}
+.srl-hostel-head{align-items:flex-start}
+.srl-hostel-head>svg{margin-top:2px}
+.srl-hostel-head b{font-size:15px}
+.srl-hostel-search{background:#f7fafc}
+.srl-hostel-request{border-color:#eadfce;background:#fffaf4}
+.srl-hostel-request-toggle{min-height:58px}
+@media(max-width:650px){
+ .srl-hero{margin:14px 10px 12px;padding:18px 15px 15px;border-radius:17px}
+ .srl-brand-lockup img{width:42px;height:42px}
+ .srl-hero h1{font-size:29px}
+ .srl-safety-panel,.srl-landlord-connect,.srl-support-panel{width:calc(100% - 20px);margin:10px auto}
+ .srl-safety-panel{padding:14px}
+ .srl-landlord-connect{padding:15px}
+ .srl-support-panel{padding:7px}
+ .srl-support-toggle{padding:9px}
+ .srl-support-expanded{padding:12px 8px 7px}
+}
