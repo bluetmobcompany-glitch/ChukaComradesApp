@@ -26,6 +26,8 @@ import CPLPlayerRegistrationPage, { CPLCoachPlayerPaymentsPage } from './pages/C
 import { CPLInvitationPage } from './pages/CPLLeagueSettings.jsx'
 import { CPLChairmanTransferPage } from './pages/CPLLeagueOperations.jsx'
 import ChukaCityPage from './pages/ChukaCityPage.jsx'
+import Welcome2027Page from './pages/Welcome2027Page.jsx'
+import StudentUpdatesPage from './pages/StudentUpdatesPage.jsx'
 import { supabase, supabaseReady } from './lib/supabase.js'
 import { getPythonApiHealth } from './lib/pythonApi.js'
 import { auth, firebaseReady } from './lib/firebase.js'
@@ -221,6 +223,8 @@ function App() {
     }
   }, [user])
 
+  if (legalRoute === '#/welcome-2027') return <Welcome2027Page />
+  if (legalRoute === '#/student-updates') return <StudentUpdatesPage />
   if (legalRoute === '#/admin/academic-library') return <AcademicLibraryAdminPage user={user} />
   if (legalRoute.startsWith('#/cpl/invite/')) return <CPLInvitationPage user={user} />
   if (legalRoute === '#/cpl/public') return <CPLPublicPage />
