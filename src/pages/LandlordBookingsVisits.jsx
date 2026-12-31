@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CalendarClock, CheckCircle2, Clock3, DoorOpen, RefreshCw, ShieldCheck, Users, XCircle } from 'lucide-react'
-import { supabase } from '../lib/supabase.js'
+import { hostelSupabase as supabase } from '../lib/supabase.js'
 import './landlord-bookings-visits.css'
 
 const fmt = value => value ? new Date(value).toLocaleString() : '—'
