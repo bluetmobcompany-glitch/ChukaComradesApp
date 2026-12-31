@@ -187,7 +187,7 @@ function App() {
           course: data.class_course ?? '',
           year_of_study: data.class_year ?? '',
           semester: data.class_semester ?? '',
-          is_class_rep: Boolean(data.class_rep_verified)
+          is_class_rep: Boolean(data.class_rep_requested || data.class_rep_verified)
         } : null
         setProfile(studentProfile)
         if (studentProfile) setStudent({
@@ -331,7 +331,7 @@ function App() {
         course:data.class_course ?? '',
         year_of_study:data.class_year ?? '',
         semester:data.class_semester ?? '',
-        is_class_rep:Boolean(data.class_rep_verified)
+        is_class_rep:Boolean(data.class_rep_requested || data.class_rep_verified)
       })
       setEditingProfile(false)
       setProfileMenuOpen(false)
