@@ -31,6 +31,9 @@ export default function ClubsPage({ user, student }) {
   const [postType,setPostType] = useState('post')
   const [mediaUrl,setMediaUrl] = useState('')
   const [mediaType,setMediaType] = useState('image')
+  const [mediaFile,setMediaFile] = useState(null)
+  const [pollOptions,setPollOptions] = useState('')
+  const [pollVotes,setPollVotes] = useState({})
   const [commentDrafts,setCommentDrafts] = useState({})
   const [comments,setComments] = useState({})
   const [myReactions,setMyReactions] = useState({})
@@ -123,17 +126,52 @@ export default function ClubsPage({ user, student }) {
     if(!supabase||!club?.id)return
     const {data,error:e}=await supabase.from('club_posts').select('*').eq('club_id',club.id).order('pinned',{ascending:false}).order('created_at',{ascending:false})
     if(e){setError(e.message);return}
-    setPosts(data||[])
     const ids=(data||[]).map(p=>p.id)
-    if(ids.length){const [{data:rows},{data:likes}]=await Promise.all([supabase.from('club_post_comments').select('*').in('post_id',ids).order('created_at'),supabase.from('club_post_reactions').select('*').in('post_id',ids)]);const grouped={};(rows||[]).forEach(row=>(grouped[row.post_id]??=[]).push(row));setComments(grouped);const mine={};(likes||[]).forEach(row=>{if(row.student_id===user?.uid)mine[row.post_id]=true});setMyReactions(mine);setPosts((data||[]).map(post=>({...post,_reactionCount:(likes||[]).filter(l=>l.post_id===post.id).length,_myReaction:mine[post.id]})))}else{setComments({});setPosts(data||[]);setMyReactions({})}
+    if(!ids.length){setPosts([]);setComments({});setMyReactions({});setPollVotes({});return}
+    const [{data:rows},{data:likes},{data:votes}]=await Promise.all([
+      supabase.from('club_post_comments').select('*').in('post_id',ids).order('created_at'),
+      supabase.from('club_post_reactions').select('*').in('post_id',ids),
+      supabase.from('club_post_poll_votes').select('*').in('post_id',ids)
+    ])
+    const grouped={};(rows||[]).forEach(row=>(grouped[row.post_id]??=[]).push(row));setComments(grouped)
+    const mine={};(likes||[]).forEach(row=>{if(row.student_id===user?.uid)mine[row.post_id]=true});setMyReactions(mine)
+    const pollState={};(votes||[]).forEach(v=>{const state=pollState[v.post_id]??{counts:[],mine:null};state.counts[v.option_index]=(state.counts[v.option_index]||0)+1;if(v.student_id===user?.uid)state.mine=v.option_index;pollState[v.post_id]=state});setPollVotes(pollState)
+    const enriched=await Promise.all((data||[]).map(async post=>{
+      let media_src=post.media_url
+      if(media_src&&!/^https?:\/\//i.test(media_src)){
+        const {data:signed}=await supabase.storage.from('club-post-media').createSignedUrl(media_src,3600)
+        media_src=signed?.signedUrl||''
+      }
+      return {...post,media_src,_reactionCount:(likes||[]).filter(l=>l.post_id===post.id).length,_myReaction:mine[post.id]}
+    }))
+    setPosts(enriched)
   }
 
   async function publishPost(event){
     event.preventDefault();if(!user||!selected)return
     if(!myMemberships.some(m=>m.club_id===selected.id&&m.status==='active')&&!myClubs.some(c=>c.id===selected.id)){setError('Join this club before posting.');return}
+    const options=postType==='poll'?pollOptions.split(',').map(x=>x.trim()).filter(Boolean):[]
+    if(postType==='poll'&&options.length<2){setError('Add at least two poll options, separated by commas.');return}
     setSaving(true);setError('')
-    try{const {error:e}=await supabase.from('club_posts').insert({club_id:selected.id,author_id:user.uid,post_type:postType,body:postDraft.trim(),media_url:mediaUrl.trim()||null,media_type:mediaUrl.trim()?mediaType:null})
-      if(e)throw e;setPostDraft('');setMediaUrl('');setPostType('post');await loadClubPosts(selected)}catch(e){setError(e.message||'Post could not be published.')}finally{setSaving(false)}
+    try{
+      let mediaPath=mediaUrl.trim()||null
+      let finalMediaType=mediaPath?mediaType:null
+      if(mediaFile){
+        const ext=(mediaFile.name.split('.').pop()||'jpg').toLowerCase()
+        mediaPath=`${user.uid}/${selected.id}/${crypto.randomUUID()}.${ext}`
+        finalMediaType=mediaFile.type.startsWith('video/')?'video':'image'
+        const {error:uploadError}=await supabase.storage.from('club-post-media').upload(mediaPath,mediaFile,{cacheControl:'3600',contentType:mediaFile.type,upsert:false})
+        if(uploadError)throw uploadError
+      }
+      const {error:e}=await supabase.from('club_posts').insert({club_id:selected.id,author_id:user.uid,post_type:postType,body:postDraft.trim(),media_url:mediaPath,media_type:finalMediaType,poll_options:options})
+      if(e)throw e
+      setPostDraft('');setMediaUrl('');setMediaFile(null);setPollOptions('');setPostType('post');await loadClubPosts(selected)
+    }catch(e){setError(e.message||'Post could not be published.')}finally{setSaving(false)}
+  }
+
+  async function votePoll(post,optionIndex){
+    if(!user)return setError('Sign in to vote.')
+    try{const {error:e}=await supabase.from('club_post_poll_votes').upsert({post_id:post.id,club_id:selected.id,student_id:user.uid,option_index:optionIndex},{onConflict:'post_id,student_id'});if(e)throw e;await loadClubPosts(selected)}catch(e){setError(e.message||'Your vote could not be saved.')}
   }
 
   async function toggleReaction(post){
