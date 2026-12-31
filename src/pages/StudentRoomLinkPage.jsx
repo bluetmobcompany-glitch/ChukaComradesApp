@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { ArrowLeft, BedDouble, CheckCircle2, House, RefreshCw, CalendarClock, Clock3, TicketCheck, Search, ShieldCheck, MessageSquareWarning } from 'lucide-react'
+import { ArrowLeft, BedDouble, CheckCircle2, House, RefreshCw, CalendarClock, Clock3, TicketCheck, Search, ShieldCheck, MessageSquareWarning, Handshake } from 'lucide-react'
 import { auth } from '../lib/firebase.js'
 import { supabase } from '../lib/supabase.js'
 import './student-room-link.css'
@@ -147,6 +147,14 @@ export default function StudentRoomLinkPage({view='my',student}){
     <header className="srl-top"><a href="#home"><ArrowLeft size={17}/> Chuka Comrades</a><span>{view==='find'?'FIND HOSTEL':'MY HOSTEL'}</span></header>
     <section className="srl-hero"><span><House size={20}/> CHUKA HOUSE CONNECT</span><h1>{view==='find'?'Find a hostel':'My Hostel'}</h1><p>{view==='find'?'Find a safe place to stay, compare rooms and contact landlords directly.':'View your hostel room link, invitations and rent information.'}</p><div className="srl-student-identity"><div><small>STUDENT NAME</small><strong>{student?.full_name||'Profile name unavailable'}</strong></div><div><small>REGISTRATION NUMBER</small><strong>{student?.registration_number||'Not available'}</strong></div></div><nav className="srl-view-switch"><a className={view==='find'?'active':''} href="#/hostel">Find Hostel</a><a className={view==='my'?'active':''} href="#/my-room">My Hostel</a></nav></section>
     {view==='find'&&<section className="srl-safety-panel" aria-label="Hostel safety and support"><div className="srl-safety-icon"><ShieldCheck size={22}/></div><div className="srl-safety-copy"><strong>Stay alert. Find a hostel safely.</strong><p><b>Never get scammed:</b> visit the hostel in person, confirm the room and landlord, and never pay before you have viewed the room and agreed on the terms.</p><p><b>Live safely:</b> arrange meetings in a public place or at the hostel with someone you trust. Do not share passwords, PINs or one-time codes.</p><p><b>Need help?</b> Report a room or safety issue from your My Hostel page and our accommodation support team can follow up.</p><a href="#/my-room" className="srl-safety-report">Open My Hostel to report an issue <ArrowLeft size={14}/></a></div></section>}
+    {view==='find'&&<section className="srl-landlord-connect" aria-label="Landlord partnership notice">
+      <div className="srl-landlord-connect-icon"><Handshake size={22}/></div>
+      <div><span className="srl-landlord-eyebrow">A CHUKA COMMUNITY INVITATION</span><h2>Landlords, let’s work together!</h2>
+        <p>We are currently reaching out to landlords and hostel managers across Chuka to improve Chuka House Connect. Your experience and feedback will help us make hostel discovery, room updates and student-landlord communication better for everyone.</p>
+        <strong>Let’s come together and build a safer, simpler hostel experience for Chuka students.</strong>
+        <a href="mailto:support@chukacomrades.com?subject=Chuka%20House%20Connect%20landlord%20partnership">Interested in partnering? Contact our team</a>
+      </div>
+    </section>}
     {view==='find'&&<section className="srl-support-panel">
       <div className="srl-support-heading"><span><MessageSquareWarning size={19}/></span><div><strong>Report an issue — we are here to help</strong><p>Report a suspicious listing, scam attempt, unsafe situation, landlord concern or any other hostel-related problem. Reports go to the accommodation support team.</p></div></div>
       <button type="button" className="srl-support-toggle" onClick={()=>{setShowSupportForm(open=>!open);setSupportError('');setSupportNotice('')}}>{showSupportForm?'Close report form':'Report an issue to support'}</button>
