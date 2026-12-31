@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { ArrowLeft, BedDouble, CheckCircle2, House, RefreshCw, CalendarClock, Clock3, TicketCheck, Search } from 'lucide-react'
+import { ArrowLeft, BedDouble, CheckCircle2, House, RefreshCw, CalendarClock, Clock3, TicketCheck, Search, ShieldCheck, MessageSquareWarning } from 'lucide-react'
 import { auth } from '../lib/firebase.js'
 import { supabase } from '../lib/supabase.js'
 import './student-room-link.css'
@@ -27,6 +27,15 @@ export default function StudentRoomLinkPage({view='my',student}){
   const [loading,setLoading]=useState(true)
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
+  const [showSupportForm,setShowSupportForm]=useState(false)
+  const [supportCategory,setSupportCategory]=useState('safety')
+  const [supportHostelId,setSupportHostelId]=useState('')
+  const [supportTitle,setSupportTitle]=useState('')
+  const [supportDescription,setSupportDescription]=useState('')
+  const [supportReports,setSupportReports]=useState([])
+  const [supportSaving,setSupportSaving]=useState(false)
+  const [supportNotice,setSupportNotice]=useState('')
+  const [supportError,setSupportError]=useState('')
   useEffect(()=>{if(!auth){setChecking(false);return}return onAuthStateChanged(auth,u=>{setUser(u??null);setChecking(false)})},[])
   function mediaUrl(path,bucket){
     if(!path||!supabase)return ''
@@ -42,6 +51,8 @@ export default function StudentRoomLinkPage({view='my',student}){
       const {data:properties,error:hostelError}=await supabase.from('landlord_hostels').select('id,name,area,landmark,image_paths,hostel_room_types(id,name,description,rent_amount,rent_period,deposit_amount,provided_items,included_in_rent,image_paths,video_path,hostel_rooms(id,room_number,availability,listing_status))').eq('status','approved').order('name')
       if(hostelError)throw hostelError
       setHostels(properties||[])
+      const {data:reports}=await supabase.from('hostel_support_reports').select('id,category,title,description,status,staff_response,created_at,updated_at').eq('reporter_id',user.uid).order('created_at',{ascending:false}).limit(10)
+      setSupportReports(reports||[])
       const {data:bookingRows,error:bookingError}=await supabase.from('hostel_student_requests').select('id,hostel_id,room_type_id,request_type,status,preferred_visit_at,scheduled_visit_at,room_id,reservation_expires_at,student_note,landlord_note,mpesa_transaction_code,mpesa_code_entered_by,payment_status,payment_submitted_at,payment_reviewed_at,created_at').eq('student_id',user.uid).order('created_at',{ascending:false})
       if(bookingError)throw bookingError
       setBookingRequests(bookingRows||[])
@@ -77,6 +88,25 @@ export default function StudentRoomLinkPage({view='my',student}){
       await load()
     }catch(e){setError(e.message||'Could not send your hostel request.')}
     finally{setLoading(false)}
+  }
+  async function submitSupportReport(event){
+    event.preventDefault()
+    setSupportSaving(true);setSupportError('');setSupportNotice('')
+    try{
+      const {data,error:insertError}=await supabase.from('hostel_support_reports').insert({
+        reporter_id:user.uid,
+        reporter_email:user.email||'',
+        hostel_id:supportHostelId||null,
+        category:supportCategory,
+        title:supportTitle.trim(),
+        description:supportDescription.trim()
+      }).select('id,category,title,description,status,staff_response,created_at,updated_at').single()
+      if(insertError)throw insertError
+      setSupportReports(current=>[data,...current].slice(0,10))
+      setSupportTitle('');setSupportDescription('');setSupportHostelId('')
+      setSupportNotice('Your report has been sent to the Chuka House Connect support team.')
+    }catch(e){setSupportError(e.message||'Could not send your report. Please try again.')}
+    finally{setSupportSaving(false)}
   }
   async function submitBookingCode(request){
     const transactionCode=(mpesaCodes[request.id]||'').trim().toUpperCase().replace(/\\s/g,'')
@@ -116,6 +146,20 @@ export default function StudentRoomLinkPage({view='my',student}){
     <header className="srl-top"><a href="#home"><ArrowLeft size={17}/> Chuka Comrades</a><span>{view==='find'?'FIND HOSTEL':'MY HOSTEL'}</span></header>
     <section className="srl-hero"><span><House size={20}/> CHUKA HOUSE CONNECT</span><h1>{view==='find'?'Find a hostel':'My Hostel'}</h1><p>{view==='find'?'Find a safe place to stay, compare rooms and contact landlords directly.':'View your hostel room link, invitations and rent information.'}</p><div className="srl-student-identity"><div><small>STUDENT NAME</small><strong>{student?.full_name||'Profile name unavailable'}</strong></div><div><small>REGISTRATION NUMBER</small><strong>{student?.registration_number||'Not available'}</strong></div></div><nav className="srl-view-switch"><a className={view==='find'?'active':''} href="#/hostel">Find Hostel</a><a className={view==='my'?'active':''} href="#/my-room">My Hostel</a></nav></section>
     {view==='find'&&<section className="srl-safety-panel" aria-label="Hostel safety and support"><div className="srl-safety-icon"><ShieldCheck size={22}/></div><div className="srl-safety-copy"><strong>Stay alert. Find a hostel safely.</strong><p><b>Never get scammed:</b> visit the hostel in person, confirm the room and landlord, and never pay before you have viewed the room and agreed on the terms.</p><p><b>Live safely:</b> arrange meetings in a public place or at the hostel with someone you trust. Do not share passwords, PINs or one-time codes.</p><p><b>Need help?</b> Report a room or safety issue from your My Hostel page and our accommodation support team can follow up.</p><a href="#/my-room" className="srl-safety-report">Open My Hostel to report an issue <ArrowLeft size={14}/></a></div></section>}
+    {view==='find'&&<section className="srl-support-panel">
+      <div className="srl-support-heading"><span><MessageSquareWarning size={19}/></span><div><strong>Report an issue — we are here to help</strong><p>Report a suspicious listing, scam attempt, unsafe situation, landlord concern or any other hostel-related problem. Reports go to the accommodation support team.</p></div></div>
+      <button type="button" className="srl-support-toggle" onClick={()=>{setShowSupportForm(open=>!open);setSupportError('');setSupportNotice('')}}>{showSupportForm?'Close report form':'Report an issue to support'}</button>
+      {showSupportForm&&<form className="srl-support-form" onSubmit={submitSupportReport}>
+        <label>What is the issue about?<select value={supportCategory} onChange={e=>setSupportCategory(e.target.value)}><option value="safety">Safety concern</option><option value="scam">Scam or suspicious activity</option><option value="landlord">Landlord behaviour</option><option value="hostel_listing">Incorrect or misleading hostel listing</option><option value="payment">Payment concern</option><option value="other">Other</option></select></label>
+        <label>Related hostel (optional)<select value={supportHostelId} onChange={e=>setSupportHostelId(e.target.value)}><option value="">Not about a specific listed hostel</option>{hostels.map(hostel=><option key={hostel.id} value={hostel.id}>{hostel.name} · {hostel.area}</option>)}</select></label>
+        <label>Short title<input value={supportTitle} onChange={e=>setSupportTitle(e.target.value)} minLength={4} maxLength={120} placeholder="Briefly describe the problem" required/></label>
+        <label>What happened?<textarea value={supportDescription} onChange={e=>setSupportDescription(e.target.value)} minLength={8} maxLength={3000} rows={4} placeholder="Give us enough detail to investigate. Do not include passwords, PINs or one-time codes." required/></label>
+        {supportError&&<p className="srl-support-error" role="alert">{supportError}</p>}
+        {supportNotice&&<p className="srl-support-success" role="status">{supportNotice}</p>}
+        <button className="srl-submit" type="submit" disabled={supportSaving}>{supportSaving?'Sending report…':'Send report securely'}</button>
+      </form>}
+      {supportReports.length>0&&<div className="srl-support-history"><strong>Your recent reports</strong>{supportReports.map(report=><article key={report.id}><div><b>{report.title}</b><small>{report.category.replaceAll('_',' ')} · {new Date(report.created_at).toLocaleString()}</small></div><span className={'srl-status '+report.status}>{report.status.replaceAll('_',' ')}</span>{report.staff_response&&<p>{report.staff_response}</p>}</article>)}</div>}
+    </section>}
     {notice&&<div className="srl-notice"><CheckCircle2 size={17}/>{notice}</div>}
     {error&&<div className="srl-error">{error}</div>}
     {view==='find' && <section className="srl-panel">
