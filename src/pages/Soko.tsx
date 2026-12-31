@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { User } from 'firebase/auth'
 import { ArrowRight, CheckCircle2, MapPin, MessageCircle, Phone, Search, ShieldCheck, ShoppingBag, Store, X, SlidersHorizontal, Plus, ImagePlus, Pencil, Pause, Play, Check, Trash2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -103,7 +103,6 @@ export default function Soko({ user }: { user: User | null }) {
   const [listingImage, setListingImage] = useState<File | null>(null)
   const [listingImagePreview, setListingImagePreview] = useState('')
   const [listingNotice, setListingNotice] = useState('')
-  const paymentReturnHandled = useRef(false)
 
   useEffect(() => {
     let active = true
@@ -190,63 +189,6 @@ export default function Soko({ user }: { user: User | null }) {
     return () => { active = false }
   }, [ready, user])
 
-  useEffect(() => {
-    if (!ready || !user || !supabase || paymentReturnHandled.current) return
-    const hash = window.location.hash
-    const hashQuery = hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : ''
-    const searchParams = new URLSearchParams(window.location.search)
-    const hashParams = new URLSearchParams(hashQuery)
-    const reference = searchParams.get('reference') || searchParams.get('trxref') || hashParams.get('reference') || hashParams.get('trxref')
-    if (!reference) return
-
-    paymentReturnHandled.current = true
-    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#/soko`)
-    if (reference.startsWith('soko-request-')) {
-      setActiveTab('my-requests')
-      setRequestNotice('Checking your KSh 20 request payment…')
-      void (async () => {
-        const { data: paymentResult, error: paymentError } = await supabase.functions.invoke('soko-paystack', {
-          body: { action: 'verify_request', reference },
-        })
-        if (paymentError || !paymentResult?.success) {
-          setRequestNotice('Your payment is not confirmed yet. If you completed payment, wait a moment and refresh My Requests.')
-          setRequestError(paymentError?.message || paymentResult?.error || 'Payment confirmation is still pending.')
-          return
-        }
-        const columns = 'id,buyer_id,buyer_name,buyer_phone,buyer_whatsapp,title,description,category,location,status,created_at,expires_at'
-        const [mineResult, publicResult] = await Promise.all([
-          supabase.from('soko_requests').select(columns).eq('buyer_id', user.uid).order('created_at', { ascending: false }).limit(100),
-          supabase.from('soko_requests').select(columns).eq('status', 'open').gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(100),
-        ])
-        if (mineResult.data) setMyRequests(mineResult.data as BuyerRequest[])
-        if (publicResult.data) setBuyerRequests(publicResult.data as BuyerRequest[])
-        setRequestError('')
-        setRequestNotice('Payment confirmed. Your request is now visible to sellers on Chuka Soko.')
-      })()
-      return
-    }
-    setActiveTab('mine')
-    setListingNotice('Checking your Paystack payment…')
-    void (async () => {
-      const { data: paymentResult, error: paymentError } = await supabase.functions.invoke('soko-paystack', {
-        body: { action: 'verify_listing', reference },
-      })
-      if (paymentError || !paymentResult?.success) {
-        setListingNotice('Your payment is not confirmed yet. If you completed payment, wait a moment and refresh My Listings.')
-        setListingError(paymentError?.message || paymentResult?.error || 'Payment confirmation is still pending.')
-        return
-      }
-      const columns = 'id,seller_id,seller_name,seller_whatsapp,seller_phone,title,description,category,item_condition,price_kes,location,image_url,status,created_at'
-      const [mineResult, publicResult] = await Promise.all([
-        supabase.from('soko_listings').select(columns).eq('seller_id', user.uid).order('created_at', { ascending: false }).limit(100),
-        supabase.from('soko_listings').select(columns).eq('status', 'active').order('created_at', { ascending: false }).limit(60),
-      ])
-      if (mineResult.data) setMyListings(mineResult.data as Listing[])
-      if (publicResult.data) setListings(publicResult.data as Listing[])
-      setListingError('')
-      setListingNotice('Payment confirmed. Your listing is now live on Chuka Soko.')
-    })()
-  }, [ready, user])
 
   function resetRequestForm() {
     setShowRequestForm(false)
@@ -274,31 +216,21 @@ export default function Soko({ user }: { user: User | null }) {
     setRequestError('')
     setRequestNotice('')
     try {
-      const { data: submission, error: submitError } = await supabase.functions.invoke('soko-paystack', {
-        body: {
-          action: 'initialize_request',
-          request: {
-            title: requestTitle.trim(),
-            description: requestDescription.trim(),
-            category: requestCategory,
-            location: requestLocation.trim() || 'Chuka',
-          },
-        },
-      })
+      const { data, error: submitError } = await supabase.from('soko_requests').insert({
+        buyer_id: user.uid,
+        buyer_name: (user.displayName || 'Chuka Comrade').slice(0, 100),
+        buyer_phone: normalizedPhone,
+        buyer_whatsapp: normalizedWhatsapp,
+        title: requestTitle.trim(),
+        description: requestDescription.trim(),
+        category: requestCategory,
+        location: requestLocation.trim() || 'Chuka',
+      }).select('id,buyer_id,buyer_name,buyer_phone,buyer_whatsapp,title,description,category,location,status,created_at,expires_at').single()
       if (submitError) throw submitError
-      if (!submission?.success) throw new Error(submission?.error || 'Could not submit this request.')
-      if (submission.requires_payment) {
-        if (!submission.authorization_url) throw new Error('Could not start Paystack checkout.')
-        setRequestNotice('The first 5 requests are free. This request costs KSh 20. Redirecting to Paystack…')
-        resetRequestForm()
-        setActiveTab('my-requests')
-        window.location.assign(submission.authorization_url)
-        return
-      }
-      const data = submission.request as BuyerRequest
-      setMyRequests(current => [data, ...current])
-      setBuyerRequests(current => [data, ...current])
-      setRequestNotice(`Your request is live. Free requests remaining: ${submission.free_requests_remaining ?? 0}.`)
+      const created = data as BuyerRequest
+      setMyRequests(current => [created, ...current])
+      setBuyerRequests(current => [created, ...current])
+      setRequestNotice('Your request is live. Posting requests on Chuka Soko is always free.')
       resetRequestForm()
       setActiveTab('my-requests')
     } catch (cause) {
@@ -549,7 +481,7 @@ export default function Soko({ user }: { user: User | null }) {
       <div className="soko-search"><Search size={19}/><input aria-label="Search all of Chuka Soko" placeholder="Try laptop, bedsitter, laundry, food, printing…" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Enter") document.getElementById("soko-listings")?.scrollIntoView({ behavior: "smooth" }) }} /><button type="button" onClick={() => document.getElementById('soko-listings')?.scrollIntoView({ behavior: 'smooth' })}>Find</button></div>
     </section>
 
-    <nav className="soko-discovery-nav" aria-label="Explore Chuka Soko">
+    <section className="soko-safety-panel" aria-label="Chuka Soko safety rules"><div className="soko-safety-heading"><ShieldCheck size={22}/><div><strong>Shop safely on Chuka Soko</strong><span>Free to use. Stay alert and protect yourself.</span></div></div><div className="soko-safety-rules"><article><b>1. Meet in public</b><p>Arrange collection in a busy, well-lit public place. Never meet a stranger in an isolated location.</p></article><article><b>2. Receive and inspect before paying</b><p>For products, check the item and receive it before you pay. Never send deposits or advance payments to an unknown seller.</p></article><article><b>3. Keep yourself safe</b><p>Tell someone where you are going, consider taking a friend, and do not share passwords, PINs or OTP codes.</p></article><article><b>4. Report suspicious activity</b><p>Walk away from pressure, suspicious links or deals that seem too good to be true.</p></article></div><small>Chuka Soko is a marketplace connecting buyers and sellers. Payments are made directly between users; Soko does not hold or guarantee payments.</small></section>\n\n    <nav className="soko-discovery-nav" aria-label="Explore Chuka Soko">
       <button type="button" onClick={() => document.getElementById('soko-listings')?.scrollIntoView({behavior:'smooth'})}><ShoppingBag size={18}/><span><strong>Shop products</strong><small>Find items for sale</small></span><ArrowRight size={15}/></button>
       <button type="button" onClick={() => document.getElementById('soko-services')?.scrollIntoView({behavior:'smooth'})}><Store size={18}/><span><strong>Find services & stores</strong><small>Discover local providers</small></span><ArrowRight size={15}/></button>
       <button type="button" onClick={() => {setActiveTab('requests');document.getElementById('soko-listings')?.scrollIntoView({behavior:'smooth'})}}><MessageCircle size={18}/><span><strong>What people need</strong><small>Browse buyer requests</small></span><ArrowRight size={15}/></button>
@@ -599,9 +531,9 @@ export default function Soko({ user }: { user: User | null }) {
         </>}
       </section>
       <SokoServices user={user} phone={phone} whatsapp={whatsapp} searchQuery={query}/>
-      {showRequestForm && <div className="soko-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !requestSaving) resetRequestForm() }}><section className="soko-create-modal" role="dialog" aria-modal="true" aria-label="Post a buyer request"><button type="button" className="soko-modal-close" onClick={resetRequestForm} aria-label="Close form"><X size={20}/></button><div className="soko-create-heading"><span className="soko-eyebrow">BUYER REQUESTS</span><h2>What do you need?</h2><p>Describe what you are looking for. Interested sellers can contact you directly on WhatsApp.</p></div><form className="soko-listing-form" onSubmit={event => void saveBuyerRequest(event)}><label>What are you looking for?<input value={requestTitle} onChange={event => setRequestTitle(event.target.value)} minLength={3} maxLength={120} placeholder="e.g. Looking for a second-hand laptop" required/></label><label>Category<select value={requestCategory} onChange={event => setRequestCategory(event.target.value)}>{CATEGORIES.filter(value => value !== 'All items').map(value => <option key={value}>{value}</option>)}</select></label><label>Details<textarea value={requestDescription} onChange={event => setRequestDescription(event.target.value)} maxLength={2000} rows={4} placeholder="Add preferred specifications, size, budget or other useful details."/></label><label>Where do you need it?<input value={requestLocation} onChange={event => setRequestLocation(event.target.value)} maxLength={100} placeholder="e.g. Ndagani, Chuka"/></label>{requestError && <p className="soko-error" role="alert">{requestError}</p>}<small className="soko-form-note">Your first 5 requests are free per phone number. From request 6 onward, each request costs KSh 20 through Paystack. A request is published only after payment is confirmed.</small><button className="soko-primary-button" type="submit" disabled={requestSaving}>{requestSaving ? 'Posting request…' : 'Publish request'} <ArrowRight size={17}/></button><small className="soko-form-note">Your saved Soko WhatsApp number will be visible to students who view this request. Requests automatically expire after 30 days.</small></form></section></div>}
-      {showListingForm && <div className="soko-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !listingSaving) resetListingForm() }}><section className="soko-create-modal" role="dialog" aria-modal="true" aria-label={editingListing ? 'Edit listing' : 'Create listing'}><button type="button" className="soko-modal-close" onClick={resetListingForm} aria-label="Close form"><X size={20}/></button><div className="soko-create-heading"><span className="soko-eyebrow">SELL ON CHUKA SOKO</span><h2>{editingListing ? 'Edit your listing' : 'Create a listing'}</h2><p>Share a product or service with the Chuka community.</p></div><form className="soko-listing-form" onSubmit={event => void saveListing(event)}><label>Listing title<input value={listingTitle} onChange={event => setListingTitle(event.target.value)} minLength={3} maxLength={120} placeholder="e.g. HP laptop, size 8 sneakers" required/></label><div className="soko-form-two"><label>Category<select value={listingCategory} onChange={event => setListingCategory(event.target.value)}>{CATEGORIES.filter(value => value !== 'All items').map(value => <option key={value}>{value}</option>)}</select></label><label>Condition<select value={listingCondition} onChange={event => setListingCondition(event.target.value)}>{['New','Like New','Good','Fair','Service'].map(value => <option key={value}>{value}</option>)}</select></label></div><div className="soko-form-two"><label>Price (KSh)<input type="number" min={editingListing ? 0 : 1} step="0.01" required={!editingListing} disabled={Boolean(editingListing)} value={listingPrice} onChange={event => setListingPrice(event.target.value)} placeholder="Enter your selling price"/>{!editingListing && <small>Free to publish. Leave the price blank if buyers should contact you for a quote.</small>}{editingListing && <small>Price is locked after publishing. Delete and repost if you need to change it.</small>}</label><label>Location<input value={listingLocation} onChange={event => setListingLocation(event.target.value)} maxLength={100} placeholder="e.g. Ndagani, Chuka"/></label></div><label>Description<textarea value={listingDescription} onChange={event => setListingDescription(event.target.value)} maxLength={2000} rows={4} placeholder="Describe the item, its features and how buyers can collect it."/></label><label className="soko-image-picker"><span><ImagePlus size={19}/> Product photo <small>JPG, PNG or WebP · max 5 MB</small></span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const picked = event.target.files?.[0] || null; setListingImage(picked); if (picked) setListingImagePreview(URL.createObjectURL(picked)) }}/></label>{listingImagePreview && <img className="soko-form-image-preview" src={listingImagePreview} alt="Listing preview"/>}{listingError && <p className="soko-error" role="alert">{listingError}</p>}<button className="soko-primary-button" type="submit" disabled={listingSaving}>{listingSaving ? 'Saving listing…' : editingListing ? 'Save changes' : 'Publish listing'} <ArrowRight size={17}/></button><small className="soko-form-note">Publishing product listings is free. Buyers contact you directly by WhatsApp or phone.</small></form></section></div>}
-      {selected && <div className="soko-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelected(null) }}><section className="soko-listing-modal" role="dialog" aria-modal="true" aria-label={selected.title}><button type="button" className="soko-modal-close" onClick={() => setSelected(null)} aria-label="Close details"><X size={20}/></button>{selected.image_url ? <img className="soko-modal-image" src={selected.image_url} alt={selected.title}/> : <div className="soko-modal-placeholder"><ShoppingBag size={42}/></div>}<div className="soko-modal-content"><span className="soko-listing-category">{selected.category} · {selected.item_condition}</span><h2>{selected.title}</h2><strong className="soko-modal-price">{money(selected.price_kes)}</strong><p>{selected.description || 'The seller has not added a description.'}</p><div className="soko-modal-facts"><span><MapPin size={15}/> {selected.location}</span><span>Posted {timeAgo(selected.created_at)}</span><span>Seller: {selected.seller_name}</span></div><div className="soko-contact-actions soko-seller-contact-actions"><a className="soko-contact-icon whatsapp" data-tooltip="WhatsApp" href={`https://wa.me/${selected.seller_whatsapp}?text=${encodeURIComponent(`Hi ${selected.seller_name}, I saw your "${selected.title}" listing on Chuka Soko. Is it still available? Please share more details.`)}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${selected.seller_name}`} title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.66 15l-1.1 4.02 4.12-1.08A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.08-1.12l-.29-.17-2.44.64.65-2.38-.19-.31A8 8 0 1 1 12 20Zm4.39-5.99c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.92-1.18-.71-.63-1.19-1.41-1.33-1.65-.14-.24-.01-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/></svg></a><a className="soko-contact-icon call" data-tooltip="Call" href={`tel:${selected.seller_phone || selected.seller_whatsapp}`} aria-label={`Call ${selected.seller_name}`} title="Call"><Phone size={20}/></a></div></div></section></div>}
+      {showRequestForm && <div className="soko-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !requestSaving) resetRequestForm() }}><section className="soko-create-modal" role="dialog" aria-modal="true" aria-label="Post a buyer request"><button type="button" className="soko-modal-close" onClick={resetRequestForm} aria-label="Close form"><X size={20}/></button><div className="soko-create-heading"><span className="soko-eyebrow">BUYER REQUESTS</span><h2>What do you need?</h2><p>Describe what you are looking for. Interested sellers can contact you directly on WhatsApp.</p></div><form className="soko-listing-form" onSubmit={event => void saveBuyerRequest(event)}><label>What are you looking for?<input value={requestTitle} onChange={event => setRequestTitle(event.target.value)} minLength={3} maxLength={120} placeholder="e.g. Looking for a second-hand laptop" required/></label><label>Category<select value={requestCategory} onChange={event => setRequestCategory(event.target.value)}>{CATEGORIES.filter(value => value !== 'All items').map(value => <option key={value}>{value}</option>)}</select></label><label>Details<textarea value={requestDescription} onChange={event => setRequestDescription(event.target.value)} maxLength={2000} rows={4} placeholder="Add preferred specifications, size, budget or other useful details."/></label><label>Where do you need it?<input value={requestLocation} onChange={event => setRequestLocation(event.target.value)} maxLength={100} placeholder="e.g. Ndagani, Chuka"/></label>{requestError && <p className="soko-error" role="alert">{requestError}</p>}<small className="soko-form-note">Posting buyer requests is always free. There is no request limit or platform fee.</small><button className="soko-primary-button" type="submit" disabled={requestSaving}>{requestSaving ? 'Posting request…' : 'Publish request'} <ArrowRight size={17}/></button><small className="soko-form-note">Your saved Soko WhatsApp number will be visible to students who view this request. Requests automatically expire after 30 days.</small></form></section></div>}
+      {showListingForm && <div className="soko-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !listingSaving) resetListingForm() }}><section className="soko-create-modal" role="dialog" aria-modal="true" aria-label={editingListing ? 'Edit listing' : 'Create listing'}><button type="button" className="soko-modal-close" onClick={resetListingForm} aria-label="Close form"><X size={20}/></button><div className="soko-create-heading"><span className="soko-eyebrow">SELL ON CHUKA SOKO</span><h2>{editingListing ? 'Edit your listing' : 'Create a listing'}</h2><p>Share a product or service with the Chuka community.</p></div><form className="soko-listing-form" onSubmit={event => void saveListing(event)}><label>Listing title<input value={listingTitle} onChange={event => setListingTitle(event.target.value)} minLength={3} maxLength={120} placeholder="e.g. HP laptop, size 8 sneakers" required/></label><div className="soko-form-two"><label>Category<select value={listingCategory} onChange={event => setListingCategory(event.target.value)}>{CATEGORIES.filter(value => value !== 'All items').map(value => <option key={value}>{value}</option>)}</select></label><label>Condition<select value={listingCondition} onChange={event => setListingCondition(event.target.value)}>{['New','Like New','Good','Fair','Service'].map(value => <option key={value}>{value}</option>)}</select></label></div><div className="soko-form-two"><label>Price (KSh)<input type="number" min={editingListing ? 0 : 1} step="0.01" required={!editingListing} disabled={Boolean(editingListing)} value={listingPrice} onChange={event => setListingPrice(event.target.value)} placeholder="Enter your selling price"/>{!editingListing && <small>Free to publish. Leave the price blank if buyers should contact you for a quote.</small>}{editingListing && <small>Price is locked after publishing. Delete and repost if you need to change it.</small>}</label><label>Location<input value={listingLocation} onChange={event => setListingLocation(event.target.value)} maxLength={100} placeholder="e.g. Ndagani, Chuka"/></label></div><label>Description<textarea value={listingDescription} onChange={event => setListingDescription(event.target.value)} maxLength={2000} rows={4} placeholder="Describe the item, its features and how buyers can collect it."/></label><label className="soko-image-picker"><span><ImagePlus size={19}/> Product photo <small>JPG, PNG or WebP · max 5 MB</small></span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const picked = event.target.files?.[0] || null; setListingImage(picked); if (picked) setListingImagePreview(URL.createObjectURL(picked)) }}/></label>{listingImagePreview && <img className="soko-form-image-preview" src={listingImagePreview} alt="Listing preview"/>}{listingError && <p className="soko-error" role="alert">{listingError}</p>}<button className="soko-primary-button" type="submit" disabled={listingSaving}>{listingSaving ? 'Saving listing…' : editingListing ? 'Save changes' : 'Publish listing'} <ArrowRight size={17}/></button><small className="soko-form-note">Publishing product listings is always free. Buyers contact you directly by WhatsApp or phone.</small></form></section></div>}
+      {selected && <div className="soko-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelected(null) }}><section className="soko-listing-modal" role="dialog" aria-modal="true" aria-label={selected.title}><button type="button" className="soko-modal-close" onClick={() => setSelected(null)} aria-label="Close details"><X size={20}/></button>{selected.image_url ? <img className="soko-modal-image" src={selected.image_url} alt={selected.title}/> : <div className="soko-modal-placeholder"><ShoppingBag size={42}/></div>}<div className="soko-modal-content"><span className="soko-listing-category">{selected.category} · {selected.item_condition}</span><h2>{selected.title}</h2><strong className="soko-modal-price">{money(selected.price_kes)}</strong><p>{selected.description || 'The seller has not added a description.'}</p><div className="soko-modal-facts"><span><MapPin size={15}/> {selected.location}</span><span>Posted {timeAgo(selected.created_at)}</span><span>Seller: {selected.seller_name}</span></div><div className="soko-seller-safety-note"><ShieldCheck size={16}/> Meet in a public place. Inspect and receive the product before paying. Never send an advance deposit.</div><div className="soko-contact-actions soko-seller-contact-actions"><a className="soko-contact-icon whatsapp" data-tooltip="WhatsApp" href={`https://wa.me/${selected.seller_whatsapp}?text=${encodeURIComponent(`Hi ${selected.seller_name}, I saw your "${selected.title}" listing on Chuka Soko. Is it still available? Please share more details.`)}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${selected.seller_name}`} title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.66 15l-1.1 4.02 4.12-1.08A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.08-1.12l-.29-.17-2.44.64.65-2.38-.19-.31A8 8 0 1 1 12 20Zm4.39-5.99c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.92-1.18-.71-.63-1.19-1.41-1.33-1.65-.14-.24-.01-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/></svg></a><a className="soko-contact-icon call" data-tooltip="Call" href={`tel:${selected.seller_phone || selected.seller_whatsapp}`} aria-label={`Call ${selected.seller_name}`} title="Call"><Phone size={20}/></a></div></div></section></div>}
     </>}
 
     <footer className="soko-footer"><img src={`${BASE}soko-logo.svg`} alt="Chuka Soko"/><span>Powered by Chuka Comrades · Chuka, Kenya</span><a href="#/my-class">Back to Chuka Comrades</a></footer>
