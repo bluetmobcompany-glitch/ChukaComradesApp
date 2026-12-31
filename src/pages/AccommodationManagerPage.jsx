@@ -4,6 +4,7 @@ import { auth, firebaseReady } from '../lib/firebase.js'
 import { supabase, supabaseReady } from '../lib/supabase.js'
 import AccommodationDirectoryPage from './AccommodationDirectoryPage.jsx'
 import AccommodationSemestersPage from './AccommodationSemestersPage.jsx'
+import './accommodation-manager.css'
 import { Activity, AlertCircle, BadgeCheck, Building2, ChevronRight, ClipboardCheck, FileCheck2, House, LayoutDashboard, LogOut, Menu, MessageSquareWarning, ShieldCheck, Users, X, ExternalLink, Search, RefreshCw, Clock3, UserRound, KeyRound, Mail, CheckCircle2, CalendarDays } from 'lucide-react'
 
 const OFFICER_EMAIL = 'naobst88@gmail.com'
