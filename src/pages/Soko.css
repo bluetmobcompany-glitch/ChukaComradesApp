@@ -362,3 +362,20 @@
 .soko-filter-row select{height:41px;max-width:190px;padding:0 10px;border:1px solid #e5e8ef;border-radius:10px;background:#fff;color:#465269;font-size:11px}
 .soko-filter-row>button{height:39px;padding:0 12px;border:0;border-radius:9px;background:#fff2e7;color:#a85b20;font-size:10px;font-weight:800;cursor:pointer}
 @media(max-width:680px){.soko-discovery-nav{grid-template-columns:1fr;gap:7px;padding:0 13px;margin-bottom:14px}.soko-discovery-nav button{padding:11px 12px;border-radius:12px}.soko-filter-row{display:grid;grid-template-columns:1fr 1fr}.soko-filter-row label{grid-column:1/-1}.soko-filter-row select{max-width:none;width:100%}.soko-filter-row>button{grid-column:1/-1}}
+
+
+/* Marketplace trust and safety rules */
+.soko-safety-panel{width:min(1180px,calc(100% - 40px));margin:18px auto 22px;padding:20px 22px;border:1px solid #dce9df;border-radius:16px;background:linear-gradient(135deg,#f3fbf5,#fff);color:#243b2d}
+.soko-safety-heading{display:flex;align-items:center;gap:11px;color:#16834b}
+.soko-safety-heading>div{display:grid;gap:3px}
+.soko-safety-heading strong{font:800 16px 'Manrope',sans-serif;color:#203b2c}
+.soko-safety-heading span{font-size:11px;color:#65766a}
+.soko-safety-rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:17px 0 12px}
+.soko-safety-rules article{padding:12px;border:1px solid #e1eee4;border-radius:11px;background:#fff}
+.soko-safety-rules b{font-size:11px;color:#1b5734}
+.soko-safety-rules p{margin:6px 0 0;color:#66736a;font-size:10px;line-height:1.6}
+.soko-safety-panel>small{display:block;color:#7a857d;font-size:9px;line-height:1.5}
+.soko-seller-safety-note{display:flex;align-items:flex-start;gap:8px;margin:18px 0 2px;padding:11px 12px;border-radius:10px;background:#f1faf3;color:#25613a;font-size:11px;line-height:1.55}
+.soko-seller-safety-note svg{flex:0 0 auto;margin-top:1px}
+@media(max-width:850px){.soko-safety-rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.soko-safety-panel{width:calc(100% - 20px);padding:15px;margin:12px auto 18px}.soko-safety-rules{gap:8px}.soko-safety-rules article{padding:10px}.soko-safety-rules p{font-size:9px}}
