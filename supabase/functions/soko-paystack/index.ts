@@ -109,6 +109,8 @@ export default {
     let body: any;
     try { body = await req.json(); } catch { return json({ error: "Request body must be valid JSON" }, 400); }
 
+    if (body?.action === "initialize_request") return json({ error: "Buyer requests are free. Please publish directly from Chuka Soko; no checkout is required." }, 410);
+
     if (body?.action === "verify_listing") {
       const reference = typeof body.reference === "string" ? body.reference.trim() : "";
       if (!/^soko-[A-Za-z0-9-]{12,80}$/.test(reference)) return json({ error: "Invalid payment reference" }, 400);
