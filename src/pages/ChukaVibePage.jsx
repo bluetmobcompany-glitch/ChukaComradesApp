@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Heart, Home, ImagePlus, MessageCircle, Search, Send, UserRound, X, Users } from 'lucide-react'
+import { Heart, ImagePlus, MessageCircle, Search, Send, UserRound, X, Users, UserCircle2, Compass, PlusSquare } from 'lucide-react'
 import './ChukaVibe.css'
 
 const KENYAN_COMMUNITIES = ['Abasuba','Aembu (Embu)','Aembu-Mbeere','Aweer (Boni)','Bajuni','Banyarwanda','Borana','Burji','Daasanach (Dasenach)','Dahalo','Duruma','Gabra','Gikuyu (Kikuyu)','Gosha','Ilchamus (Njemps)','Kalenjin','Kamba (Akamba)','Kauma','Kipsigis','Kisii (Abagusii)','Kuria','Luo','Maasai','Makonde','Maragoli','Meru','Mijikenda','Mbeere','Nandi','Nubi','Ogiek','Orma','Pokomo','Pokot','Pemba','Rendille','Sakuye','Samburu','Sengwer','Shona','Somali','Suba','Swahili','Taita','Taveta','Teso (Iteso)','Tharaka','Turkana','Waata','Walwana (Wamakotee)','Yaaku (Mukogodo)','Kenyan Arab','Kenyan Asian','Kenyan European','Other / not listed']
@@ -294,10 +294,9 @@ function ChukaVibePage({ user, profile, supabase }) {
   }
 
   const navItems = [
-    { id: 'vibe', label: 'Public chat', Icon: MessageCircle },
-    { id: 'inbox', label: 'Private chats', Icon: UserRound },
-    { id: 'communities', label: 'Communities', Icon: Users },
-    { id: 'profile', label: 'My profile', Icon: Home }
+    { id: 'vibe', label: 'Public', Icon: Compass },
+    { id: 'inbox', label: 'Private', Icon: MessageCircle },
+    { id: 'communities', label: 'Community', Icon: Users }
   ]
   const ownName = profile?.full_name || user?.displayName || 'Chuka student'
 
@@ -315,12 +314,12 @@ function ChukaVibePage({ user, profile, supabase }) {
       <label htmlFor="vibe-community-subgroup">Sub-community (optional)</label><input id="vibe-community-subgroup" list="vibe-community-subgroups" value={subcommunityName} onChange={e => setSubcommunityName(e.target.value)} placeholder="Choose or enter a sub-community" maxLength={80}/><datalist id="vibe-community-subgroups">{COMMUNITY_SUBGROUPS.map(name => <option key={name} value={name}/>)}</datalist>
       <small className="vibe-community-privacy">Your cultural identity is private and will not appear on public messages.</small>{communityError && <p className="vibe-error" role="alert">{communityError}</p>}<button className="vibe-publish" type="submit" disabled={communitySaving}>{communitySaving ? 'Saving…' : 'Save and continue'}</button><button className="vibe-community-skip" type="button" onClick={() => setCommunitySetupOpen(false)}>Skip for now</button>
     </form></div>}
-    <header className="vibe-header"><a className="vibe-wordmark" href="#/chat"><span className="vibe-mark"><MessageCircle size={17}/></span><span>CHUKA <b>VIBE</b></span></a><span className="vibe-campus-tag">ONE CAMPUS. ONE CONVERSATION.</span></header>
+    <header className="vibe-header"><a className="vibe-wordmark" href="#/chat"><span className="vibe-mark"><MessageCircle size={17}/></span><span>CHUKA <b>VIBE</b></span></a><span className="vibe-campus-tag">YOUR CAMPUS. YOUR PEOPLE.</span><button className="vibe-header-profile" type="button" onClick={() => setTab(tab === "profile" ? "vibe" : "profile")} aria-label="Open my profile"><UserCircle2 size={23}/></button></header>
     <nav className="vibe-mobile-nav" aria-label="Chuka Vibe navigation">{navItems.map(({id,label,Icon}) => <button key={id} type="button" className={tab === id ? 'active' : ''} onClick={() => setTab(id)}><Icon size={19}/><span>{label}</span></button>)}</nav>
     <div className="vibe-content">
       <aside className="vibe-rail">{navItems.map(({id,label,Icon}) => <button key={id} type="button" className={tab === id ? 'active' : ''} onClick={() => setTab(id)}><Icon size={20}/><span>{label}</span></button>)}<div className="vibe-rail-note"><strong>@{username || 'your_username'}</strong><span>Say it. Share it. Keep Chuka connected.</span></div></aside>
       <main className="vibe-main">
-        {tab === 'vibe' && <div className="vibe-chat-heading"><div><span className="vibe-kicker">CHUKA UNIVERSITY · PUBLIC</span><h1>Campus chat</h1><p>One shared conversation for Chuka students.</p></div><div className="vibe-chat-heading-tools"><span className="vibe-live-pill"><i/> Public</span><div className="vibe-reply-style" role="group" aria-label="Reply display style"><button type="button" className={replyStyle === 'facebook' ? 'active' : ''} onClick={() => setReplyStyle('facebook')}>Threaded</button><button type="button" className={replyStyle === 'whatsapp' ? 'active' : ''} onClick={() => setReplyStyle('whatsapp')}>WhatsApp</button></div></div></div>}
+        {tab === 'vibe' && <div className="vibe-chat-heading"><div><span className="vibe-kicker">CHUKA UNIVERSITY</span><h1>Public</h1><p>Discover what is happening around campus.</p></div><div className="vibe-chat-heading-tools"><span className="vibe-live-pill"><i/> Public</span><div className="vibe-reply-style" role="group" aria-label="Reply display style"><button type="button" className={replyStyle === 'facebook' ? 'active' : ''} onClick={() => setReplyStyle('facebook')}>Threaded</button><button type="button" className={replyStyle === 'whatsapp' ? 'active' : ''} onClick={() => setReplyStyle('whatsapp')}>WhatsApp</button></div></div></div>}
         {tab === 'inbox' && <section className="vibe-private-area">
           {!user?.uid ? <div className="vibe-inbox-empty"><span className="vibe-empty-icon"><MessageCircle size={28}/></span><h1>Sign in to message</h1><p>Private chats are available to signed-in students only.</p></div> : <>
             <div className="vibe-private-heading"><div><span className="vibe-kicker">PRIVATE AND PERSONAL</span><h1>Chats</h1></div><span className="vibe-private-lock">Only you and the recipient</span></div>
@@ -366,10 +365,10 @@ function ChukaVibePage({ user, profile, supabase }) {
           })}
           <div ref={bottomRef}/>
         </div>}
-        {tab === 'vibe' && <form className="vibe-chat-composer" onSubmit={publishPost}><button type="button" className="vibe-attach-button" onClick={() => document.getElementById('vibe-chat-file')?.click()} aria-label="Attach photo or video"><ImagePlus size={20}/></button><input ref={composerRef} value={caption} onChange={e => setCaption(e.target.value)} placeholder={replyTo ? `Replying to @${replyTo.author_name}…` : 'Message the whole campus…'} aria-label="Public chat message"/><input id="vibe-chat-file" className="vibe-hidden-file" type="file" accept="image/*,video/*" onChange={e => setFile(e.target.files?.[0] || null)}/>{file && <span className="vibe-file-chip">{file.name}<button type="button" onClick={() => setFile(null)} aria-label="Remove attachment"><X size={13}/></button></span>}<button className="vibe-send-button" type="submit" disabled={posting || (!caption.trim() && !file)} aria-label="Send message">{posting ? '…' : <Send size={18}/>}</button></form>}
+        {tab === 'vibe' && <form className="vibe-chat-composer" onSubmit={publishPost}><button type="button" className="vibe-attach-button" onClick={() => document.getElementById('vibe-chat-file')?.click()} aria-label="Attach photo or video"><ImagePlus size={20}/></button><input ref={composerRef} value={caption} onChange={e => setCaption(e.target.value)} placeholder={replyTo ? `Replying to @${replyTo.author_name}…` : 'Share something with Chuka…'} aria-label="Public chat message"/><input id="vibe-chat-file" className="vibe-hidden-file" type="file" accept="image/*,video/*" onChange={e => setFile(e.target.files?.[0] || null)}/>{file && <span className="vibe-file-chip">{file.name}<button type="button" onClick={() => setFile(null)} aria-label="Remove attachment"><X size={13}/></button></span>}<button className="vibe-send-button" type="submit" disabled={posting || (!caption.trim() && !file)} aria-label="Send message">{posting ? '…' : <Send size={18}/>}</button></form>}
         {tab === 'vibe' && error && <p className="vibe-error">{error}</p>}
       </main>
-      <aside className="vibe-right-rail"><div className="vibe-campus-card"><span className="vibe-kicker">PUBLIC CAMPUS CHAT</span><h3>One conversation. All Chuka.</h3><p>Share campus updates, ask questions, post photos and videos, and connect with fellow students.</p></div><div className="vibe-guidelines"><strong>Keep the chat respectful</strong><p>Don't share private information, harass others or post content without permission.</p></div></aside>
+      <aside className="vibe-right-rail"><div className="vibe-campus-card"><span className="vibe-kicker">CHUKA VIBE</span><h3>Campus life, together.</h3><p>Discover student moments, share updates and connect with the Chuka community.</p></div><div className="vibe-guidelines"><strong>Keep the chat respectful</strong><p>Don't share private information, harass others or post content without permission.</p></div></aside>
     </div>
   </section>
 }
