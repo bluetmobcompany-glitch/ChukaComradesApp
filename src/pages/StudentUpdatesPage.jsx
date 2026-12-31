@@ -1,4 +1,4 @@
-import { ArrowLeft, Bell, CalendarDays, ExternalLink, GraduationCap, ShieldCheck, Vote, Wallet } from 'lucide-react'
+import { ArrowLeft, Bell, CalendarDays, ExternalLink, GraduationCap, ShieldCheck, Wallet } from 'lucide-react'
 import './StudentUpdatesPage.css'
 
 const fundingLinks = [
