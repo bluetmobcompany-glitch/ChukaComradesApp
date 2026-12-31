@@ -40,6 +40,7 @@ function ChukaVibePage({ user, profile, supabase }) {
   const [usernameSearch, setUsernameSearch] = useState('')
   const [usernameResults, setUsernameResults] = useState([])
   const [privateDraft, setPrivateDraft] = useState('')
+  const [privateFile, setPrivateFile] = useState(null)
   const [privateSending, setPrivateSending] = useState(false)
   const composerRef = useRef(null)
   const bottomRef = useRef(null)
@@ -141,9 +142,15 @@ function ChukaVibePage({ user, profile, supabase }) {
     const channel = supabase.channel('chuka-vibe-public-chat')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chuka_vibe_posts' }, payload => {
         setPosts(current => current.some(item => item.id === payload.new.id) ? current : [...current, payload.new].slice(-100))
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chuka_vibe_likes' }, payload => {
+        const row = payload.new?.post_id ? payload.new : payload.old
+        if (!row?.post_id) return
+        setLikeCounts(current => ({ ...current, [row.post_id]: Math.max(0, (current[row.post_id] || 0) + (payload.eventType === 'INSERT' ? 1 : -1)) }))
+        if (row.user_id === user?.uid) setLiked(current => { const next = new Set(current); payload.eventType === 'INSERT' ? next.add(row.post_id) : next.delete(row.post_id); return next })
       }).subscribe()
     return () => { supabase.removeChannel(channel) }
-  }, [supabase])
+  }, [supabase, user?.uid])
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [posts.length, tab])
 
@@ -234,7 +241,7 @@ function ChukaVibePage({ user, profile, supabase }) {
     async function loadPrivateMessages() {
       setPrivateLoading(true)
       const { data, error: messageError } = await supabase.from('chuka_vibe_messages')
-        .select('id,conversation_id,sender_id,body,created_at')
+        .select('id,conversation_id,sender_id,body,media_url,media_type,created_at')
         .eq('conversation_id', activeConversation.id)
         .order('created_at', { ascending: true }).limit(250)
       if (!mounted) return
@@ -280,17 +287,28 @@ function ChukaVibePage({ user, profile, supabase }) {
   async function sendPrivateMessage(event) {
     event.preventDefault()
     const body = privateDraft.trim()
-    if (!body || !activeConversation || !user?.uid || !supabase) return
+    if ((!body && !privateFile) || !activeConversation || !user?.uid || !supabase) return
     setPrivateSending(true)
     setPrivateError('')
-    const { data, error: sendError } = await supabase.from('chuka_vibe_messages')
-      .insert({ conversation_id: activeConversation.id, sender_id: user.uid, body })
-      .select('id,conversation_id,sender_id,body,created_at').single()
-    if (sendError) setPrivateError('Message could not be sent. Please try again.')
-    else {
+    try {
+      let mediaUrl = ''
+      let mediaType = ''
+      if (privateFile) {
+        if (privateFile.size > 100 * 1024 * 1024) throw new Error('Please keep uploads below 100 MB.')
+        if (!privateFile.type.startsWith('image/') && !privateFile.type.startsWith('video/')) throw new Error('Choose an image or video.')
+        const mediaPath = `${user.uid}/private/${Date.now()}-${privateFile.name.replace(/[^a-zA-Z0-9._-]/g, '-')}`
+        const { error: uploadError } = await supabase.storage.from('chuka-vibe').upload(mediaPath, privateFile, { contentType: privateFile.type, upsert: false })
+        if (uploadError) throw uploadError
+        mediaUrl = supabase.storage.from('chuka-vibe').getPublicUrl(mediaPath).data.publicUrl
+        mediaType = privateFile.type.startsWith('video/') ? 'video' : 'photo'
+      }
+      const { data, error: sendError } = await supabase.from('chuka_vibe_messages')
+        .insert({ conversation_id: activeConversation.id, sender_id: user.uid, body, media_url: mediaUrl, media_type: mediaType })
+        .select('id,conversation_id,sender_id,body,media_url,media_type,created_at').single()
+      if (sendError) throw sendError
       setPrivateMessages(current => current.some(message => message.id === data.id) ? current : [...current, data])
-      setPrivateDraft('')
-    }
+      setPrivateDraft(''); setPrivateFile(null)
+    } catch (err) { setPrivateError(err?.message || 'Message could not be sent. Please try again.') }
     setPrivateSending(false)
   }
 
@@ -337,8 +355,8 @@ function ChukaVibePage({ user, profile, supabase }) {
               <div className="vibe-private-thread">
                 {!activeConversation ? <div className="vibe-dm-empty"><MessageCircle size={28}/><p>Select a chat or search a username to begin.</p></div> : <>
                   <header className="vibe-thread-head"><button type="button" onClick={() => setActiveConversation(null)} className="vibe-back-chat">‹ Chats</button><span className="vibe-dm-avatar">{activeConversation.peer?.avatar_url ? <img src={activeConversation.peer.avatar_url} alt=""/> : (activeConversation.peer?.username || 'C').charAt(0).toUpperCase()}</span><div><strong>@{activeConversation.peer?.username}</strong><small>{activeConversation.peer?.display_name || 'Chuka student'}</small></div></header>
-                  <div className="vibe-thread-messages">{privateLoading && privateMessages.length === 0 ? <p className="vibe-dm-empty">Loading messages…</p> : privateMessages.map(message => <div key={message.id} className={message.sender_id === user.uid ? 'vibe-dm-message own' : 'vibe-dm-message'}><p>{message.body}</p><time>{new Date(message.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div>)}</div>
-                  <form className="vibe-thread-composer" onSubmit={sendPrivateMessage}><input value={privateDraft} onChange={e => setPrivateDraft(e.target.value)} placeholder={`Message @${activeConversation.peer?.username}…`} maxLength={4000}/><button type="submit" disabled={privateSending || !privateDraft.trim()} aria-label="Send private message">{privateSending ? '…' : <Send size={18}/>}</button></form>
+                  <div className="vibe-thread-messages">{privateLoading && privateMessages.length === 0 ? <p className="vibe-dm-empty">Loading messages…</p> : privateMessages.map(message => <div key={message.id} className={message.sender_id === user.uid ? 'vibe-dm-message own' : 'vibe-dm-message'}>{message.body && <p>{message.body}</p>}{message.media_url && message.media_type === 'photo' && <img className="vibe-dm-media" src={message.media_url} alt="Shared photo"/>}{message.media_url && message.media_type === 'video' && <video className="vibe-dm-media" src={message.media_url} controls playsInline preload="metadata"/>}<time>{new Date(message.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div>)}</div>
+                  <form className="vibe-thread-composer" onSubmit={sendPrivateMessage}><label className="vibe-dm-attach" aria-label="Attach photo or video"><ImagePlus size={19}/><input type="file" accept="image/*,video/*" onChange={e => setPrivateFile(e.target.files?.[0] || null)}/></label><input value={privateDraft} onChange={e => setPrivateDraft(e.target.value)} placeholder={`Message @${activeConversation.peer?.username}…`} maxLength={4000}/>{privateFile && <span className="vibe-file-chip">{privateFile.name}<button type="button" onClick={() => setPrivateFile(null)} aria-label="Remove attachment"><X size={13}/></button></span>}<button type="submit" disabled={privateSending || (!privateDraft.trim() && !privateFile)} aria-label="Send private message">{privateSending ? '…' : <Send size={18}/>}</button></form>
                 </>}
               </div>
             </div>
@@ -359,10 +377,10 @@ function ChukaVibePage({ user, profile, supabase }) {
                   {replyStyle === 'whatsapp' && parentPost && <div className="vibe-reply-quote">Replying to @{parentPost.author_name}: {parentPost.caption || 'Shared media'}</div>}{post.caption && <p>{post.caption}</p>}
                   {post.media_url && post.post_type === 'video' && <video className="vibe-chat-media" src={post.media_url} controls playsInline preload="metadata"/>}
                   {post.media_url && post.post_type === 'photo' && <img className="vibe-chat-media" src={post.media_url} alt="Shared in Chuka Vibe"/>}
-                  <div className="vibe-chat-actions"><button type="button" className={liked.has(post.id) ? 'liked' : ''} onClick={() => toggleLike(post.id)}><Heart size={15} fill={liked.has(post.id) ? 'currentColor' : 'none'}/><span>Like · {likeCounts[post.id] || 0}</span></button><button type="button" onClick={() => { setExpandedComments(current => { const next = new Set(current); next.add(post.id); return next }); startReply(post) }}><MessageCircle size={15}/> Comment</button></div>
+                  <div className="vibe-chat-actions"><button type="button" className={liked.has(post.id) ? 'liked' : ''} onClick={() => toggleLike(post.id)}><Heart size={15} fill={liked.has(post.id) ? 'currentColor' : 'none'}/><span>Like · {likeCounts[post.id] || 0}</span></button><button type="button" className={expandedComments.has(post.id) ? 'comment-active' : ''} aria-expanded={expandedComments.has(post.id)} onClick={() => { setExpandedComments(current => { const next = new Set(current); next.has(post.id) ? next.delete(post.id) : next.add(post.id); return next }); if (!expandedComments.has(post.id)) startReply(post) }}><MessageCircle size={16}/><span>Comment · {childReplies.length}</span></button></div>
                 </div>
               </div>
-              {childReplies.length > 0 && <div className="vibe-facebook-comments"><button type="button" className="vibe-comments-toggle" aria-expanded={expandedComments.has(post.id)} onClick={() => setExpandedComments(current => { const next = new Set(current); next.has(post.id) ? next.delete(post.id) : next.add(post.id); return next })}>{expandedComments.has(post.id) ? 'Hide comments' : `View ${childReplies.length === 1 ? 'comment' : `all ${childReplies.length} comments`}`} <span>{expandedComments.has(post.id) ? '⌃' : '⌄'}</span></button>{expandedComments.has(post.id) && <div className="vibe-facebook-replies">{childReplies.map(reply => <div className="vibe-facebook-reply" key={reply.id}><strong>@{reply.author_name || 'chuka_student'}</strong><span>{reply.caption || 'Shared media'}</span><time>{new Date(reply.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div>)}</div>}</div>}
+              {expandedComments.has(post.id) && <div className="vibe-facebook-comments"><div className="vibe-facebook-replies">{childReplies.map(reply => <div className="vibe-facebook-reply" key={reply.id}><strong>@{reply.author_name || 'chuka_student'}</strong><span>{reply.caption || 'Shared media'}</span><time>{new Date(reply.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div>)}</div></div>}
             </article>
           })}
           <div ref={bottomRef}/>
