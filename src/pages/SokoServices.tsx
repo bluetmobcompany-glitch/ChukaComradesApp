@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { User } from 'firebase/auth'
 import { MapPin, MessageCircle, Plus, Search, Store, X, ImagePlus, Trash2, Pause, Play, Navigation, Pencil } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -84,8 +84,6 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
   const [serviceLocation, setServiceLocation] = useState('Chuka')
   const [serviceKeywords, setServiceKeywords] = useState('')
   const [serviceImage, setServiceImage] = useState<File|null>(null)
-  const [billingBusy, setBillingBusy] = useState(false)
-  const paymentReturnHandled = useRef(false)
   const [selectedProvider, setSelectedProvider] = useState<Provider|null>(null)
 
   async function load() {
@@ -114,25 +112,6 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
   }
   useEffect(()=>{ void load() },[user.uid])
 
-  useEffect(()=>{
-    if(paymentReturnHandled.current || !supabase) return
-    const reference=new URLSearchParams(window.location.search).get('store_subscription')
-    if(!reference) return
-    paymentReturnHandled.current=true
-    window.history.replaceState(null,'',window.location.pathname+(window.location.hash||'#/soko'))
-    setNotice('Checking your KSh 200 store subscription payment…')
-    void (async()=>{
-      const {data,error}=await supabase.functions.invoke('soko-store-subscription',{body:{action:'verify',reference}})
-      if(error||!data?.success){
-        setError(error?.message||data?.error||'Payment confirmation is still pending. Refresh in a moment.')
-        setNotice('If you completed payment, your store will appear once Paystack confirms it.')
-        return
-      }
-      setError('')
-      setNotice('Payment confirmed. Your storefront is active for another 30 days.')
-      await load()
-    })()
-  },[user.uid])
 
   function captureLocation(target: 'provider'|'student') {
     if (!navigator.geolocation) { setError('Location is not supported by this browser.'); return }
@@ -145,15 +124,6 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
     },()=>{setError('Location permission was not granted. You can still use the area name.');setLocating(false)},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})
   }
 
-  async function beginStorePayment() {
-    if(!supabase || !myProvider) return
-    setBillingBusy(true);setError('')
-    try{
-      const {data,error}=await supabase.functions.invoke('soko-store-subscription',{body:{action:'initialize'}})
-      if(error||!data?.success||!data?.authorization_url) throw new Error(error?.message||data?.error||'Could not start Paystack checkout.')
-      window.location.assign(data.authorization_url)
-    }catch(cause){setError(cause instanceof Error?cause.message:'Could not start store payment.');setBillingBusy(false)}
-  }
 
   async function saveProvider(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -238,19 +208,15 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
       if(a.score!==b.score)return b.score-a.score
       return new Date(b.item.created_at).getTime()-new Date(a.item.created_at).getTime()
     })
-    return ranked.filter(x=>((x.item.provider.trial_ends_at && new Date(x.item.provider.trial_ends_at).getTime()>Date.now())||(x.item.provider.subscription_expires_at && new Date(x.item.provider.subscription_expires_at).getTime()>Date.now()))&&(!combinedQuery.trim()||x.score>0||[x.item.title,x.item.description,x.item.category,x.item.location,x.item.provider.display_name,x.item.provider.description,x.item.provider.location,...x.item.keywords].join(' ').toLowerCase().includes(combinedQuery.toLowerCase())))
+    return ranked.filter(x=>x.item.provider.status==='active'&&(!combinedQuery.trim()||x.score>0||[x.item.title,x.item.description,x.item.category,x.item.location,x.item.provider.display_name,x.item.provider.description,x.item.provider.location,...x.item.keywords].join(' ').toLowerCase().includes(combinedQuery.toLowerCase())))
   },[services,query,searchQuery,area,studentCoords])
 
   const myServices=services.filter(x=>x.owner_id===user.uid)
-  const hasStoreAccess=(provider:Provider)=>Boolean((provider.trial_ends_at&&new Date(provider.trial_ends_at).getTime()>Date.now())||(provider.subscription_expires_at&&new Date(provider.subscription_expires_at).getTime()>Date.now()))
-  const storeAccessActive=Boolean(myProvider&&hasStoreAccess(myProvider))
-  const billingDate=myProvider?.subscription_expires_at&&new Date(myProvider.subscription_expires_at).getTime()>Date.now()?myProvider.subscription_expires_at:myProvider?.trial_ends_at
-  const billingLabel=myProvider?.subscription_expires_at&&new Date(myProvider.subscription_expires_at).getTime()>Date.now()?'Paid through':'Free trial ends'
   const messageFor=(item:ServiceWithProvider)=>'Hello '+item.provider.display_name+', I found your listing on Chuka Soko. Please share more details and availability. '+window.location.origin+window.location.pathname+'#/soko'
   const waLink=(item:ServiceWithProvider)=>'https://wa.me/'+item.provider.whatsapp+'?text='+encodeURIComponent(messageFor(item))
 
   return <section className="soko-services-wrap" id="soko-services">
-    <div className="soko-services-head"><div><span className="soko-eyebrow">CHUKA SOKO · SERVICES & STORES</span><h2>Find a service. Discover a business.</h2><p>Describe what you need and discover local businesses and independent providers around Chuka.</p></div><div className="soko-services-head-actions"><button type="button" className="soko-service-outline" onClick={()=>{setShowProfileForm(true);setError('')}}>{myProvider?'Manage my store':'Open a store'}</button><button type="button" className="soko-service-primary" disabled={Boolean(myProvider&&!storeAccessActive)} onClick={()=>{if(!myProvider){setShowProfileForm(true);setError('Create your store profile first.')}else{setEditingService(null);setServiceTitle('');setServiceDescription('');setServiceCategory('Laundry & Cleaning');setServiceLocation(myProvider.location);setServiceKeywords('');setServiceImage(null);setShowServiceForm(true)}}}><Plus size={16}/> Add a service</button></div></div>
+    <div className="soko-services-head"><div><span className="soko-eyebrow">CHUKA SOKO · SERVICES & STORES</span><h2>Find a service. Discover a business.</h2><p>Describe what you need and discover local businesses and independent providers around Chuka.</p></div><div className="soko-services-head-actions"><button type="button" className="soko-service-outline" onClick={()=>{setShowProfileForm(true);setError('')}}>{myProvider?'Manage my store':'Open a store'}</button><button type="button" className="soko-service-primary" onClick={()=>{if(!myProvider){setShowProfileForm(true);setError('Create your store profile first.')}else{setEditingService(null);setServiceTitle('');setServiceDescription('');setServiceCategory('Laundry & Cleaning');setServiceLocation(myProvider.location);setServiceKeywords('');setServiceImage(null);setShowServiceForm(true)}}}><Plus size={16}/> Add a service</button></div></div>
     <div className="soko-service-search">
       <div className="soko-service-search-input"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Describe what you need… e.g. wash my duvet and collect it"/></div>
       <div className="soko-service-area"><MapPin size={16}/><input value={area} onChange={e=>setArea(e.target.value)} placeholder="Your area (e.g. Ndagani, Marine)"/><button type="button" onClick={()=>captureLocation('student')} disabled={locating}><Navigation size={15}/>{locating?'Locating…':'Use my location'}</button></div>
@@ -266,7 +232,7 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
     </article>)}</div>:<div className="soko-service-empty"><Store size={28}/><h3>{query?'No close matches found':'No service listings yet'}</h3><p>{query?'Try describing the service differently or broaden your search area.':'Be the first business or independent provider to open a store on Chuka Soko.'}</p><button type="button" className="soko-service-primary" onClick={()=>setShowProfileForm(true)}><Plus size={15}/> Open a store</button></div>}
     {myProvider&&myServices.length>0&&<div className="soko-service-manage"><h3>Manage your service listings</h3>{myServices.map(item=><div key={item.id}><span><strong>{item.title}</strong><small>{item.category} · {item.status}</small></span><button type="button" onClick={()=>void changeServiceStatus(item,item.status==='active'?'paused':'active')}>{item.status==='active'?<Pause size={15}/>:<Play size={15}/>}</button><button type="button" onClick={()=>void deleteService(item)}><Trash2 size={15}/></button></div>)}</div>}
     {showProfileForm&&<div className="soko-service-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&!profileSaving)setShowProfileForm(false)}}><section className="soko-service-modal" role="dialog" aria-modal="true"><button className="soko-service-close" type="button" onClick={()=>setShowProfileForm(false)}><X size={19}/></button><span className="soko-eyebrow">JOIN CHUKA SOKO</span><h2>{myProvider?'Manage your storefront':'Open your store'}</h2><p>Your store goes live immediately after you publish it. No pre-approval or registration certificate is required.</p><form onSubmit={e=>void saveProvider(e)}>
-      <p className="soko-trial-note">Your store is published immediately with a 7-day free trial. After that, manually pay KSh 200 for each 30-day period. No automatic deductions.</p>
+      <p className="soko-trial-note">Opening and maintaining your storefront is completely free. There are no subscriptions, listing fees or platform commissions.</p>
       <label>Store type<select value={providerType} onChange={e=>setProviderType(e.target.value as 'business'|'individual')}><option value="business">Registered / established business</option><option value="individual">Individual service provider</option></select></label>
       <label>{providerType==='business'?'Business / store name':'Your provider name'}<input value={providerName} onChange={e=>setProviderName(e.target.value)} minLength={2} maxLength={120} required placeholder="e.g. FreshFold Laundry"/></label>
       <label>About your store or services<textarea value={providerDescription} onChange={e=>setProviderDescription(e.target.value)} maxLength={2000} rows={3} placeholder="Describe what you offer and what makes your service useful."/></label>
@@ -277,7 +243,7 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
       <small>Location access is optional. It helps nearby students find you first.</small>
       <button className="soko-service-primary" type="submit" disabled={profileSaving}>{profileSaving?'Publishing…':myProvider?'Save storefront':'Publish storefront'}</button>
     </form></section></div>}
-    {showServiceForm&&<div className="soko-service-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&!serviceSaving){setShowServiceForm(false);setEditingService(null)}}}><section className="soko-service-modal" role="dialog" aria-modal="true"><button className="soko-service-close" type="button" onClick={()=>{setShowServiceForm(false);setEditingService(null)}}><X size={19}/></button><span className="soko-eyebrow">LIST A SERVICE</span><h2>{editingService?'Edit your service':'What do you offer?'}</h2><p>This is a service listing only. Students contact you directly on WhatsApp; Soko does not process bookings or service payments.</p><form onSubmit={e=>void publishService(e)}>
+    {showServiceForm&&<div className="soko-service-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&!serviceSaving){setShowServiceForm(false);setEditingService(null)}}}><section className="soko-service-modal" role="dialog" aria-modal="true"><button className="soko-service-close" type="button" onClick={()=>{setShowServiceForm(false);setEditingService(null)}}><X size={19}/></button><span className="soko-eyebrow">LIST A SERVICE</span><h2>{editingService?'Edit your service':'What do you offer?'}</h2><p>This service listing is completely free. Students contact you directly on WhatsApp; Soko does not process bookings or service payments.</p><div className="soko-service-safety-note">Safety: meet customers in public where practical, agree on the service clearly, and never pressure anyone to pay in advance.</div><form onSubmit={e=>void publishService(e)}>
       <label>Service name<input value={serviceTitle} onChange={e=>setServiceTitle(e.target.value)} minLength={3} maxLength={120} required placeholder="e.g. Duvet washing and collection"/></label>
       <label>Category<select value={serviceCategory} onChange={e=>setServiceCategory(e.target.value)}>{SERVICE_CATEGORIES.map(x=><option key={x}>{x}</option>)}</select></label>
       <label>Description<textarea value={serviceDescription} onChange={e=>setServiceDescription(e.target.value)} maxLength={3000} rows={4} placeholder="Explain the work, what is included, collection arrangements, and areas served."/></label>
@@ -288,6 +254,6 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
       <button className="soko-service-primary" type="submit" disabled={serviceSaving}>{serviceSaving?'Saving…':editingService?'Save changes':'Publish service listing'}</button>
     </form></section></div>}
 
-    {selectedProvider&&<div className="soko-service-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelectedProvider(null)}}><section className="soko-service-modal soko-store-detail" role="dialog" aria-modal="true"><button className="soko-service-close" type="button" onClick={()=>setSelectedProvider(null)}><X size={19}/></button><div className="soko-store-detail-head">{selectedProvider.logo_url?<img src={selectedProvider.logo_url} alt=""/>:<Store size={28}/>}<div><span className="soko-eyebrow">{selectedProvider.provider_type==='business'?'BUSINESS STOREFRONT':'INDIVIDUAL PROVIDER'}</span><h2>{selectedProvider.display_name}</h2></div></div><p>{selectedProvider.description||'This provider has not added a store description yet.'}</p><div className="soko-service-meta"><span><MapPin size={14}/>{selectedProvider.location}</span><span>{selectedProvider.category}</span></div><h3>Services and listings</h3><div className="soko-store-service-list">{services.filter(x=>x.provider_id===selectedProvider.id&&x.status==='active').map(x=><div key={x.id}><strong>{x.title}</strong><small>{x.category} · Contact provider</small></div>)}</div><a className="soko-store-whatsapp" href={'https://wa.me/'+selectedProvider.whatsapp+'?text='+encodeURIComponent('Hello '+selectedProvider.display_name+', I found your store on Chuka Soko and would like to enquire about your services.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Enquire on WhatsApp</a></section></div>}
+    {selectedProvider&&<div className="soko-service-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelectedProvider(null)}}><section className="soko-service-modal soko-store-detail" role="dialog" aria-modal="true"><button className="soko-service-close" type="button" onClick={()=>setSelectedProvider(null)}><X size={19}/></button><div className="soko-store-detail-head">{selectedProvider.logo_url?<img src={selectedProvider.logo_url} alt=""/>:<Store size={28}/>}<div><span className="soko-eyebrow">{selectedProvider.provider_type==='business'?'BUSINESS STOREFRONT':'INDIVIDUAL PROVIDER'}</span><h2>{selectedProvider.display_name}</h2></div></div><p>{selectedProvider.description||'This provider has not added a store description yet.'}</p><div className="soko-service-meta"><span><MapPin size={14}/>{selectedProvider.location}</span><span>{selectedProvider.category}</span></div><h3>Services and listings</h3><div className="soko-store-service-list">{services.filter(x=>x.provider_id===selectedProvider.id&&x.status==='active').map(x=><div key={x.id}><strong>{x.title}</strong><small>{x.category} · Contact provider</small></div>)}</div><div className="soko-service-safety-note">Meet in a public place where practical. Agree on the service and price clearly before proceeding. Never share PINs or OTP codes.</div><a className="soko-store-whatsapp" href={'https://wa.me/'+selectedProvider.whatsapp+'?text='+encodeURIComponent('Hello '+selectedProvider.display_name+', I found your store on Chuka Soko and would like to enquire about your services.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Enquire on WhatsApp</a></section></div>}
   </section>
 }
