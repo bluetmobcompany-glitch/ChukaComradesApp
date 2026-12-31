@@ -69,13 +69,35 @@ Deno.serve(async (req: Request) => {
         .select("id,staff_email,action,entity_type,entity_id,details,created_at")
         .order("created_at",{ascending:false}).limit(50);
       if (activityError) throw activityError;
+      const { data: supportReports, error: supportError } = await admin.from("hostel_support_reports")
+        .select("id,reporter_id,reporter_email,hostel_id,category,title,description,status,staff_response,responded_by,created_at,updated_at,landlord_hostels(name)")
+        .order("created_at",{ascending:false}).limit(200);
+      if (supportError) throw supportError;
       return json({ staff:{email:staff.email,role:staff.role},
         counts:{...Object.fromEntries(statusCounts),total:total||0,pending:statusCounts.find(([s])=>s==="pending_review")?.[1]||0},
-        applications:rows,activity:activity||[] });
+        applications:rows,activity:activity||[],supportReports:supportReports||[] });
     }
 
     if (req.method === "POST") {
       const body = await req.json();
+      if (body.action === "support_report_update") {
+        const reportId = typeof body.reportId === "string" ? body.reportId : "";
+        const status = typeof body.status === "string" ? body.status : "";
+        const response = typeof body.response === "string" ? body.response.trim().slice(0,3000) : "";
+        if (!reportId || !["open","in_progress","resolved","closed"].includes(status)) {
+          return json({error:"Choose a valid report and status."},400);
+        }
+        const {data:updated,error:updateError}=await admin.from("hostel_support_reports").update({
+          status,staff_response:response||null,responded_by:email,updated_at:new Date().toISOString()
+        }).eq("id",reportId).select("id,status,staff_response,responded_by,updated_at").single();
+        if(updateError)throw updateError;
+        const {error:auditError}=await admin.from("accommodation_activity").insert({
+          staff_email:email,action:"support_report_"+status,entity_type:"hostel_support_report",entity_id:reportId,
+          details:{status,response:response||null}
+        });
+        if(auditError)throw auditError;
+        return json({success:true,report:updated});
+      }
       if (body.action === "directory_search") {
         const query = typeof body.query === "string" ? body.query.trim().replace(/[^\\p{L}\\p{N}\\s/@_-]/gu, " ").slice(0, 80) : "";
         if (query.length < 2) return json({ error: "Enter at least two characters to search." }, 400);
