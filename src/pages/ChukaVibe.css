@@ -720,3 +720,42 @@
   .vibe-whatsapp .vibe-dm-media { max-width: 100%; max-height: 300px; }
   .vibe-whatsapp .vibe-chat-actions button { font-size: 12px !important; }
 }
+
+/* CUSA 2027 election information and campus polls stay inside Chuka Vibe's Public area. */
+.vibe-election-hub{margin:0 0 16px;padding:18px;border:1px solid #dce8e1;border-radius:16px;background:linear-gradient(125deg,#f7fbf8,#fff 72%);color:#20352c}
+.vibe-election-top{display:flex;align-items:flex-start;gap:12px}
+.vibe-election-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:#e6f1e9;color:#236b49}
+.vibe-election-top h2{margin:4px 0 5px;font-size:19px;letter-spacing:-.03em}
+.vibe-election-top p{margin:0;color:#728078;font-size:12px;line-height:1.5}
+.vibe-election-status{display:grid;gap:5px;margin:14px 0 10px;padding:12px;border-radius:11px;background:#fff7e8;color:#72521c;font-size:11px;line-height:1.55}
+.vibe-election-status strong{font-size:11px}
+.vibe-election-links{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.vibe-election-links a{color:#216545;font-size:11px;font-weight:850;text-decoration:none}
+.vibe-election-links span{color:#849088;font-size:9px}
+.vibe-polls-area{display:grid;gap:12px;margin:0 0 16px;padding:16px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:#fff;color:#20332d}
+.vibe-polls-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.vibe-polls-heading h2{display:flex;align-items:center;gap:7px;margin:4px 0;color:#20332d;font-size:18px}
+.vibe-polls-heading p{margin:0;color:#7a8881;font-size:11px;line-height:1.5}
+.vibe-polls-heading>button,.vibe-poll-create-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;border:0;border-radius:9px;background:#17231e;color:white;font-size:11px;font-weight:800;cursor:pointer}
+.vibe-poll-create{display:grid;gap:9px;padding:13px;border:1px solid #e4ebe6;border-radius:12px;background:#f8fbf9}
+.vibe-poll-create label{display:grid;gap:5px;color:#64746a;font-size:10px;font-weight:800}
+.vibe-poll-create input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #dce5df;border-radius:8px;background:white;color:#26382f;font-size:12px}
+.vibe-poll-create-actions{display:flex;justify-content:flex-end;gap:8px}
+.vibe-poll-create-actions button:first-child{background:#e7eee9;color:#315342}
+.vibe-poll-create-actions button:disabled{opacity:.55;cursor:wait}
+.vibe-poll-card{padding:13px;border:1px solid #e6ece8;border-radius:12px;background:#fff}
+.vibe-poll-card-meta{display:flex;justify-content:space-between;gap:8px;color:#6c8b76;font-size:9px;font-weight:900;letter-spacing:.6px;text-transform:uppercase}
+.vibe-poll-card-meta small{color:#8b9690;font-size:10px;font-weight:600;letter-spacing:0;text-transform:none}
+.vibe-poll-card h3{margin:9px 0 12px;color:#24352d;font-size:14px;line-height:1.4}
+.vibe-poll-options{display:grid;gap:7px}
+.vibe-poll-options>button{display:grid;gap:7px;width:100%;padding:10px 11px;border:1px solid #e3eae5;border-radius:9px;background:#fbfdfb;color:#33483c;text-align:left;font-size:11px;cursor:pointer}
+.vibe-poll-options>button.selected{border-color:#6a9b7c;background:#f0f7f2}
+.vibe-poll-options>button:disabled{cursor:not-allowed;opacity:.75}
+.vibe-poll-option-line{display:flex;justify-content:space-between;gap:8px}
+.vibe-poll-option-line strong{color:#286847}
+.vibe-poll-bar{display:block;height:5px;overflow:hidden;border-radius:9px;background:#e8eee9}
+.vibe-poll-bar i{display:block;height:100%;border-radius:9px;background:#4d8964}
+.vibe-poll-card-footer{display:flex;justify-content:space-between;gap:8px;margin-top:10px;color:#89958e;font-size:9px}
+.vibe-poll-empty{margin:0;padding:13px;border-radius:10px;background:#f7faf8;color:#7b8981;font-size:11px}
+.vibe-poll-success{display:flex;align-items:center;gap:7px;margin:0;color:#27744d;font-size:11px}
+@media(max-width:620px){.vibe-election-hub{padding:14px}.vibe-election-links{align-items:flex-start;flex-direction:column}.vibe-polls-area{padding:13px}.vibe-polls-heading{flex-direction:column}.vibe-polls-heading>button{align-self:flex-end}.vibe-poll-card-footer{flex-direction:column}}
