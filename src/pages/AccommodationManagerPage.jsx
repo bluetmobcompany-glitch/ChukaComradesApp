@@ -21,7 +21,7 @@ const sections = [
 ]
 const sectionCopy = {
   properties: { title:'Hostel approvals', subtitle:'Review hostel details, room information, location and supporting evidence before listings go live.' },
-  complaints: { title:'Student complaints', subtitle:'Track accommodation reports and follow up on issues raised by students.' }
+  complaints: { title:'Student support reports', subtitle:'Review scam alerts, safety concerns, landlord complaints and other hostel-related reports from students.' }
 }
 const statusLabels = { pending_review:'Pending review', approved:'Approved', rejected:'Rejected', needs_changes:'Changes requested' }
 
@@ -37,6 +37,8 @@ export default function AccommodationManagerPage() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [applications, setApplications] = useState([])
   const [activity, setActivity] = useState([])
+  const [supportReports, setSupportReports] = useState([])
+  const [savingSupportReport, setSavingSupportReport] = useState('')
   const [counts, setCounts] = useState({total:0,pending:0,approved:0,rejected:0,needs_changes:0})
   const [loadingData, setLoadingData] = useState(false)
   const [dataError, setDataError] = useState('')
@@ -67,6 +69,7 @@ export default function AccommodationManagerPage() {
       if (data?.error) throw new Error(data.error)
       setApplications(data.applications || [])
       setActivity(data.activity || [])
+      setSupportReports(data.supportReports || [])
       setCounts(data.counts || {total:0,pending:0,approved:0,rejected:0,needs_changes:0})
     } catch (e) {
       setDataError(e?.context?.message || e?.message || 'Could not load accommodation records. Please refresh.')
@@ -116,6 +119,23 @@ export default function AccommodationManagerPage() {
     } catch (e) {
       setDataError(e?.context?.message || e?.message || 'Could not save this review.')
     } finally { setSavingReview(false) }
+  }
+
+  async function updateSupportReport(report,status){
+    setSavingSupportReport(report.id);setDataError('')
+    try{
+      const {data,error}=await supabase.functions.invoke('accommodation-manager',{
+        method:'POST',body:{action:'support_report_update',reportId:report.id,status}
+      })
+      if(error){
+        let detail=error.message
+        if(error.context instanceof Response){try{const body=await error.context.clone().json();detail=body.error||body.message||detail}catch{}}
+        throw new Error(detail)
+      }
+      if(data?.error)throw new Error(data.error)
+      setSupportReports(current=>current.map(item=>item.id===report.id?{...item,...data.report}:item))
+    }catch(e){setDataError(e.message||'Could not update the support report.')}
+    finally{setSavingSupportReport('')}
   }
 
   const hasPasswordProvider = Boolean(user?.providerData?.some(provider => provider.providerId === 'password'));
@@ -247,7 +267,16 @@ export default function AccommodationManagerPage() {
           <div className="acm-security-footnote"><ShieldCheck size={16}/><span>Password changes are handled directly by Firebase Authentication. Chuka House Connect never stores or displays your password.</span></div>
         </section>}
         {active==='activity' && <section className="acm-section-page"><div className="acm-page-heading"><div><span className="acm-kicker">AUDIT TRAIL</span><h1>Activity history</h1><p>Review decisions and changes made by accommodation staff.</p></div><button className="acm-refresh" onClick={loadData} disabled={loadingData}><RefreshCw size={15}/> Refresh</button></div><div className="acm-activity-list">{activity.map(item=><article key={item.id}><span><Activity size={17}/></span><div><strong>{(item.action||'update').replaceAll('_',' ')} · {item.details?.landlord_name || item.entity_type}</strong><p>{item.staff_email} · {dateLabel(item.created_at)}</p>{item.details?.note && <small>{item.details.note}</small>}</div></article>)}{!activity.length && <div className="acm-empty-state"><span><Activity size={25}/></span><h2>No activity records yet</h2><p>Review decisions will be recorded here automatically.</p></div>}</div></section>}
-        {(active==='properties'||active==='complaints') && <section className="acm-section-page"><div className="acm-page-heading"><div><span className="acm-kicker">MANAGEMENT WORKSPACE</span><h1>{sectionCopy[active].title}</h1><p>{sectionCopy[active].subtitle}</p></div><span className="acm-section-pill"><ShieldCheck size={14}/> Staff only</span></div><div className="acm-empty-state"><span>{active==='properties'?<House size={25}/>:<MessageSquareWarning size={25}/>}</span><h2>{active==='properties'?'Hostel submission records are not connected yet':'No complaint records are connected yet'}</h2><p>{active==='properties'?'This section will populate when the landlord hostel listing submission workflow and its review table are added.':'This section will populate when student accommodation reports are added to the platform.'}</p></div></section>}
+        {active==='properties' && <section className="acm-section-page"><div className="acm-page-heading"><div><span className="acm-kicker">MANAGEMENT WORKSPACE</span><h1>{sectionCopy.properties.title}</h1><p>{sectionCopy.properties.subtitle}</p></div><span className="acm-section-pill"><ShieldCheck size={14}/> Staff only</span></div><div className="acm-empty-state"><span><House size={25}/></span><h2>Hostel listings are published automatically</h2><p>Landlords can publish listings and rooms for free. Use the directory to find a hostel or landlord record when a student report needs investigation.</p></div></section>}
+        {active==='complaints' && <section className="acm-section-page"><div className="acm-page-heading"><div><span className="acm-kicker">STUDENT SUPPORT DESK</span><h1>{sectionCopy.complaints.title}</h1><p>{sectionCopy.complaints.subtitle}</p></div><button className="acm-refresh" onClick={loadData} disabled={loadingData}><RefreshCw size={15} className={loadingData?'acm-spin':''}/> Refresh reports</button></div>
+          <div className="acm-support-report-list">{supportReports.map(report=><article className="acm-support-report" key={report.id}>
+            <div className="acm-support-report-top"><span>{String(report.category||'other').replaceAll('_',' ')}</span><b className={'acm-status acm-status-'+report.status}>{String(report.status||'open').replaceAll('_',' ')}</b></div>
+            <h2>{report.title}</h2><p>{report.description}</p>
+            <div className="acm-support-report-meta"><span>{report.reporter_email||report.reporter_id}</span><span>{report.landlord_hostels?.name||'No specific hostel selected'}</span><span>{dateLabel(report.created_at)}</span></div>
+            {report.staff_response&&<div className="acm-support-response"><strong>Previous support response</strong><p>{report.staff_response}</p></div>}
+            <div className="acm-support-report-actions"><button type="button" disabled={savingSupportReport===report.id||report.status==='in_progress'} onClick={()=>updateSupportReport(report,'in_progress')}>{savingSupportReport===report.id?'Saving…':'Mark in progress'}</button><button type="button" disabled={savingSupportReport===report.id||report.status==='resolved'} onClick={()=>updateSupportReport(report,'resolved')}>Mark resolved</button></div>
+          </article>)}{!supportReports.length&&<div className="acm-empty-state"><span><MessageSquareWarning size={25}/></span><h2>No student reports yet</h2><p>Reports submitted from Find Hostel will appear here for the accommodation support team.</p></div>}</div>
+        </section>}
         <footer className="acm-footer">Chuka House Connect <span>·</span> Accommodation management <span>·</span> Staff access only</footer>
       </div>
     </main>
