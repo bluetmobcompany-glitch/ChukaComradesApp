@@ -668,3 +668,26 @@
   .vibe-whatsapp .vibe-content {grid-template-columns:190px minmax(0,1fr);gap:20px;padding:20px}
   .vibe-whatsapp .vibe-right-rail {display:none!important}
 }
+
+
+/* Facebook-style collapsed comment thread */
+.vibe-facebook-comments {
+  margin: 2px 0 0 54px;
+  padding: 0 14px 10px;
+}
+.vibe-comments-toggle {
+  border: 0;
+  background: transparent;
+  color: #65676b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.vibe-comments-toggle:hover { color: #1877f2; text-decoration: underline; }
+.vibe-comments-toggle span { margin-left: 4px; }
+.vibe-facebook-comments .vibe-facebook-replies { margin-top: 2px; }
+@media (max-width: 600px) {
+  .vibe-facebook-comments { margin-left: 42px; padding-left: 10px; padding-right: 8px; }
+}
