@@ -54,7 +54,7 @@ function scoreService(item: ServiceWithProvider, query: string, area: string, st
   return { score, local: Boolean(local), distance }
 }
 
-export default function SokoServices({ user, phone, whatsapp }: { user: User; phone: string; whatsapp: string }) {
+export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }: { user: User; phone: string; whatsapp: string; searchQuery?: string }) {
   const [services, setServices] = useState<ServiceWithProvider[]>([])
   const [myProvider, setMyProvider] = useState<Provider | null>(null)
   const [loading, setLoading] = useState(true)
@@ -228,7 +228,8 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
     setServices(current=>current.filter(x=>x.id!==item.id))
   }
   const visible=useMemo(()=>{
-    const ranked=services.map(item=>({item,...scoreService(item,query,area,studentCoords?.lat??null,studentCoords?.lng??null)}))
+    const combinedQuery=[searchQuery,query].filter(Boolean).join(' ')
+    const ranked=services.map(item=>({item,...scoreService(item,combinedQuery,area,studentCoords?.lat??null,studentCoords?.lng??null)}))
     ranked.sort((a,b)=>{
       if(a.local!==b.local)return a.local?-1:1
       if(a.distance!==null&&b.distance!==null&&Math.abs(a.distance-b.distance)>0.2)return a.distance-b.distance
@@ -237,8 +238,8 @@ export default function SokoServices({ user, phone, whatsapp }: { user: User; ph
       if(a.score!==b.score)return b.score-a.score
       return new Date(b.item.created_at).getTime()-new Date(a.item.created_at).getTime()
     })
-    return ranked.filter(x=>((x.item.provider.trial_ends_at && new Date(x.item.provider.trial_ends_at).getTime()>Date.now())||(x.item.provider.subscription_expires_at && new Date(x.item.provider.subscription_expires_at).getTime()>Date.now()))&&(!query.trim()||x.score>0||[x.item.title,x.item.description,x.item.category,x.item.provider.display_name,x.item.provider.description].join(' ').toLowerCase().includes(query.toLowerCase())))
-  },[services,query,area,studentCoords])
+    return ranked.filter(x=>((x.item.provider.trial_ends_at && new Date(x.item.provider.trial_ends_at).getTime()>Date.now())||(x.item.provider.subscription_expires_at && new Date(x.item.provider.subscription_expires_at).getTime()>Date.now()))&&(!combinedQuery.trim()||x.score>0||[x.item.title,x.item.description,x.item.category,x.item.location,x.item.provider.display_name,x.item.provider.description,x.item.provider.location,...x.item.keywords].join(' ').toLowerCase().includes(combinedQuery.toLowerCase())))
+  },[services,query,searchQuery,area,studentCoords])
 
   const myServices=services.filter(x=>x.owner_id===user.uid)
   const hasStoreAccess=(provider:Provider)=>Boolean((provider.trial_ends_at&&new Date(provider.trial_ends_at).getTime()>Date.now())||(provider.subscription_expires_at&&new Date(provider.subscription_expires_at).getTime()>Date.now()))
