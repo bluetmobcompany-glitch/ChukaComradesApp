@@ -95,6 +95,14 @@ export default function ClubsPage({ user, student }) {
         visibility:form.visibility,is_public:form.visibility==='public',status:'active',logo_url}
       const {data,error:e}=await supabase.from('clubs').insert(payload).select().single()
       if(e) throw e
+      const {data:existingMembership}=await supabase.from('club_memberships').select('id').eq('club_id',data.id).eq('student_id',user.uid).maybeSingle()
+      if(!existingMembership){const {error:membershipError}=await supabase.from('club_memberships').insert({club_id:data.id,student_id:user.uid,status:'active'});if(membershipError)throw membershipError}
+      const {data:existingLeadership}=await supabase.from('club_leadership').select('id').eq('club_id',data.id).eq('student_id',user.uid).maybeSingle()
+      if(!existingLeadership){const {error:leadershipError}=await supabase.from('club_leadership').insert({
+        club_id:data.id,user_id:user.uid,position_title:'Founder / Chairperson',
+        permissions:{manage_members:true,publish:true,manage_events:true},active:true,appointed_by:user.uid,
+        student_id:user.uid,role_title:'Founder / Chairperson',can_manage_members:true,can_publish:true,can_manage_events:true
+      });if(leadershipError)throw leadershipError}
       setClubs(current=>[data,...current]);setMyClubs(current=>[data,...current])
       setSelected(data);setShowRegister(false);setTab('club');setForm(EMPTY_FORM);setLogoFile(null)
       setNotice('Your club is live! You are its founder and first member.')
