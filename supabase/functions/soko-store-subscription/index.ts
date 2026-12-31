@@ -44,6 +44,8 @@ Deno.serve(async (req: Request) => {
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Request body must be valid JSON." }, 400); }
 
+  if (body?.action === "initialize") return json({ error: "Chuka Soko storefronts are permanently free. No subscription or payment is required." }, 410);
+
   if (body?.action === "verify") {
     const reference = typeof body.reference === "string" ? body.reference.trim() : "";
     if (!/^soko-store-[A-Za-z0-9-]{12,80}$/.test(reference)) return json({ error: "Invalid store payment reference." }, 400);
