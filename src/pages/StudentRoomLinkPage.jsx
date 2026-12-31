@@ -152,7 +152,7 @@ export default function StudentRoomLinkPage({view='my',student}){
       <div><span className="srl-landlord-eyebrow">A CHUKA COMMUNITY INVITATION</span><h2>Landlords, let’s work together!</h2>
         <p>We are currently reaching out to landlords and hostel managers across Chuka to improve Chuka House Connect. Your experience and feedback will help us make hostel discovery, room updates and student-landlord communication better for everyone.</p>
         <strong>Let’s come together and build a safer, simpler hostel experience for Chuka students.</strong>
-        <a href="mailto:support@chukacomrades.com?subject=Chuka%20House%20Connect%20landlord%20partnership">Interested in partnering? Contact our team</a>
+        <span className="srl-landlord-contact">Interested in partnering? Reach out through Chuka Comrades support.</span>
       </div>
     </section>}
     {view==='find'&&<section className="srl-support-panel">
