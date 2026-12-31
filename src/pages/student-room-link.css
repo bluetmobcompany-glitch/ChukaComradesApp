@@ -95,3 +95,14 @@
 @keyframes srl-logo-spin{to{transform:rotate(360deg)}}
 @keyframes srl-dot-pulse{from{opacity:.3;transform:translateY(0)}to{opacity:1;transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.srl-loader-orbit:before,.srl-loader-dots i{animation:none}}
+
+
+.srl-landlord-connect{display:flex;gap:14px;align-items:flex-start;margin:16px 0;padding:19px;border:1px solid #d9e5dc;border-radius:18px;background:linear-gradient(135deg,#f5fbf6,#edf6f0);color:#193b2b}
+.srl-landlord-connect-icon{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:14px;background:#dcefe1;color:#287344}
+.srl-landlord-connect>div:last-child{min-width:0}
+.srl-landlord-eyebrow{display:block;margin:1px 0 6px;color:#548166;font-size:9px;font-weight:900;letter-spacing:.13em}
+.srl-landlord-connect h2{margin:0 0 7px;color:#193b2b;font-size:18px}
+.srl-landlord-connect p{margin:0 0 8px;color:#4d6656;font-size:13px;line-height:1.6}
+.srl-landlord-connect strong{display:block;color:#315b3e;font-size:12px;line-height:1.5}
+.srl-landlord-connect a{display:inline-flex;margin-top:12px;padding:9px 12px;border-radius:10px;background:#214d32;color:#fff;text-decoration:none;font-size:12px;font-weight:750}
+@media(max-width:600px){.srl-landlord-connect{gap:10px;padding:14px}.srl-landlord-connect-icon{flex-basis:36px;width:36px;height:36px}.srl-landlord-connect h2{font-size:16px}.srl-landlord-connect p{font-size:12px}}
