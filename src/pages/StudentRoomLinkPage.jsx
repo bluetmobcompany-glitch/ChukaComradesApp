@@ -145,7 +145,7 @@ export default function StudentRoomLinkPage({view='my',student}){
   if(!user)return <main className="srl-page"><section className="srl-panel"><h1>Sign in required</h1><p>Sign in to your Chuka Comrades student account to request a room link.</p><a href="#home">Return to Chuka Comrades</a></section></main>
   return <main className="srl-page">
     <header className="srl-top"><a href="#home"><ArrowLeft size={17}/> Chuka Comrades</a><span>{view==='find'?'FIND HOSTEL':'MY HOSTEL'}</span></header>
-    <section className="srl-hero"><span><House size={20}/> CHUKA HOUSE CONNECT</span><h1>{view==='find'?'Find a hostel':'My Hostel'}</h1><p>{view==='find'?'Find a safe place to stay, compare rooms and contact landlords directly.':'View your hostel room link, invitations and rent information.'}</p><div className="srl-student-identity"><div><small>STUDENT NAME</small><strong>{student?.full_name||'Profile name unavailable'}</strong></div><div><small>REGISTRATION NUMBER</small><strong>{student?.registration_number||'Not available'}</strong></div></div><nav className="srl-view-switch"><a className={view==='find'?'active':''} href="#/hostel">Find Hostel</a><a className={view==='my'?'active':''} href="#/my-room">My Hostel</a></nav></section>
+    <section className="srl-hero"><span className="srl-brand-lockup"><img src={`${import.meta.env.BASE_URL}hostel-logo.png`} alt="Chuka House Connect logo"/><span>CHUKA HOUSE CONNECT</span></span><h1>{view==='find'?'Find a hostel':'My Hostel'}</h1><p>{view==='find'?'Find a safe place to stay, compare rooms and contact landlords directly.':'View your hostel room link, invitations and rent information.'}</p><div className="srl-student-identity"><div><small>STUDENT NAME</small><strong>{student?.full_name||'Profile name unavailable'}</strong></div><div><small>REGISTRATION NUMBER</small><strong>{student?.registration_number||'Not available'}</strong></div></div><nav className="srl-view-switch"><a className={view==='find'?'active':''} href="#/hostel">Find Hostel</a><a className={view==='my'?'active':''} href="#/my-room">My Hostel</a></nav></section>
     {view==='find'&&<section className="srl-safety-panel" aria-label="Hostel safety and support"><div className="srl-safety-icon"><ShieldCheck size={22}/></div><div className="srl-safety-copy"><strong>Stay alert. Find a hostel safely.</strong><p><b>Never get scammed:</b> visit the hostel in person, confirm the room and landlord, and never pay before you have viewed the room and agreed on the terms.</p><p><b>Live safely:</b> arrange meetings in a public place or at the hostel with someone you trust. Do not share passwords, PINs or one-time codes.</p><p><b>Need help?</b> Report a room or safety issue from your My Hostel page and our accommodation support team can follow up.</p><a href="#/my-room" className="srl-safety-report">Open My Hostel to report an issue <ArrowLeft size={14}/></a></div></section>}
     {view==='find'&&<section className="srl-landlord-connect" aria-label="Landlord partnership notice">
       <div className="srl-landlord-connect-icon"><Handshake size={22}/></div>
@@ -156,9 +156,14 @@ export default function StudentRoomLinkPage({view='my',student}){
       </div>
     </section>}
     {view==='find'&&<section className="srl-support-panel">
-      <div className="srl-support-heading"><span><MessageSquareWarning size={19}/></span><div><strong>Report an issue — we are here to help</strong><p>Report a suspicious listing, scam attempt, unsafe situation, landlord concern or any other hostel-related problem. Reports go to the accommodation support team.</p></div></div>
-      <button type="button" className="srl-support-toggle" onClick={()=>{setShowSupportForm(open=>!open);setSupportError('');setSupportNotice('')}}>{showSupportForm?'Close report form':'Report an issue to support'}</button>
-      {showSupportForm&&<form className="srl-support-form" onSubmit={submitSupportReport}>
+      <button type="button" className="srl-support-toggle" aria-expanded={showSupportForm} onClick={()=>{setShowSupportForm(open=>!open);setSupportError('');setSupportNotice('')}}>
+        <span className="srl-support-toggle-icon"><MessageSquareWarning size={18}/></span>
+        <span className="srl-support-toggle-copy"><strong>{showSupportForm?'Close support':'Need help? Report an issue'}</strong><small>{showSupportForm?'Hide the support form':'Get help with a suspicious listing, scam or hostel concern'}</small></span>
+        <span className="srl-support-toggle-mark">{showSupportForm?'−':'+'}</span>
+      </button>
+      {showSupportForm&&<div className="srl-support-expanded">
+      <div className="srl-support-heading"><div><strong>We are here to help</strong><p>Tell the accommodation support team what happened. Your report will be handled by our support team.</p></div></div>
+      <form className="srl-support-form" onSubmit={submitSupportReport}>
         <label>What is the issue about?<select value={supportCategory} onChange={e=>setSupportCategory(e.target.value)}><option value="safety">Safety concern</option><option value="scam">Scam or suspicious activity</option><option value="landlord">Landlord behaviour</option><option value="hostel_listing">Incorrect or misleading hostel listing</option><option value="payment">Payment concern</option><option value="other">Other</option></select></label>
         <label>Related hostel (optional)<select value={supportHostelId} onChange={e=>setSupportHostelId(e.target.value)}><option value="">Not about a specific listed hostel</option>{hostels.map(hostel=><option key={hostel.id} value={hostel.id}>{hostel.name} · {hostel.area}</option>)}</select></label>
         <label>Short title<input value={supportTitle} onChange={e=>setSupportTitle(e.target.value)} minLength={4} maxLength={120} placeholder="Briefly describe the problem" required/></label>
@@ -167,7 +172,8 @@ export default function StudentRoomLinkPage({view='my',student}){
         {supportNotice&&<p className="srl-support-success" role="status">{supportNotice}</p>}
         <button className="srl-submit" type="submit" disabled={supportSaving}>{supportSaving?'Sending report…':'Send report securely'}</button>
       </form>}
-      {supportReports.length>0&&<div className="srl-support-history"><strong>Your recent reports</strong>{supportReports.map(report=><article key={report.id}><div><b>{report.title}</b><small>{report.category.replaceAll('_',' ')} · {new Date(report.created_at).toLocaleString()}</small></div><span className={'srl-status '+report.status}>{report.status.replaceAll('_',' ')}</span>{report.staff_response&&<p>{report.staff_response}</p>}</article>)}</div>}
+      </div>}
+      {showSupportForm&&supportReports.length>0&&<div className="srl-support-history"><strong>Your recent reports</strong>{supportReports.map(report=><article key={report.id}><div><b>{report.title}</b><small>{report.category.replaceAll('_',' ')} · {new Date(report.created_at).toLocaleString()}</small></div><span className={'srl-status '+report.status}>{report.status.replaceAll('_',' ')}</span>{report.staff_response&&<p>{report.staff_response}</p>}</article>)}</div>}
     </section>}
     {notice&&<div className="srl-notice"><CheckCircle2 size={17}/>{notice}</div>}
     {error&&<div className="srl-error">{error}</div>}
