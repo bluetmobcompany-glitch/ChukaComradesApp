@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Heart, ImagePlus, MessageCircle, Search, Send, UserRound, X, Users, UserCircle2, Compass, PlusSquare } from 'lucide-react'
+import { Heart, ImagePlus, MessageCircle, Search, Send, UserRound, X, Users, UserCircle2, Compass, PlusSquare, Vote, BarChart3, Plus, CheckCircle2 } from 'lucide-react'
 import './ChukaVibe.css'
 
 const KENYAN_COMMUNITIES = ['Abasuba','Aembu (Embu)','Aembu-Mbeere','Aweer (Boni)','Bajuni','Banyarwanda','Borana','Burji','Daasanach (Dasenach)','Dahalo','Duruma','Gabra','Gikuyu (Kikuyu)','Gosha','Ilchamus (Njemps)','Kalenjin','Kamba (Akamba)','Kauma','Kipsigis','Kisii (Abagusii)','Kuria','Luo','Maasai','Makonde','Maragoli','Meru','Mijikenda','Mbeere','Nandi','Nubi','Ogiek','Orma','Pokomo','Pokot','Pemba','Rendille','Sakuye','Samburu','Sengwer','Shona','Somali','Suba','Swahili','Taita','Taveta','Teso (Iteso)','Tharaka','Turkana','Waata','Walwana (Wamakotee)','Yaaku (Mukogodo)','Kenyan Arab','Kenyan Asian','Kenyan European','Other / not listed']
@@ -42,6 +42,16 @@ function ChukaVibePage({ user, profile, supabase }) {
   const [privateDraft, setPrivateDraft] = useState('')
   const [privateFile, setPrivateFile] = useState(null)
   const [privateSending, setPrivateSending] = useState(false)
+  const [polls, setPolls] = useState([])
+  const [pollResults, setPollResults] = useState({})
+  const [myPollVotes, setMyPollVotes] = useState({})
+  const [pollLoading, setPollLoading] = useState(false)
+  const [pollError, setPollError] = useState('')
+  const [pollNotice, setPollNotice] = useState('')
+  const [pollDraftOpen, setPollDraftOpen] = useState(false)
+  const [pollQuestion, setPollQuestion] = useState('')
+  const [pollOptions, setPollOptions] = useState(['', '', ''])
+  const [pollSaving, setPollSaving] = useState(false)
   const composerRef = useRef(null)
   const bottomRef = useRef(null)
 
@@ -137,6 +147,73 @@ function ChukaVibePage({ user, profile, supabase }) {
   }, [supabase, user?.uid])
 
   useEffect(() => { loadPosts() }, [loadPosts])
+
+  const loadPolls = useCallback(async () => {
+    if (!supabase) return
+    setPollLoading(true)
+    setPollError('')
+    const { data: pollRows, error: pollLoadError } = await supabase.from('chuka_vibe_polls').select('*').order('created_at', { ascending: false }).limit(30)
+    if (pollLoadError) {
+      setPollError('Polls are temporarily unavailable. Please try again.')
+      setPollLoading(false)
+      return
+    }
+    const ids = (pollRows || []).map(poll => poll.id)
+    setPolls(pollRows || [])
+    if (ids.length) {
+      const [{ data: counts }, { data: mine }] = await Promise.all([
+        supabase.from('chuka_vibe_poll_results').select('poll_id,option_index,vote_count').in('poll_id', ids),
+        user?.uid ? supabase.from('chuka_vibe_poll_votes').select('poll_id,option_index').eq('voter_id', user.uid).in('poll_id', ids) : Promise.resolve({ data: [] })
+      ])
+      const resultMap = {}
+      ;(counts || []).forEach(row => { resultMap[row.poll_id] ||= {}; resultMap[row.poll_id][row.option_index] = Number(row.vote_count) })
+      setPollResults(resultMap)
+      setMyPollVotes(Object.fromEntries((mine || []).map(row => [row.poll_id, row.option_index])))
+    } else { setPollResults({}); setMyPollVotes({}) }
+    setPollLoading(false)
+  }, [supabase, user?.uid])
+
+  useEffect(() => { loadPolls() }, [loadPolls])
+
+  async function castPollVote(poll, optionIndex) {
+    if (!user?.uid || !supabase) { setPollError('Sign in to participate in polls.'); return }
+    setPollError(''); setPollNotice('')
+    const previous = myPollVotes[poll.id]
+    setMyPollVotes(current => ({ ...current, [poll.id]: optionIndex }))
+    const { error: voteError } = await supabase.from('chuka_vibe_poll_votes').upsert(
+      { poll_id: poll.id, voter_id: user.uid, option_index: optionIndex },
+      { onConflict: 'poll_id,voter_id' }
+    )
+    if (voteError) {
+      setMyPollVotes(current => { const next = { ...current }; if (previous === undefined) delete next[poll.id]; else next[poll.id] = previous; return next })
+      setPollError('Your vote could not be saved. Please try again.')
+    } else {
+      setPollNotice('Your response has been recorded. You can change your choice while the poll is open.')
+      await loadPolls()
+    }
+  }
+
+  async function createVibePoll(event) {
+    event.preventDefault()
+    if (!user?.uid || !supabase || !username) { setUsernameOpen(true); return }
+    const question = pollQuestion.trim()
+    const options = pollOptions.map(option => option.trim()).filter(Boolean)
+    if (question.length < 8 || options.length < 2 || options.length > 6 || options.some(option => option.length > 80)) {
+      setPollError('Enter a question and between 2 and 6 options (up to 80 characters each).')
+      return
+    }
+    setPollSaving(true); setPollError(''); setPollNotice('')
+    const { error: createError } = await supabase.from('chuka_vibe_polls').insert({
+      creator_id: user.uid, creator_name: username, question, options, context_label: 'Student community poll'
+    })
+    if (createError) setPollError('We could not publish your poll. Please try again.')
+    else {
+      setPollQuestion(''); setPollOptions(['', '', '']); setPollDraftOpen(false)
+      setPollNotice('Your poll is now live.')
+      await loadPolls()
+    }
+    setPollSaving(false)
+  }
   useEffect(() => {
     if (!supabase) return undefined
     const channel = supabase.channel('chuka-vibe-public-chat')
@@ -379,6 +456,41 @@ function ChukaVibePage({ user, profile, supabase }) {
         {tab === 'communities' && <section className="vibe-inbox-empty"><span className="vibe-empty-icon"><Users size={28}/></span><span className="vibe-kicker">YOUR CULTURAL SPACES</span><h1>Communities</h1><p>Community group conversations will be separate from the public chat. Your community preference is private and will be used to organise membership.</p><button className="vibe-community-edit" onClick={() => setCommunitySetupOpen(true)}>Edit community preference</button></section>}
         {tab === 'profile' && <div className="vibe-profile-head"><span className="vibe-avatar">{(ownName || 'C').charAt(0).toUpperCase()}</span><div><span className="vibe-kicker">YOUR CHUKA VIBE ID</span><h1>@{username || 'username'}</h1><p>{ownName} · {posts.filter(p => p.author_id === user?.uid).length} messages</p><button type="button" className="vibe-community-edit" onClick={() => {setUsernameInput(username);setUsernameOpen(true)}}>Change username</button><button type="button" className="vibe-community-edit" onClick={() => setCommunitySetupOpen(true)}>Edit community preference</button></div></div>}
         {notice && <p className="vibe-notice" role="status">{notice}</p>}
+        {tab === 'vibe' && <section className="vibe-election-hub">
+          <div className="vibe-election-top"><span className="vibe-election-icon"><Vote size={21}/></span><div><span className="vibe-kicker">CHUKA VIBE · STUDENT LEADERSHIP</span><h2>CUSA 2027 Elections</h2><p>Election information and candidate updates will live here in Chuka Vibe.</p></div></div>
+          <div className="vibe-election-status"><strong>Official 2027 timetable awaiting confirmation</strong><span>We will publish nomination dates, positions, candidate-submitted manifestos, debate notices and verified results when the University or Electoral Commission announces them.</span></div>
+          <div className="vibe-election-links"><a href="https://www.chuka.ac.ke/" target="_blank" rel="noreferrer">Official university announcements ↗</a><span>Neutral coverage · Equal candidate access · No endorsements</span></div>
+        </section>}
+        {tab === 'vibe' && <section className="vibe-polls-area">
+          <div className="vibe-polls-heading"><div><span className="vibe-kicker">STUDENT VOICE</span><h2><BarChart3 size={19}/> Campus polls</h2><p>Share priorities and see the community response. These are opinion polls, not official election ballots.</p></div>
+            {user?.uid && <button type="button" onClick={() => {setPollDraftOpen(value => !value);setPollError('')}}><Plus size={16}/>{pollDraftOpen ? 'Close' : 'Create poll'}</button>}
+          </div>
+          {pollDraftOpen && <form className="vibe-poll-create" onSubmit={createVibePoll}>
+            <label>Poll question<input value={pollQuestion} onChange={e => setPollQuestion(e.target.value)} maxLength={180} placeholder="What would you like to ask Chuka students?"/></label>
+            {pollOptions.map((option,index) => <label key={index}>Option {index+1}<input value={option} onChange={e => setPollOptions(current => current.map((value,i) => i===index ? e.target.value : value))} maxLength={80} placeholder={`Choice ${index+1}`}/></label>)}
+            <div className="vibe-poll-create-actions">{pollOptions.length < 6 && <button type="button" onClick={() => setPollOptions(current => [...current, ''])}>Add option</button>}<button type="submit" disabled={pollSaving}>{pollSaving ? 'Publishing…' : 'Publish poll'}</button></div>
+          </form>}
+          {pollNotice && <p className="vibe-poll-success" role="status"><CheckCircle2 size={15}/>{pollNotice}</p>}
+          {pollError && <p className="vibe-error" role="alert">{pollError}</p>}
+          {pollLoading ? <p className="vibe-poll-empty">Loading campus polls…</p> : polls.length === 0 ? <p className="vibe-poll-empty">No polls yet. Start a conversation by creating the first one.</p> : polls.map(poll => {
+            const counts = pollResults[poll.id] || {}
+            const total = Object.values(counts).reduce((sum,value) => sum + Number(value || 0), 0)
+            const voted = myPollVotes[poll.id] !== undefined
+            return <article className="vibe-poll-card" key={poll.id}>
+              <div className="vibe-poll-card-meta"><span>{poll.context_label || 'Campus poll'}</span><small>{total} {total === 1 ? 'response' : 'responses'}</small></div>
+              <h3>{poll.question}</h3>
+              <div className="vibe-poll-options">{(poll.options || []).map((option,index) => {
+                const count = Number(counts[index] || 0)
+                const percent = total ? Math.round(count/total*100) : 0
+                return <button key={index} type="button" className={myPollVotes[poll.id] === index ? 'selected' : ''} onClick={() => castPollVote(poll,index)} disabled={!user?.uid}>
+                  <span className="vibe-poll-option-line"><span>{option}</span>{voted && <strong>{percent}%</strong>}</span>
+                  {voted && <span className="vibe-poll-bar"><i style={{width: percent + '%'}}/></span>}
+                </button>
+              })}</div>
+              <div className="vibe-poll-card-footer">{!user?.uid ? 'Sign in to vote' : voted ? 'Your response is included · You can change your vote' : 'Choose one option to vote'}{poll.creator_name && <span>By {poll.creator_name}</span>}</div>
+            </article>
+          })}
+        </section>}
         {tab === 'vibe' && <form className="vibe-chat-composer" onSubmit={publishPost}><button type="button" className="vibe-attach-button" onClick={() => document.getElementById('vibe-chat-file')?.click()} aria-label="Attach photo or video"><ImagePlus size={20}/></button><input ref={composerRef} value={caption} onChange={e => setCaption(e.target.value)} placeholder={replyTo ? `Replying to @${replyTo.author_name}…` : "What's on your mind?"} aria-label="What's on your mind?"/><input id="vibe-chat-file" className="vibe-hidden-file" type="file" accept="image/*,video/*" onChange={e => setFile(e.target.files?.[0] || null)}/>{file && <span className="vibe-file-chip">{file.name}<button type="button" onClick={() => setFile(null)} aria-label="Remove attachment"><X size={13}/></button></span>}<button className="vibe-send-button" type="submit" disabled={posting || (!caption.trim() && !file)} aria-label="Send message">{posting ? '…' : <Send size={18}/>}</button></form>}
         {(tab === 'vibe' || tab === 'profile') && <div className="vibe-chat-list">
           {loading ? <div className="vibe-feed-state">Loading posts…</div> : error ? <div className="vibe-feed-state vibe-error">{error}<button type="button" onClick={loadPosts}>Try again</button></div> : visiblePosts.length === 0 ? <div className="vibe-feed-state"><span className="vibe-empty-icon"><MessageCircle size={28}/></span><h2>No posts yet</h2><p>Be the first to share something with the Chuka community.</p></div> : (replyStyle === 'facebook' ? visiblePosts.filter(post => !post.reply_to_id || !visiblePosts.some(parent => parent.id === post.reply_to_id)) : visiblePosts).map(post => {
