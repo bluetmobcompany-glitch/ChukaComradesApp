@@ -11,3 +11,16 @@ export const supabaseReady = Boolean(supabaseUrl && supabasePublishableKey && fi
 export const supabase = supabaseReady ? createClient(supabaseUrl, supabasePublishableKey, {
   accessToken: async () => (await auth.currentUser?.getIdToken()) ?? null
 }) : null
+
+
+// Chuka House Connect uses its dedicated Supabase project so its newer
+// schema remains separate from legacy hostel tables in the main app database.
+const hostelSupabaseUrl = import.meta.env.VITE_HOSTEL_SUPABASE_URL
+const hostelSupabasePublishableKey =
+  import.meta.env.VITE_HOSTEL_SUPABASE_PUBLISHABLE_KEY ||
+  import.meta.env.VITE_HOSTEL_SUPABASE_ANON_KEY
+
+export const hostelSupabaseReady = Boolean(hostelSupabaseUrl && hostelSupabasePublishableKey && firebaseReady)
+export const hostelSupabase = hostelSupabaseReady ? createClient(hostelSupabaseUrl, hostelSupabasePublishableKey, {
+  accessToken: async () => (await auth.currentUser?.getIdToken()) ?? null
+}) : null
