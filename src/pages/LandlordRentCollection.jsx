@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase.js'
+import { hostelSupabase as supabase } from '../lib/supabase.js'
 import './landlord-rent-collection.css'
 
 const today = () => new Date().toISOString().slice(0, 10)
