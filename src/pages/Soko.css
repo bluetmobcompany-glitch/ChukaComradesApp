@@ -341,3 +341,11 @@
  .soko-hero.soko-hero-card{min-height:330px;padding:17px 14px 69px}
  .soko-hero-brandline{margin-bottom:14px}
 }
+
+
+/* Popular search shortcuts make discovery quick, especially on small screens. */
+.soko-quick-searches{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:13px 0 5px}
+.soko-quick-searches>span{color:#858da0;font-size:10px;font-weight:800}
+.soko-quick-searches button{min-height:31px;padding:0 11px;border:1px solid #e7e9f0;border-radius:999px;background:#fff;color:#5d6880;font-size:10px;font-weight:750;cursor:pointer;transition:all .15s}
+.soko-quick-searches button:hover{border-color:#f1b274;background:#fff7ef;color:#b96219}
+@media(max-width:700px){.soko-quick-searches{gap:6px;margin:10px 0 2px}.soko-quick-searches button{min-height:30px;padding:0 10px;font-size:9px}}
