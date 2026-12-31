@@ -160,3 +160,55 @@
  .srl-support-toggle{padding:9px}
  .srl-support-expanded{padding:12px 8px 7px}
 }
+
+
+/* Final Chuka House Connect visual polish */
+.srl-page{min-height:100vh;padding-bottom:40px}
+.srl-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 max(18px,calc((100vw - 1050px)/2));box-sizing:border-box}
+.srl-top>a{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:13px;font-weight:800}
+.srl-top>a img{width:34px;height:34px;object-fit:cover;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:#fff}
+.srl-top>a svg{opacity:.8}
+.srl-top>span{color:#dbe8ef;font-size:10px;font-weight:900;letter-spacing:.14em}
+.srl-hero{position:relative;overflow:hidden}
+.srl-hero:after{content:"";position:absolute;right:-65px;top:-100px;width:230px;height:230px;border-radius:50%;border:1px solid rgba(49,104,124,.09);box-shadow:0 0 0 24px rgba(49,104,124,.025),0 0 0 48px rgba(49,104,124,.018);pointer-events:none}
+.srl-brand-lockup{position:relative;z-index:1;gap:12px!important;letter-spacing:.15em}
+.srl-brand-lockup img{width:58px;height:58px;border:3px solid #fff;box-shadow:0 6px 18px rgba(22,48,65,.13)}
+.srl-hero h1{position:relative;z-index:1;margin-top:16px}
+.srl-hero>p{position:relative;z-index:1;max-width:620px;line-height:1.6}
+.srl-student-identity{position:relative;z-index:1;margin-top:20px}
+.srl-view-switch{position:relative;z-index:1}
+.srl-safety-panel{align-items:center;border-radius:18px}
+.srl-safety-copy>strong{font-size:16px}
+.srl-safety-copy p{font-size:12px;line-height:1.65}
+.srl-landlord-connect{position:relative;overflow:hidden}
+.srl-landlord-connect:after{content:"";position:absolute;right:-35px;bottom:-90px;width:180px;height:180px;border:1px solid rgba(48,112,67,.1);border-radius:50%;box-shadow:0 0 0 20px rgba(48,112,67,.025),0 0 0 40px rgba(48,112,67,.02);pointer-events:none}
+.srl-landlord-connect-icon{position:relative;z-index:1}
+.srl-landlord-connect>div:last-child{position:relative;z-index:1}
+.srl-landlord-connect h2{font-size:21px}
+.srl-support-panel{border-radius:15px}
+.srl-support-toggle{min-height:56px;cursor:pointer}
+.srl-support-toggle:focus-visible{outline:3px solid #9abbd0;outline-offset:2px}
+.srl-support-expanded{animation:srl-support-open .2s ease-out}
+@keyframes srl-support-open{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.srl-panel{border-radius:20px}
+.srl-title{align-items:center}
+.srl-title>div p{margin-top:5px}
+.srl-hostel{border:1px solid #e3eaf0;background:#fff;box-shadow:0 7px 20px rgba(20,46,67,.045)}
+.srl-hostel-head>svg{display:grid;box-sizing:content-box;padding:9px;border-radius:12px;background:#edf5f7;color:#1d5664}
+.srl-hostel-head b{font-size:16px}
+.srl-hostel-head small{font-size:11px;line-height:1.5}
+.srl-empty{padding:22px 16px;border:1px dashed #d8e2e9;border-radius:14px;background:#f9fbfc;text-align:center;color:#708190;font-size:13px;line-height:1.6}
+.srl-error{max-width:1014px;margin:12px auto;padding:12px 14px;border:1px solid #f0d4d1;border-radius:12px;background:#fff6f5;color:#973f39;font-size:12px;line-height:1.5}
+.srl-notice{max-width:1014px;margin:12px auto}
+@media(max-width:650px){
+ .srl-top{height:58px;padding:0 12px}
+ .srl-top>a{gap:7px;font-size:12px}
+ .srl-top>a img{width:31px;height:31px}
+ .srl-top>span{font-size:9px}
+ .srl-brand-lockup img{width:52px;height:52px}
+ .srl-safety-panel{align-items:flex-start}
+ .srl-landlord-connect h2{font-size:18px}
+ .srl-empty{padding:18px 12px}
+ .srl-error,.srl-notice{width:calc(100% - 20px);box-sizing:border-box}
+}
+@media(prefers-reduced-motion:reduce){.srl-support-expanded{animation:none}}
