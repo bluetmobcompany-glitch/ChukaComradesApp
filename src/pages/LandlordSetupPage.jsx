@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, CheckCircle2, FileImage, FileText, ShieldCheck, UploadCloud } from 'lucide-react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth, firebaseReady } from '../lib/firebase.js'
-import { supabase, supabaseReady } from '../lib/supabase.js'
+import { hostelSupabase as supabase, hostelSupabaseReady as supabaseReady } from '../lib/supabase.js'
 
 const BUCKET = 'landlord-verification'
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
