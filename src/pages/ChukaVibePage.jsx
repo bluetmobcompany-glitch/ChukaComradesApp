@@ -241,18 +241,30 @@ function ChukaVibePage({ user, profile, supabase }) {
     async function loadPrivateMessages() {
       setPrivateLoading(true)
       const { data, error: messageError } = await supabase.from('chuka_vibe_messages')
-        .select('id,conversation_id,sender_id,body,media_url,media_type,created_at')
+        .select('id,conversation_id,sender_id,body,media_path,media_type,created_at')
         .eq('conversation_id', activeConversation.id)
         .order('created_at', { ascending: true }).limit(250)
       if (!mounted) return
       if (messageError) setPrivateError('Could not load this conversation.')
-      else setPrivateMessages(data || [])
+      else {
+        const hydrated = await Promise.all((data || []).map(async message => {
+          if (!message.media_path) return { ...message, media_url: '' }
+          const { data: signed } = await supabase.storage.from('chuka-vibe-private').createSignedUrl(message.media_path, 3600)
+          return { ...message, media_url: signed?.signedUrl || '' }
+        }))
+        setPrivateMessages(hydrated)
+      }
       setPrivateLoading(false)
     }
     loadPrivateMessages()
     const channel = supabase.channel(`chuka-vibe-dm-${activeConversation.id}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chuka_vibe_messages', filter: `conversation_id=eq.${activeConversation.id}` }, payload => {
-        setPrivateMessages(current => current.some(message => message.id === payload.new.id) ? current : [...current, payload.new])
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chuka_vibe_messages', filter: `conversation_id=eq.${activeConversation.id}` }, async payload => {
+        const message = payload.new
+        if (message.media_path) {
+          const { data: signed } = await supabase.storage.from('chuka-vibe-private').createSignedUrl(message.media_path, 3600)
+          message.media_url = signed?.signedUrl || ''
+        }
+        setPrivateMessages(current => current.some(item => item.id === message.id) ? current : [...current, message])
       }).subscribe()
     return () => { mounted = false; supabase.removeChannel(channel) }
   }, [supabase, activeConversation?.id])
@@ -296,17 +308,18 @@ function ChukaVibePage({ user, profile, supabase }) {
       if (privateFile) {
         if (privateFile.size > 100 * 1024 * 1024) throw new Error('Please keep uploads below 100 MB.')
         if (!privateFile.type.startsWith('image/') && !privateFile.type.startsWith('video/')) throw new Error('Choose an image or video.')
-        const mediaPath = `${user.uid}/private/${Date.now()}-${privateFile.name.replace(/[^a-zA-Z0-9._-]/g, '-')}`
-        const { error: uploadError } = await supabase.storage.from('chuka-vibe').upload(mediaPath, privateFile, { contentType: privateFile.type, upsert: false })
+        const mediaPath = `${activeConversation.id}/${user.uid}/${Date.now()}-${privateFile.name.replace(/[^a-zA-Z0-9._-]/g, '-')}`
+        const { error: uploadError } = await supabase.storage.from('chuka-vibe-private').upload(mediaPath, privateFile, { contentType: privateFile.type, upsert: false })
         if (uploadError) throw uploadError
-        mediaUrl = supabase.storage.from('chuka-vibe').getPublicUrl(mediaPath).data.publicUrl
+        const { data: signed } = await supabase.storage.from('chuka-vibe-private').createSignedUrl(mediaPath, 3600)
+        mediaUrl = signed?.signedUrl || ''
         mediaType = privateFile.type.startsWith('video/') ? 'video' : 'photo'
       }
       const { data, error: sendError } = await supabase.from('chuka_vibe_messages')
-        .insert({ conversation_id: activeConversation.id, sender_id: user.uid, body, media_url: mediaUrl, media_type: mediaType })
-        .select('id,conversation_id,sender_id,body,media_url,media_type,created_at').single()
+        .insert({ conversation_id: activeConversation.id, sender_id: user.uid, body, media_url: '', media_path: privateFile ? `${activeConversation.id}/${user.uid}/${Date.now()}-${privateFile.name.replace(/[^a-zA-Z0-9._-]/g, '-')}` : '', media_type: mediaType })
+        .select('id,conversation_id,sender_id,body,media_path,media_type,created_at').single()
       if (sendError) throw sendError
-      setPrivateMessages(current => current.some(message => message.id === data.id) ? current : [...current, data])
+      setPrivateMessages(current => current.some(message => message.id === data.id) ? current : [...current, { ...data, media_url: mediaUrl }])
       setPrivateDraft(''); setPrivateFile(null)
     } catch (err) { setPrivateError(err?.message || 'Message could not be sent. Please try again.') }
     setPrivateSending(false)
