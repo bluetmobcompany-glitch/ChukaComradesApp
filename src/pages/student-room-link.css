@@ -79,3 +79,19 @@
 .srl-support-history{display:grid;gap:9px;margin-top:16px}.srl-support-history>strong{font-size:14px}.srl-support-history article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px;border:1px solid #e5ebf2;border-radius:12px}.srl-support-history article b{display:block;font-size:13px}.srl-support-history article small{display:block;margin-top:4px;color:#66758a;font-size:11px}.srl-support-history article p{grid-column:1/-1;margin:0;color:#47566b;font-size:12px}
 .acm-support-report-list{display:grid;gap:14px}.acm-support-report{padding:18px;border:1px solid #e1e7ef;border-radius:16px;background:#fff}.acm-support-report-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.acm-support-report-top>span{text-transform:capitalize;color:#66758a;font-size:12px;font-weight:700}.acm-support-report h2{margin:10px 0 6px;font-size:17px}.acm-support-report>p{margin:0;color:#48566a;line-height:1.6;white-space:pre-wrap}.acm-support-report-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;color:#748197;font-size:11px}.acm-support-response{margin-top:12px;padding:11px;border-radius:10px;background:#f3f6fa}.acm-support-response strong{font-size:12px}.acm-support-response p{margin:5px 0 0;font-size:13px;color:#45546a;white-space:pre-wrap}.acm-support-report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acm-support-report-actions button{border:1px solid #d7e0ea;border-radius:9px;background:#f8fafc;padding:9px 12px;color:#25364d;font-size:12px;font-weight:700;cursor:pointer}.acm-support-report-actions button:disabled{opacity:.5;cursor:default}
 @media(max-width:600px){.srl-support-panel{padding:14px}.srl-support-history article{grid-template-columns:1fr}.srl-support-history article .srl-status{justify-self:start}.acm-support-report{padding:14px}}
+
+/* Centered Chuka Hostel loading screen */
+.srl-loading-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;min-height:100dvh;padding:24px;box-sizing:border-box;background:radial-gradient(circle at 50% 42%,#fff 0%,#f5f8fb 68%,#edf2f6 100%)}
+.srl-loader-content{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.srl-loader-orbit{position:relative;width:126px;height:126px;display:grid;place-items:center;margin-bottom:12px;border-radius:50%}
+.srl-loader-orbit:before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #dfe8ee;border-top-color:#bd7136;border-right-color:#bd7136;animation:srl-logo-spin 1.35s linear infinite}
+.srl-loader-orbit:after{content:"";position:absolute;inset:7px;border:1px solid #e8edf2;border-radius:50%}
+.srl-loader-orbit img{position:relative;z-index:1;width:98px;height:98px;object-fit:cover;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 8px 28px rgba(20,47,68,.14)}
+.srl-loader-content>strong{color:#17374f;font-size:17px;font-weight:850;letter-spacing:-.25px}
+.srl-loader-content>span{color:#788897;font-size:12px}
+.srl-loader-dots{display:flex;gap:5px;margin-top:8px}
+.srl-loader-dots i{width:6px;height:6px;border-radius:50%;background:#bd7136;animation:srl-dot-pulse .9s ease-in-out infinite alternate}
+.srl-loader-dots i:nth-child(2){animation-delay:.18s}.srl-loader-dots i:nth-child(3){animation-delay:.36s}
+@keyframes srl-logo-spin{to{transform:rotate(360deg)}}
+@keyframes srl-dot-pulse{from{opacity:.3;transform:translateY(0)}to{opacity:1;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.srl-loader-orbit:before,.srl-loader-dots i{animation:none}}
