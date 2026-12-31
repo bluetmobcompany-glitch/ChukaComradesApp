@@ -305,10 +305,11 @@ function ChukaVibePage({ user, profile, supabase }) {
     try {
       let mediaUrl = ''
       let mediaType = ''
+      let mediaPath = ''
       if (privateFile) {
         if (privateFile.size > 100 * 1024 * 1024) throw new Error('Please keep uploads below 100 MB.')
         if (!privateFile.type.startsWith('image/') && !privateFile.type.startsWith('video/')) throw new Error('Choose an image or video.')
-        const mediaPath = `${activeConversation.id}/${user.uid}/${Date.now()}-${privateFile.name.replace(/[^a-zA-Z0-9._-]/g, '-')}`
+        mediaPath = `${activeConversation.id}/${user.uid}/${Date.now()}-${privateFile.name.replace(/[^a-zA-Z0-9._-]/g, '-')}`
         const { error: uploadError } = await supabase.storage.from('chuka-vibe-private').upload(mediaPath, privateFile, { contentType: privateFile.type, upsert: false })
         if (uploadError) throw uploadError
         const { data: signed } = await supabase.storage.from('chuka-vibe-private').createSignedUrl(mediaPath, 3600)
@@ -316,7 +317,7 @@ function ChukaVibePage({ user, profile, supabase }) {
         mediaType = privateFile.type.startsWith('video/') ? 'video' : 'photo'
       }
       const { data, error: sendError } = await supabase.from('chuka_vibe_messages')
-        .insert({ conversation_id: activeConversation.id, sender_id: user.uid, body, media_url: '', media_path: privateFile ? `${activeConversation.id}/${user.uid}/${Date.now()}-${privateFile.name.replace(/[^a-zA-Z0-9._-]/g, '-')}` : '', media_type: mediaType })
+        .insert({ conversation_id: activeConversation.id, sender_id: user.uid, body, media_url: '', media_path: mediaPath, media_type: mediaType })
         .select('id,conversation_id,sender_id,body,media_path,media_type,created_at').single()
       if (sendError) throw sendError
       setPrivateMessages(current => current.some(message => message.id === data.id) ? current : [...current, { ...data, media_url: mediaUrl }])
