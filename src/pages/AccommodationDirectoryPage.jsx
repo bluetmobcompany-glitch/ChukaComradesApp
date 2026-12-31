@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Search, RefreshCw, UserRound, Building2, Phone, GraduationCap, MapPin, BedDouble, CalendarDays, ShieldCheck } from 'lucide-react'
-import { supabase } from '../lib/supabase.js'
+import { hostelSupabase as supabase } from '../lib/supabase.js'
 import './accommodation-directory.css'
 
 const dateLabel = value => value ? new Date(value).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}) : '—'
