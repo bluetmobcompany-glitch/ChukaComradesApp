@@ -2247,3 +2247,87 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 @media(max-width:520px){.myclass-units-expanded{padding:13px}.myclass-units-expanded-list{grid-template-columns:minmax(0,1fr)}}
 
 .myclass-notifications{grid-column:1/-1}
+
+
+/* Landing sign-in card: fit the initial view without page scrolling. */
+.myclass-shell:has(.myclass-auth-entry){
+  box-sizing:border-box;
+  width:100%;
+  max-width:none;
+  min-height:calc(100svh - 76px);
+  margin:0 auto;
+  padding:clamp(8px,2vh,18px) 14px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 12% 8%,#e7f4ee 0,transparent 38%),
+    radial-gradient(ellipse at 90% 90%,#e9eefb 0,transparent 36%),
+    #f7f9fc;
+}
+.myclass-auth-entry{
+  width:min(100%,440px);
+  max-height:100%;
+  gap:clamp(8px,1.5vh,13px);
+  padding:clamp(16px,3vh,28px) clamp(18px,4vw,30px);
+  border-radius:20px;
+}
+.myclass-auth-entry>svg{
+  width:27px;
+  height:27px;
+  padding:10px;
+  border-radius:14px;
+}
+.myclass-auth-entry h2{font-size:clamp(22px,5vw,29px);line-height:1.12}
+.myclass-auth-entry>p{font-size:12px;line-height:1.5;margin-bottom:1px}
+.myclass-auth-entry .myclass-auth-google,
+.myclass-auth-entry .myclass-auth-toggle,
+.myclass-auth-entry>.myclass-auth-text{
+  min-height:44px;
+  border-radius:10px;
+}
+.myclass-auth-entry .myclass-auth-toggle,
+.myclass-auth-entry>.myclass-auth-text,
+.myclass-auth-form .myclass-auth-submit{
+  border:1px solid #111;
+  background:#111;
+  color:#fff;
+  box-shadow:0 4px 12px #00000018;
+}
+.myclass-auth-entry .myclass-auth-toggle:hover:not(:disabled),
+.myclass-auth-entry>.myclass-auth-text:hover,
+.myclass-auth-form .myclass-auth-submit:hover:not(:disabled){
+  border-color:#444;
+  background:#444;
+  color:#fff;
+}
+.myclass-auth-entry .myclass-auth-text,
+.myclass-auth-entry>.myclass-auth-text{font-size:12px}
+.myclass-auth-form{gap:9px;margin-top:3px;padding-top:12px}
+.myclass-auth-form>label{gap:5px}
+.myclass-auth-form input{min-height:40px}
+.myclass-auth-form .myclass-auth-submit{min-height:43px}
+.myclass-auth-form>p button{color:#111}
+.myclass-auth-form label>span button{background:#f4f4f4;color:#222}
+@media(max-width:480px){
+  .myclass-shell:has(.myclass-auth-entry){
+    min-height:calc(100svh - 62px);
+    padding:8px 11px;
+  }
+  .myclass-auth-entry{gap:9px;padding:17px 16px;border-radius:17px}
+  .myclass-auth-entry h2{font-size:23px}
+  .myclass-auth-entry>p{font-size:11px;line-height:1.45}
+  .myclass-auth-entry .myclass-auth-google,
+  .myclass-auth-entry .myclass-auth-toggle,
+  .myclass-auth-entry>.myclass-auth-text{min-height:42px}
+}
+@media(max-height:700px){
+  .myclass-shell:has(.myclass-auth-entry){min-height:calc(100svh - 62px);padding:6px 10px}
+  .myclass-auth-entry{gap:7px;padding:13px 16px}
+  .myclass-auth-entry>svg{width:23px;height:23px;padding:8px}
+  .myclass-auth-entry h2{font-size:22px}
+  .myclass-auth-entry>p{font-size:10px;line-height:1.4}
+  .myclass-auth-entry .myclass-auth-google,
+  .myclass-auth-entry .myclass-auth-toggle,
+  .myclass-auth-entry>.myclass-auth-text{min-height:39px}
+}
