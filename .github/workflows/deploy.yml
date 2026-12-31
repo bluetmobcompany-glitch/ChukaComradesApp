@@ -22,6 +22,8 @@ jobs:
       # Pin the browser app to the Supabase project that contains Chuka Vibe tables.
       VITE_SUPABASE_URL: https://wswksoxfglrmgmzatmua.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_B8tg18z0tBIqADz4zJNpNA_z1wxxHg2
+      VITE_HOSTEL_SUPABASE_URL: https://spjnrsmhqxedixgfmlkm.supabase.co
+      VITE_HOSTEL_SUPABASE_PUBLISHABLE_KEY: sb_publishable_tyrnIBU3fqNUPLM5fU5uKA_PEVlKMnv
       VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
       VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
       VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
