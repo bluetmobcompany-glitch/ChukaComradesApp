@@ -114,3 +114,94 @@
 }
 
 .cpl-account-selected-type{display:flex;flex-direction:column;gap:5px;margin:15px 0;padding:12px 14px;border:1px solid #dce8df;border-radius:12px;background:#f7faf7;text-align:left}.cpl-account-selected-type span{color:#728078;font-size:9px;font-weight:850;letter-spacing:1px}.cpl-account-selected-type b{color:#173a26;font-size:14px}.cpl-account-selected-type small{color:#728078;font-size:10px;line-height:1.4}
+
+
+/* CPL My Account visual refresh — compact responsive authentication experience */
+.cpl-account-page{
+ background:
+  radial-gradient(700px 420px at 8% 5%,rgba(205,229,211,.72),transparent 66%),
+  radial-gradient(620px 420px at 96% 92%,rgba(219,235,222,.68),transparent 62%),
+  #f5f8f4;
+}
+.cpl-account-header{
+ position:sticky;top:0;z-index:2;
+ min-height:68px;
+ padding-inline:max(18px,calc((100% - 1160px)/2));
+ background:rgba(250,252,249,.9);
+ border-bottom:1px solid #e0e9e1;
+}
+.cpl-account-brand{gap:11px}
+.cpl-account-brand img{width:39px;height:39px;padding:3px;border-radius:11px;background:#fff;border:1px solid #e4ece5}
+.cpl-account-brand b{font-size:10px;letter-spacing:1.05px}
+.cpl-account-main{width:min(1080px,calc(100% - 48px));grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:clamp(36px,6vw,84px);padding:clamp(28px,6vh,64px) 0}
+.cpl-account-intro{max-width:540px}
+.cpl-account-intro>span{display:inline-flex;align-items:center;gap:9px}
+.cpl-account-intro>span:before{content:"";width:22px;height:2px;background:#28744a}
+.cpl-account-intro h1{font-size:clamp(40px,5.2vw,64px);letter-spacing:-2.7px}
+.cpl-account-intro>p{max-width:410px}
+.cpl-account-perks{gap:12px}
+.cpl-account-perks span{padding:10px 12px;border:1px solid #dfe9e1;border-radius:12px;background:#ffffff9c}
+.cpl-account-card{
+ position:relative;
+ padding:clamp(24px,3vw,34px);
+ border-color:#e0e9e1;
+ border-radius:22px;
+ box-shadow:0 22px 60px rgba(25,57,37,.09),0 2px 8px rgba(25,57,37,.035);
+}
+.cpl-account-card:before{content:"";position:absolute;left:22px;right:22px;top:0;height:3px;border-radius:0 0 5px 5px;background:linear-gradient(90deg,#176b4b,#79b78b)}
+.cpl-account-card-logo{width:58px;height:58px;padding:5px;border:1px solid #e5eee7;border-radius:16px;background:#f9fcf9}
+.cpl-account-card .myclass-auth-form{gap:15px}
+.cpl-account-card .myclass-auth-form>label{gap:7px;color:#294735;font-weight:700}
+.cpl-account-card .myclass-auth-form input{
+ min-height:48px;border:1px solid #dce6de;border-radius:11px;background:#fbfdfb;
+ transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.cpl-account-card .myclass-auth-form input:focus{outline:0;border-color:#4b9a6d;background:#fff;box-shadow:0 0 0 3px rgba(75,154,109,.13)}
+.cpl-account-card .myclass-auth-form label>span{align-items:center;border:1px solid #dce6de;border-radius:11px;background:#fbfdfb;overflow:hidden}
+.cpl-account-card .myclass-auth-form label>span:focus-within{border-color:#4b9a6d;box-shadow:0 0 0 3px rgba(75,154,109,.13)}
+.cpl-account-card .myclass-auth-form label>span input{border:0!important;box-shadow:none!important;background:transparent}
+.cpl-account-card .myclass-auth-form label>span button{background:transparent;color:#63776a}
+.cpl-account-card .myclass-auth-submit{min-height:50px;border-radius:11px;letter-spacing:.15px}
+.cpl-account-role-select{background-color:#fbfdfb}
+.cpl-account-selected-type{background:linear-gradient(110deg,#f2f8f3,#fbfdfb);border-color:#dce9df}
+.cpl-account-player{padding:15px 13px;border:1px solid #e6eee7;border-radius:12px;background:#f9fcf9}
+.cpl-account-page>footer{background:#f8faf8}
+@media(max-width:760px){
+ .cpl-account-page{min-height:100dvh}
+ .cpl-account-header{position:relative;min-height:58px;padding:8px 14px}
+ .cpl-account-main{width:min(100% - 30px,470px);min-height:0;margin:0 auto;padding:24px 0 26px;gap:18px}
+ .cpl-account-intro{padding:0 2px}
+ .cpl-account-intro h1{font-size:clamp(32px,8vw,42px);letter-spacing:-1.55px;margin:9px 0}
+ .cpl-account-intro>p{max-width:100%;font-size:12px;line-height:1.55}
+ .cpl-account-card{padding:23px 19px;border-radius:18px}
+ .cpl-account-card:before{left:18px;right:18px}
+ .cpl-account-card-logo{width:50px;height:50px}
+ .cpl-account-card h2{font-size:clamp(21px,5.8vw,25px);line-height:1.18}
+ .cpl-account-card .myclass-auth-form{gap:13px}
+ .cpl-account-card .myclass-auth-form input{min-height:46px;font-size:16px}
+ .cpl-account-card .myclass-auth-form label>span{min-height:46px}
+ .cpl-account-card .myclass-auth-submit{min-height:48px}
+ .cpl-account-page>footer{margin-top:auto}
+}
+@media(max-width:380px){
+ .cpl-account-header{padding-inline:9px;gap:5px}
+ .cpl-account-header>a:first-child{font-size:9px;gap:3px}
+ .cpl-account-brand{gap:5px}
+ .cpl-account-brand img{width:24px;height:24px}
+ .cpl-account-brand b{font-size:6.8px;letter-spacing:.15px}
+ .cpl-account-brand small{font-size:6.5px;letter-spacing:.65px}
+ .cpl-account-main{width:calc(100% - 22px);padding-top:18px;gap:14px}
+ .cpl-account-intro h1{font-size:32px}
+ .cpl-account-card{padding:20px 14px}
+ .cpl-account-card>p{font-size:11.5px}
+ .cpl-account-player{grid-template-columns:21px minmax(0,1fr);padding:12px 10px}
+ .cpl-account-player small{font-size:9px}
+ .cpl-account-page>footer{font-size:8.5px}
+}
+@media(max-height:650px) and (max-width:760px){
+ .cpl-account-main{padding-top:14px;padding-bottom:16px;gap:12px}
+ .cpl-account-intro h1{font-size:30px;margin:6px 0}
+ .cpl-account-card-logo{width:38px;height:38px;margin-bottom:7px}
+ .cpl-account-card{padding-top:17px;padding-bottom:16px}
+ .cpl-account-player{margin-top:13px;padding-top:11px}
+}
