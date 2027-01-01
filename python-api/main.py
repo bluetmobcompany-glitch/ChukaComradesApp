@@ -11,7 +11,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 import requests
-from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from ddgs import DDGS
 from fastapi.middleware.cors import CORSMiddleware
@@ -160,7 +160,7 @@ def search_public_web(payload: WebSearchRequest) -> dict[str, Any]:
     }
 
 
-from discovery_connectors import discover_units, search_library_pages, search_past_papers, search_research
+from discovery_connectors import discover_units, search_library_pages, search_past_papers, search_research, search_repository
 
 
 class ChukaSourceSearchRequest(BaseModel):
@@ -192,6 +192,21 @@ def discover_chuka_research(payload: ChukaSourceSearchRequest) -> dict[str, Any]
 def discover_chuka_units(payload: ChukaSourceSearchRequest) -> dict[str, Any]:
     items = discover_units(payload.query.strip(), payload.limit)
     return {"provider": "chuka_university_dspace", "query": payload.query.strip(), "count": len(items), "items": items}
+
+
+@app.get("/api/v1/repository/search")
+def search_public_repository(
+    response: Response,
+    q: str = Query(default="", max_length=200, description="Search all public repository records."),
+    page: int = Query(default=1, ge=1),
+    size: int = Query(default=20, ge=1, le=100),
+    record_type: str = Query(default="all", pattern=r"^(all|past_papers|research_articles|masters_theses|phd_theses)$"),
+) -> dict[str, Any]:
+    """Live metadata-only search of the complete public Chuka University DSpace repository."""
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return search_repository(q, page, size, record_type)
 
 
 class LibraryIngestionRequest(BaseModel):
