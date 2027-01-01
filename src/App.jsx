@@ -568,7 +568,7 @@ function App() {
       <footer className="lp-footer">
         <img src={`${BASE}chukalogo.png`} alt="Chuka University crest"/>
         <span>© {new Date().getFullYear()} Chuka Comrades · Made for student life.</span>
-        <nav className="lp-legal-links" aria-label="Legal"><a href="#/privacy">Privacy Policy</a><a href="#/terms">Terms of Service</a></nav>
+        <nav className="lp-legal-links" aria-label="Legal"><a href="#/about">About</a><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a></nav>
         {!installed && <button className="lp-install-link" onClick={()=>setInstalled(true)}><Download size={15}/> Install app</button>}
       </footer>
     </div>
