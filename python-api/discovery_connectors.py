@@ -335,3 +335,93 @@ def discover_units(prefix: str = "", limit: int = 100) -> list[dict[str, Any]]:
         {**item, "title_examples": list(item["title_examples"])[:5]}
         for item in sorted(counts.values(), key=lambda value: value["unit_code"])[:limit]
     ]
+
+
+# Public, live search across the complete Chuka University DSpace repository.
+# These collection scopes are optional record-type filters; "all" deliberately
+# omits scope so DSpace searches every public item.
+REPOSITORY_RECORD_SCOPES = {
+    "past_papers": ("a02549fc-d38e-44ed-8cc4-10c1d2c50819", "Past Examination Papers"),
+    "research_articles": ("c68e7a71-e4d3-4f6e-bc0d-11b3a6aaeabf", "Research Articles"),
+    "masters_theses": ("7581e140-493e-411c-8082-2d9fdc4c1a96", "Masters Projects and Theses"),
+    "phd_theses": ("52a04093-2a19-4582-af5c-c8eb502bf60f", "Doctor of Philosophy Theses and Dissertations"),
+}
+
+
+def search_repository(query: str = "", page: int = 1, size: int = 20, record_type: str = "all") -> dict[str, Any]:
+    """Search live public DSpace item metadata. Never falls back, stores, or fetches bitstreams."""
+    selected_type = (record_type or "all").strip().lower()
+    if selected_type not in {"all", *REPOSITORY_RECORD_SCOPES.keys()}:
+        raise HTTPException(status_code=422, detail="Unsupported repository record type.")
+    session = _client()
+    params: dict[str, Any] = {"dsoType": "item", "page": page - 1, "size": size}
+    clean_query = " ".join((query or "").split())
+    if clean_query:
+        params["query"] = clean_query
+    if selected_type != "all":
+        params["scope"] = REPOSITORY_RECORD_SCOPES[selected_type][0]
+    try:
+        payload, _ = _get_json(
+            session, f"{CHUKA_DSPACE_API}/discover/search/objects", params=params
+        )
+    finally:
+        session.close()
+
+    try:
+        result = payload["_embedded"]["searchResult"]
+        wrappers = result.get("_embedded", {}).get("objects", [])
+        page_info = result.get("page", {})
+        total = int(page_info.get("totalElements", 0))
+        total_pages = int(page_info.get("totalPages", 0))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=502, detail="The Chuka University repository returned an unexpected search response.") from exc
+
+    items: list[dict[str, Any]] = []
+    for wrapper in wrappers:
+        item = (wrapper.get("_embedded") or {}).get("indexableObject") or {}
+        if str(item.get("type") or wrapper.get("type") or "").lower() != "item":
+            continue
+        title = str(item.get("name") or "").strip()
+        uuid = str(item.get("uuid") or "").strip()
+        if not title or not re.fullmatch(r"[0-9a-fA-F-]{16,64}", uuid):
+            continue
+        metadata = item.get("metadata") or {}
+
+        def metadata_values(*keys: str) -> str:
+            for key in keys:
+                values = metadata.get(key, [])
+                if isinstance(values, list):
+                    text = "; ".join(
+                        str(value.get("value") or "").strip()
+                        for value in values
+                        if isinstance(value, dict) and value.get("value")
+                    )
+                    if text:
+                        return text
+            return ""
+
+        authors = metadata_values("dc.contributor.author", "dc.creator")
+        date = metadata_values("dc.date.issued", "dc.date.accessioned", "dc.date.created")
+        doc_type = metadata_values("dc.type")
+        collection = REPOSITORY_RECORD_SCOPES.get(selected_type, (None, ""))[1] if selected_type != "all" else ""
+        items.append({
+            "title": title[:500],
+            "authors": authors[:500],
+            "date": date[:100],
+            "document_type": doc_type[:200],
+            "collection": collection,
+            "link": f"{CHUKA_REPOSITORY}/items/{uuid}",
+            "uuid": uuid,
+        })
+
+    return {
+        "query": clean_query,
+        "record_type": selected_type,
+        "items": items,
+        "total": total,
+        "page": page,
+        "size": size,
+        "total_pages": total_pages,
+        "has_more": page < total_pages,
+        "source": "Chuka University Repository",
+    }
