@@ -43,7 +43,7 @@ app.add_middleware(
     ),
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "X-Library-Ingestion-Key"],
+    allow_headers=["Authorization", "Content-Type", "Cache-Control", "Pragma", "X-Library-Ingestion-Key"],
 )
 
 _CATALOGUE_PATH = Path(__file__).parent / "data" / "programmes.json"
