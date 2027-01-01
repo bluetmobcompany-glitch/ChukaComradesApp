@@ -2547,3 +2547,37 @@ html:has(.landing-auth-only), body:has(.landing-auth-only), #root:has(.landing-a
   .myclass-auth-points { gap: 8px; margin-top: 20px; }
   .myclass-auth-terms { margin-top: 10px; }
 }
+
+
+/* My Class sign-in: keep the account type heading visible in the authentication card. */
+.myclass-account-type {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 11px 13px;
+  border: 1px solid #dce8dc;
+  border-radius: 13px;
+  background: #f7faf7;
+}
+.myclass-account-type label {
+  color: #536b59;
+  font: 800 10px/1.2 'Manrope', sans-serif;
+  letter-spacing: 1.1px;
+}
+.myclass-account-type select {
+  width: min(62%, 230px);
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #d5e3d7;
+  border-radius: 9px;
+  background: #fff;
+  color: #214632;
+  font: 700 12px 'Manrope', sans-serif;
+}
+.myclass-account-type select:focus-visible {
+  outline: 3px solid #28744a2b;
+  border-color: #43845a;
+}
