@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Heart, ImagePlus, MessageCircle, Search, Send, UserRound, X, Users, UserCircle2, Compass, PlusSquare,  } from 'lucide-react'
+import { Heart, ImagePlus, MessageCircle, Search, Send, X, Users, UserCircle2 } from 'lucide-react'
 import './ChukaVibe.css'
 
 const KENYAN_COMMUNITIES = ['Abasuba','Aembu (Embu)','Aembu-Mbeere','Aweer (Boni)','Bajuni','Banyarwanda','Borana','Burji','Daasanach (Dasenach)','Dahalo','Duruma','Gabra','Gikuyu (Kikuyu)','Gosha','Ilchamus (Njemps)','Kalenjin','Kamba (Akamba)','Kauma','Kipsigis','Kisii (Abagusii)','Kuria','Luo','Maasai','Makonde','Maragoli','Meru','Mijikenda','Mbeere','Nandi','Nubi','Ogiek','Orma','Pokomo','Pokot','Pemba','Rendille','Sakuye','Samburu','Sengwer','Shona','Somali','Suba','Swahili','Taita','Taveta','Teso (Iteso)','Tharaka','Turkana','Waata','Walwana (Wamakotee)','Yaaku (Mukogodo)','Kenyan Arab','Kenyan Asian','Kenyan European','Other / not listed']
