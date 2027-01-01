@@ -271,6 +271,13 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
         </label>
         <button className="myclass-primary-btn" type="submit" disabled={discoveryLoading}><Search size={16}/>{discoveryLoading ? 'Searching…' : 'Discover sources'}</button>
       </form>
+      <nav className="academic-library-discovery-links" aria-label="Official Chuka University sources">
+        <a href="https://library.chuka.ac.ke/" target="_blank" rel="noopener noreferrer">Chuka Library ↗</a>
+        <a href="https://repository.chuka.ac.ke/collections/a02549fc-d38e-44ed-8cc4-10c1d2c50819" target="_blank" rel="noopener noreferrer">Past papers ↗</a>
+        <a href="https://repository.chuka.ac.ke/browse/title?scope=c68e7a71-e4d3-4f6e-bc0d-11b3a6aaeabf" target="_blank" rel="noopener noreferrer">Research articles ↗</a>
+        <a href="https://repository.chuka.ac.ke/browse/title?scope=7581e140-493e-411c-8082-2d9fdc4c1a96" target="_blank" rel="noopener noreferrer">Masters theses ↗</a>
+        <a href="https://repository.chuka.ac.ke/browse/title?scope=52a04093-2a19-4582-af5c-c8eb502bf60f" target="_blank" rel="noopener noreferrer">PhD theses ↗</a>
+      </nav>
       {discoveryError && <p className="academic-library-discovery-error" role="alert">{discoveryError}</p>}
       {discoveryNotice && <p className="academic-library-discovery-notice">{discoveryNotice}</p>}
       {discoveryItems.length > 0 && <div className="academic-library-discovery-results" aria-live="polite">
