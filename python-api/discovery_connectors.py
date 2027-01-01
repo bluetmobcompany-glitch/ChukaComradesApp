@@ -27,11 +27,55 @@ def _client() -> requests.Session:
 
 
 def _get_json(session: requests.Session, url: str, *, params: dict[str, Any] | None = None) -> tuple[Any, requests.Response]:
+    logger = logging.getLogger(__name__)
+    started = time.monotonic()
     try:
-        response = session.get(url, params=params, timeout=(5, 25))
-        response.raise_for_status()
-        return response.json(), response
+        response = session.get(url, params=params, timeout=(8, 30))
+        elapsed_ms = round((time.monotonic() - started) * 1000)
+        if not response.ok:
+            # Keep the diagnostic excerpt short and avoid returning upstream HTML to clients.
+            excerpt = " ".join(response.text[:300].split())
+            logger.error(
+                "Chuka upstream HTTP failure: host=%s path=%s status=%s elapsed_ms=%s content_type=%s body_excerpt=%r",
+                urlparse(url).hostname, urlparse(url).path, response.status_code,
+                elapsed_ms, response.headers.get("Content-Type", ""), excerpt,
+            )
+            response.raise_for_status()
+        try:
+            payload = response.json()
+        except ValueError:
+            logger.error(
+                "Chuka upstream invalid JSON: host=%s path=%s status=%s elapsed_ms=%s content_type=%s",
+                urlparse(url).hostname, urlparse(url).path, response.status_code,
+                elapsed_ms, response.headers.get("Content-Type", ""),
+            )
+            raise
+        logger.info(
+            "Chuka upstream request succeeded: host=%s path=%s status=%s elapsed_ms=%s",
+            urlparse(url).hostname, urlparse(url).path, response.status_code, elapsed_ms,
+        )
+        return payload, response
+    except requests.Timeout as exc:
+        logger.exception(
+            "Chuka upstream timeout: host=%s path=%s error_type=%s elapsed_ms=%s",
+            urlparse(url).hostname, urlparse(url).path, type(exc).__name__,
+            round((time.monotonic() - started) * 1000),
+        )
+        raise HTTPException(
+            status_code=502,
+            detail="The Chuka University source timed out. Please retry.",
+        ) from exc
+    except requests.HTTPError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="The Chuka University source returned an HTTP error.",
+        ) from exc
     except requests.RequestException as exc:
+        logger.exception(
+            "Chuka upstream connection failure: host=%s path=%s error_type=%s elapsed_ms=%s",
+            urlparse(url).hostname, urlparse(url).path, type(exc).__name__,
+            round((time.monotonic() - started) * 1000),
+        )
         raise HTTPException(
             status_code=502,
             detail="The Chuka University source is temporarily unavailable.",
