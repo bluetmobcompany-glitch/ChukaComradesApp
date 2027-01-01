@@ -91,6 +91,18 @@ function App() {
   const [editingProfile, setEditingProfile] = useState(false)
   const [installed, setInstalled] = useState(false)
   const [pythonApiStatus, setPythonApiStatus] = useState('checking')
+  const [appUserCount, setAppUserCount] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    if (!supabaseReady || !supabase) return () => { active = false }
+    supabase.rpc('get_public_app_user_count')
+      .then(({ data, error }) => {
+        if (active && !error && Number.isFinite(Number(data))) setAppUserCount(Number(data))
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -499,6 +511,10 @@ function App() {
           <span className="lp-brand-crest"><img src={`${BASE}chukalogo.png`} alt="Chuka University crest" /></span>
           <span className="lp-brand-copy"><strong>Chuka Comrades</strong><small>Student campus app</small></span>
         </a>
+        <div className="lp-app-user-count" aria-live="polite" title="Registered student accounts">
+          <strong>{appUserCount === null ? "—" : appUserCount.toLocaleString()}</strong>
+          <span>students using Chuka Comrades</span>
+        </div>
         {user ? <div className="lp-user-menu"><div className="lp-profile-anchor"><button className="lp-account-avatar" type="button" title="Open your profile" aria-label="Open your profile" aria-haspopup="dialog" aria-expanded={profileMenuOpen} onClick={()=>setProfileMenuOpen(open=>!open)}>{user.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : <span>{(user.email || "U").trim().charAt(0).toUpperCase()}</span>}</button>{profileMenuOpen && <div className="lp-profile-dropdown" role="dialog" aria-label="Your student profile"><div className="lp-profile-dropdown-head"><strong>My profile</strong><button type="button" onClick={()=>setProfileMenuOpen(false)} aria-label="Close profile">×</button></div><div className="lp-profile-identity"><span className="lp-profile-large-avatar">{user.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer"/> : (user.email || "U").trim().charAt(0).toUpperCase()}</span><div><strong>{profile?.full_name || user.displayName || "Student"}</strong><small>{user.email}</small></div></div>{profileLoading ? <p className="lp-profile-muted">Loading profile details…</p> : profile ? <div className="lp-profile-details"><div><small>Registration number</small><strong>{profile.registration_number || "—"}</strong></div><div><small>Faculty</small><strong>{profile.faculty || "—"}</strong></div><div><small>Course</small><strong>{profile.course || "—"}</strong></div><div className="lp-profile-detail-row"><span><small>Year / Semester</small><strong>Year {profile.year_of_study || "—"} · Semester {profile.semester || "—"}</strong></span><span><small>Class representative</small><strong>{profile.is_class_rep ? "Yes" : "No"}</strong></span></div><div><small>Phone</small><strong>{profile.phone || "Not added"}</strong></div><div><small>WhatsApp</small><strong>{profile.whatsapp || "Not added"}</strong></div></div> : <p className="lp-profile-muted">Complete your student setup to add your profile details.</p>}<button className="lp-profile-edit" type="button" onClick={()=>{setProfileMenuOpen(false);setEditingProfile(true);setProfileError("")}}><UserRound size={15}/> Edit profile</button></div>}</div><button className="lp-btn lp-btn-soft" type="button" onClick={signOut}><LogOut size={15}/> Sign out</button></div> :
           <div className="lp-role-picker lp-role-dropdown">
             <span className="lp-role-caption">Account type</span>
@@ -518,6 +534,7 @@ function App() {
         <section className="student-section" id="campus">
           <div className="student-helper-card">
             <span className="student-helper-kicker">{user ? 'STUDENT ACCOUNT' : 'YOUR STUDENT SPACE'}</span>
+            <div className="lp-community-count" aria-live="polite"><strong>{appUserCount === null ? '—' : appUserCount.toLocaleString()}</strong><span>students registered on Chuka Comrades</span></div>
             <h2>{user ? `Welcome to Chuka Comrades` : `Chuka Comrades ${accountRole}`}</h2>
             <p>{user ? 'Your student account is free. Complete your student details to finish setting up your account.' : `Sign in or create your free ${accountRole.toLowerCase()} account to get started.`}</p>
             {!user && <>
