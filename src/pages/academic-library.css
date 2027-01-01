@@ -141,3 +141,15 @@
 .academic-library-repository-count small{color:var(--muted,#718096)}
 .academic-library-load-more{justify-self:center;min-width:180px}
 @media(max-width:640px){.academic-library-repository-form{grid-template-columns:1fr}.academic-library-repository-form button{width:100%}.academic-library-repository-count{align-items:flex-start;flex-direction:column}.academic-library-repository-source{font-size:10px}}
+
+
+/* Clear, calm failure state for live university repository requests */
+.academic-library-repository-error{display:flex;align-items:flex-start;gap:13px;padding:15px;border:1px solid #f2c6c2;border-radius:14px;background:linear-gradient(135deg,#fff8f6 0%,#fff 100%);color:#7f271d}
+.academic-library-repository-error-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:11px;background:#fee4df;color:#b42318}
+.academic-library-repository-error-copy{display:grid;gap:6px;min-width:0}
+.academic-library-repository-error-copy>strong{font-size:13px;line-height:1.4;color:#912018}
+.academic-library-repository-error-copy p{margin:0;color:#85443d;font-size:11px;line-height:1.6}
+.academic-library-repository-error-copy button{justify-self:start;margin-top:3px;padding:7px 11px;border:1px solid #e6a9a1;border-radius:8px;background:#fff;color:#9f241b;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.academic-library-repository-error-copy button:hover{background:#fff0ed;border-color:#c96d62}
+.academic-library-repository-error-copy button:disabled{opacity:.6;cursor:wait}
+@media(prefers-color-scheme:dark){.academic-library-repository-error{border-color:#713b37;background:linear-gradient(135deg,#2b1918 0%,#211b1b 100%);color:#fecaca}.academic-library-repository-error-icon{background:#542a27;color:#fda29b}.academic-library-repository-error-copy>strong{color:#fecaca}.academic-library-repository-error-copy p{color:#eab5ae}.academic-library-repository-error-copy button{border-color:#81443e;background:#30201f;color:#fecaca}.academic-library-repository-error-copy button:hover{background:#482522}}
