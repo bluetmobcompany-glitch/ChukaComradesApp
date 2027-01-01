@@ -172,7 +172,7 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
         <span className="myclass-eyebrow">YOUR CAMPUS · YOUR COMMUNITY</span>
         <h1>Chuka Comrades</h1>
         <p>One home for your class, campus marketplace, accommodation, events and student community.</p>
-        <div className="myclass-user-count" aria-live="polite"><strong>{appUserCount === null ? "—" : appUserCount.toLocaleString()}</strong><span>{appUserCount === 1 ? "student registered on Chuka Comrades" : "students registered on Chuka Comrades"}</span></div>
+        <div className="myclass-user-count" aria-live="polite"><strong>{appUserCount === null ? "—" : appUserCount.toLocaleString()}</strong><span>{appUserCount === 1 ? "email addresses registered on Chuka Comrades" : "email addresses registered on Chuka Comrades"}</span></div>
         <div className="myclass-auth-points">
           <span><BookOpen size={15}/> Learn and share academic resources</span>
           <span><GraduationCap size={15}/> Stay connected with your class</span>
