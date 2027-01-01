@@ -300,7 +300,7 @@ function ChukaVibePage({ user, profile, supabase }) {
   const navItems = [
     { id: 'vibe', label: 'Public', Icon: Compass },
     { id: 'inbox', label: 'Private', Icon: MessageCircle },
-    { id: 'communities', label: 'Community', Icon: Users }
+    { id: 'communities', label: 'Chuka Dates', Icon: Heart }
   ]
   const ownName = profile?.full_name || user?.displayName || 'Chuka student'
 
