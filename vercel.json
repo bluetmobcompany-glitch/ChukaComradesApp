@@ -1,12 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": [
-    "sin1"
+    "cpt1"
   ],
   "functions": {
     "python-api/main.py": {
       "regions": [
-        "sin1"
+        "cpt1"
       ],
       "maxDuration": 60
     }
