@@ -127,3 +127,17 @@
 .academic-library-unit-empty strong{color:var(--text,#172033);font-size:14px}
 .academic-library-unit-empty p{margin:0;max-width:440px;font-size:12px;line-height:1.5}
 @media(max-width:560px){.academic-library-unit-card{gap:9px;padding:12px}.academic-library-unit-card-arrow{font-size:10px}.academic-library-unit-hero{align-items:flex-start;padding:14px}.academic-library-unit-hero h2{font-size:18px}.academic-library-unit-section{padding:12px}.academic-library-unit-section-heading{align-items:flex-start;flex-direction:column}}
+
+
+/* Live Chuka University repository search */
+.academic-library-repository{display:grid;gap:13px;padding:16px;border:1px solid var(--border,#dbe3eb);border-radius:16px;background:var(--surface,#fff)}
+.academic-library-repository-source{flex:none;color:var(--accent,#4f46e5);font-size:11px;font-weight:800;text-decoration:none}
+.academic-library-repository-form{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,.7fr) auto;align-items:end;gap:9px}
+.academic-library-repository-form label{display:grid;gap:5px;font-size:11px;font-weight:750;color:var(--muted,#718096)}
+.academic-library-repository-form input,.academic-library-repository-form select{width:100%;min-width:0;min-height:40px;padding:10px 11px;border:1px solid var(--border,#d8dee8);border-radius:9px;background:var(--background,#fff);color:inherit;font:inherit;font-size:12px}
+.academic-library-repository-form button{min-height:40px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.academic-library-repository-note{margin:0;color:var(--muted,#718096);font-size:10px;line-height:1.5}
+.academic-library-repository-count{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px}
+.academic-library-repository-count small{color:var(--muted,#718096)}
+.academic-library-load-more{justify-self:center;min-width:180px}
+@media(max-width:640px){.academic-library-repository-form{grid-template-columns:1fr}.academic-library-repository-form button{width:100%}.academic-library-repository-count{align-items:flex-start;flex-direction:column}.academic-library-repository-source{font-size:10px}}
