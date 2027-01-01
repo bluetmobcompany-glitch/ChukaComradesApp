@@ -287,7 +287,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
               {item.snippet && <p>{item.snippet}</p>}
               {item.abstract && <p>{item.abstract}</p>}
               {item.title_examples?.length > 0 && <small>Title examples: {item.title_examples.join(' · ')}</small>}
-              <small>{item.date || item.modified_at || item.source || 'External discovery'} · External source link</small>
+              <small>{item.collection || (item.discovery_method === 'search_engine_index' ? 'Search-engine index' : item.source === 'ddgs' ? 'Wider web' : item.source === 'chuka_university_dspace' ? 'Chuka University Repository' : item.source === 'chuka_library_wordpress' ? 'Chuka University Library' : item.source || 'External discovery')} · {item.content_verified ? 'Content checked' : item.source_verified ? 'Official source · metadata only' : 'Unverified reference'}</small>
             </div>
             <div className="academic-library-discovery-result-actions">
               {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={'Open source: ' + (item.title || 'discovery result')}>Open source <span aria-hidden="true">↗</span></a>}
