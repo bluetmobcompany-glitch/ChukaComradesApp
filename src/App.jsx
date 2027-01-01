@@ -269,8 +269,9 @@ function App() {
   if (legalRoute === '#/events/tickets') return <MyEventTicketsPage user={user} />
   if (legalRoute.startsWith('#/events')) return <EventsPage user={user} />
 
-  if (legalRoute === '#/privacy' || legalRoute === '#/terms') {
-    return <LegalPages page={legalRoute === '#/privacy' ? 'privacy' : 'terms'} />
+  if (legalRoute === '#/privacy' || legalRoute === '#/terms' || legalRoute === '#/about') {
+    const page = legalRoute === '#/privacy' ? 'privacy' : legalRoute === '#/about' ? 'about' : 'terms'
+    return <LegalPages page={page} />
   }
 
   const updateStudent = (field, value) => setStudent(current => ({ ...current, [field]:value }))
