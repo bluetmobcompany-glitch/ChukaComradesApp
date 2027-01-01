@@ -49,6 +49,14 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   const [discoveryLoading, setDiscoveryLoading] = useState(false)
   const [discoveryError, setDiscoveryError] = useState('')
   const [discoveryNotice, setDiscoveryNotice] = useState('')
+  const [repositoryQuery, setRepositoryQuery] = useState('')
+  const [repositoryType, setRepositoryType] = useState('all')
+  const [repositoryItems, setRepositoryItems] = useState([])
+  const [repositoryPage, setRepositoryPage] = useState(1)
+  const [repositoryTotal, setRepositoryTotal] = useState(0)
+  const [repositoryTotalPages, setRepositoryTotalPages] = useState(0)
+  const [repositoryLoading, setRepositoryLoading] = useState(false)
+  const [repositoryError, setRepositoryError] = useState('')
 
   const load = useCallback(async () => {
     if (!supabase || !user) return
@@ -230,6 +238,48 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     } finally { setDiscoveryLoading(false) }
   }
 
+
+  async function searchRepository(event) {
+    event?.preventDefault()
+    const query = repositoryQuery.trim()
+    if (query.length < 2) {
+      setRepositoryError('Enter at least two characters to search the repository.')
+      return
+    }
+    setRepositoryLoading(true)
+    setRepositoryError('')
+    setRepositoryItems([])
+    setRepositoryPage(1)
+    try {
+      const result = await pythonApi.repository.search({ q: query, page: 1, size: 20, record_type: repositoryType })
+      setRepositoryItems(Array.isArray(result?.items) ? result.items : [])
+      setRepositoryTotal(Number(result?.total || 0))
+      setRepositoryTotalPages(Number(result?.total_pages || 0))
+    } catch (err) {
+      setRepositoryError(err?.message || 'Could not search the Chuka University Repository. Please try again.')
+    } finally {
+      setRepositoryLoading(false)
+    }
+  }
+
+  async function loadMoreRepositoryResults() {
+    if (repositoryLoading || repositoryPage >= repositoryTotalPages) return
+    const nextPage = repositoryPage + 1
+    setRepositoryLoading(true)
+    setRepositoryError('')
+    try {
+      const result = await pythonApi.repository.search({ q: repositoryQuery.trim(), page: nextPage, size: 20, record_type: repositoryType })
+      setRepositoryItems(current => [...current, ...(Array.isArray(result?.items) ? result.items : [])])
+      setRepositoryPage(nextPage)
+      setRepositoryTotal(Number(result?.total || repositoryTotal))
+      setRepositoryTotalPages(Number(result?.total_pages || repositoryTotalPages))
+    } catch (err) {
+      setRepositoryError(err?.message || 'Could not load more repository records.')
+    } finally {
+      setRepositoryLoading(false)
+    }
+  }
+
   return <div className="academic-library">
     <header className="academic-library-heading"><div><span>CHUKA UNIVERSITY · SHARED ACADEMIC REPOSITORY</span><h2>Academic Library</h2><p>{profile?.course || 'Your course'} · Your course materials across all years. Your current year and semester appear first.</p></div>
       <button className="myclass-primary-btn" type="button" onClick={() => setUploadOpen(v => !v)}><Plus size={17}/> Contribute resource</button>
@@ -251,6 +301,44 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       <div className="academic-library-search-actions"><button className="myclass-primary-btn">Search unit</button><button className="myclass-secondary-btn" type="button" onClick={() => { setFilters(EMPTY); setApplied(EMPTY) }}>Clear</button></div>
     </form>
     {error && <div className="myclass-alert" role="alert">{error}</div>}
+
+    <section className="academic-library-repository" aria-labelledby="academic-library-repository-title">
+      <div className="academic-library-discovery-heading">
+        <div><span>LIVE · OFFICIAL UNIVERSITY SOURCE</span><h3 id="academic-library-repository-title">Chuka University Repository</h3><p>Search public past papers, theses, dissertations, research articles and other academic records across the repository.</p></div>
+        <a className="academic-library-repository-source" href="https://repository.chuka.ac.ke/" target="_blank" rel="noopener noreferrer">Official repository ↗</a>
+      </div>
+      <form className="academic-library-repository-form" onSubmit={searchRepository}>
+        <label className="academic-library-repository-query">Search repository
+          <input value={repositoryQuery} onChange={event => setRepositoryQuery(event.target.value)} placeholder="Search by title, author, topic or keyword…" minLength={2} maxLength={200} required/>
+        </label>
+        <label>Record type
+          <select value={repositoryType} onChange={event => setRepositoryType(event.target.value)}>
+            <option value="all">All public records</option>
+            <option value="past_papers">Past examination papers</option>
+            <option value="research_articles">Research articles</option>
+            <option value="masters_theses">Masters projects and theses</option>
+            <option value="phd_theses">PhD theses and dissertations</option>
+          </select>
+        </label>
+        <button className="myclass-primary-btn" type="submit" disabled={repositoryLoading}><Search size={16}/>{repositoryLoading && !repositoryItems.length ? 'Searching…' : 'Search repository'}</button>
+      </form>
+      <p className="academic-library-repository-note">Results are fetched live from Chuka University. Chuka Comrades does not save search results, cache repository records, or copy/download PDFs.</p>
+      {repositoryError && <p className="academic-library-discovery-error" role="alert">{repositoryError}</p>}
+      {repositoryItems.length > 0 && <>
+        <div className="academic-library-repository-count" aria-live="polite"><strong>{repositoryTotal.toLocaleString()} records found</strong><small>Showing {repositoryItems.length} · Page {repositoryPage} of {repositoryTotalPages || 1}</small></div>
+        <div className="academic-library-discovery-results">
+          {repositoryItems.map(item => <article className="academic-library-discovery-result" key={item.uuid || item.link}>
+            <div><strong>{item.title}</strong>
+              {item.authors && <small>Author(s): {item.authors}</small>}
+              <small>{[item.date, item.document_type, item.collection].filter(Boolean).join(' · ') || 'Chuka University Repository record'}</small>
+            </div>
+            <a href={item.link} target="_blank" rel="noopener noreferrer">Open original record ↗</a>
+          </article>)}
+        </div>
+        {repositoryPage < repositoryTotalPages && <button type="button" className="myclass-secondary-btn academic-library-load-more" onClick={loadMoreRepositoryResults} disabled={repositoryLoading}>{repositoryLoading ? 'Loading…' : 'Load more records'}</button>}
+      </>}
+      {!repositoryLoading && !repositoryError && repositoryQuery.trim().length >= 2 && !repositoryItems.length && <p className="academic-library-discovery-empty">No matching public records found. Try another keyword or record type.</p>}
+    </section>
     <section className="academic-library-discovery" aria-labelledby="academic-library-discovery-title">
       <div className="academic-library-discovery-heading">
         <div><span>RESEARCH BEYOND UPLOADED FILES</span><h3 id="academic-library-discovery-title">Discover academic sources</h3><p>Search Chuka University's Library, past papers, research repository and the wider web.</p></div>
