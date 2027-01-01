@@ -195,35 +195,67 @@ def search_library_pages(query: str = "", limit: int = 20) -> list[dict[str, Any
     return _indexed_chuka_search(query, source="chuka_library_wordpress", limit=limit)
 
 
+# Stable DSpace collection UUIDs from Chuka University's public repository.
+PAST_PAPERS_COLLECTION = "a02549fc-d38e-44ed-8cc4-10c1d2c50819"
+RESEARCH_COLLECTIONS = [
+    ("c68e7a71-e4d3-4f6e-bc0d-11b3a6aaeabf", "Research Articles"),
+    ("7581e140-493e-411c-8082-2d9fdc4c1a96", "Masters Projects and Theses"),
+    ("52a04093-2a19-4582-af5c-c8eb502bf60f", "Doctor of Philosophy Theses and Dissertations"),
+]
+
+
 def _repository_items(query: str, *, exams: bool, limit: int) -> list[dict[str, Any]]:
-    """Search DSpace metadata only, with an indexed-search fallback. Never fetches bitstreams."""
+    """Search only the relevant official DSpace collections; never fetch bitstreams."""
     session = _client()
     output: list[dict[str, Any]] = []
-    page = 0
-    max_pages = 3
+    seen: set[str] = set()
+    collections = (
+        [(PAST_PAPERS_COLLECTION, "Past Examination Papers")]
+        if exams else RESEARCH_COLLECTIONS
+    )
+    # Split the result budget across research collections so one collection
+    # cannot crowd out theses or research articles.
+    per_collection_limit = max(1, (limit + len(collections) - 1) // len(collections))
     try:
-        try:
-            while page < max_pages and len(output) < limit:
-                params: dict[str, Any] = {"dsoType": "item", "page": page, "size": min(50, limit)}
+        for collection_id, collection_name in collections:
+            page = 0
+            collection_count = 0
+            while page < 3 and collection_count < per_collection_limit and len(output) < limit:
+                params: dict[str, Any] = {
+                    "dsoType": "item",
+                    "scope": collection_id,
+                    "page": page,
+                    "size": min(50, per_collection_limit - collection_count),
+                }
                 if query:
-                    # DSpace discovery uses tokenized queries; quoting a unit code can suppress valid matches.
+                    # DSpace discovery tokenizes plain text; do not quote unit codes.
                     params["query"] = query
-                payload, _ = _get_json(session, f"{CHUKA_DSPACE_API}/discover/search/objects", params=params)
+                try:
+                    payload, _ = _get_json(
+                        session, f"{CHUKA_DSPACE_API}/discover/search/objects", params=params
+                    )
+                except HTTPException as exc:
+                    logging.getLogger(__name__).warning(
+                        "Chuka DSpace collection search failed: collection=%s detail=%s",
+                        collection_name, exc.detail,
+                    )
+                    break
                 try:
                     result = payload["_embedded"]["searchResult"]
                     objects = result.get("_embedded", {}).get("objects", [])
                     total_pages = int(result.get("page", {}).get("totalPages", 1))
                 except (KeyError, TypeError, ValueError):
                     break
+
                 for wrapper in objects:
                     item = (wrapper.get("_embedded") or {}).get("indexableObject") or {}
                     title = str(item.get("name") or "").strip()
                     uuid = str(item.get("uuid") or "").strip()
                     if not title or not uuid or not re.fullmatch(r"[0-9a-fA-F-]{16,64}", uuid):
                         continue
-                    is_exam = bool(UNIT_CODE.search(title.upper()))
-                    if is_exam != exams:
+                    if uuid in seen:
                         continue
+                    seen.add(uuid)
                     metadata = item.get("metadata") or {}
 
                     def values(key: str) -> str:
@@ -245,19 +277,18 @@ def _repository_items(query: str, *, exams: bool, limit: int) -> list[dict[str, 
                         "authors": (values("dc.contributor.author") or values("dc.creator"))[:500],
                         "document_type": values("dc.type")[:200],
                         "abstract": values("dc.description.abstract")[:1600],
+                        "collection": collection_name,
                         "source": "chuka_university_dspace",
                         "source_verified": True,
                         "content_verified": False,
                     })
-                    if len(output) >= limit:
+                    collection_count += 1
+                    if collection_count >= per_collection_limit or len(output) >= limit:
                         break
-                if page + 1 >= total_pages or not objects:
+                if page + 1 >= total_pages or not objects or collection_count >= per_collection_limit:
                     break
                 page += 1
-                time.sleep(0.3)
-        except HTTPException as exc:
-            print(f"Chuka DSpace discovery request failed: exams={exams} detail={exc.detail}", flush=True)
-            output = []
+                time.sleep(0.2)
     finally:
         session.close()
 
