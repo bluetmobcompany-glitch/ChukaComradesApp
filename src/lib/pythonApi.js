@@ -92,6 +92,20 @@ export const pythonApi = {
       return request('/api/v1/academic/programmes' + (suffix ? '?' + suffix : ''))
     },
   },
+  repository: {
+    search: (params = {}, options = {}) => {
+      const query = new URLSearchParams()
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && String(value).trim() !== '') query.set(key, String(value))
+      })
+      const suffix = query.toString()
+      return request('/api/v1/repository/search' + (suffix ? '?' + suffix : ''), {
+        ...options,
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache', ...(options.headers || {}) },
+      })
+    },
+  },
   discovery: {
     webSearch: (query, maxResults = 8, options = {}) => request('/api/v1/discovery/web-search', {
       ...options,
