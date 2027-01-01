@@ -360,7 +360,7 @@ function App() {
   ]
 
   return (
-    <div className="landing" id="home">
+    <div className={`landing${!user && legalRoute === '#/my-class' ? ' landing-auth-only' : ''}`} id="home">
       {sidebarOpen && <button className="lp-sidebar-backdrop" type="button" aria-label="Close navigation menu" onClick={closeSidebar}/>}
       <button ref={sidebarToggleRef} className="lp-sidebar-toggle" type="button" aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={sidebarOpen} onClick={()=>setSidebarOpen(open=>!open)}>
         {sidebarOpen ? <X size={19}/> : <Menu size={19}/>}
