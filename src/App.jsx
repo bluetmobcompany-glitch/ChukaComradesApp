@@ -132,9 +132,28 @@ function App() {
 
   useEffect(() => {
     if (!auth) return
-    return onAuthStateChanged(auth, firebaseUser => {
-      setUser(firebaseUser ?? null)
-      if (!firebaseUser) { setProfile(null); setStudent(emptyStudent) }
+    return onAuthStateChanged(auth, async firebaseUser => {
+      if (!firebaseUser) {
+        setUser(null)
+        setProfile(null)
+        setStudent(emptyStudent)
+        return
+      }
+      // Keep a minimal profile row for every authenticated email, even before
+      // the student completes the optional academic profile setup. This makes
+      // the public counter reflect registered email addresses, not only students.
+      if (supabaseReady && supabase && firebaseUser.email) {
+        try {
+          const { error } = await supabase.from('profiles').upsert(
+            { id: firebaseUser.uid, email: firebaseUser.email },
+            { onConflict: 'id' }
+          )
+          if (error) console.warn('Could not sync the registered email:', error.message)
+        } catch (error) {
+          console.warn('Could not sync the registered email:', error)
+        }
+      }
+      setUser(firebaseUser)
     })
   }, [])
 
