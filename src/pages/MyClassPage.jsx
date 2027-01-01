@@ -24,7 +24,7 @@ function formatTime(value) {
   return new Date(`1970-01-01T${value}`).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 
-function MyClassPage({ user, profile, profileLoading = false, profileError = '', supabase, view = 'home', accountRole = 'Student', setAccountRole, authMode, setAuthMode, authOpen, setAuthOpen, email, setEmail, password, setPassword, confirmPassword, setConfirmPassword, showPassword, setShowPassword, showConfirmPassword, setShowConfirmPassword, busy, authNotice, authError, handleAuth, handleGoogle, handleForgotPassword }) {
+function MyClassPage({ user, profile, profileLoading = false, profileError = '', onRetryProfile, supabase, view = 'home', accountRole = 'Student', setAccountRole, authMode, setAuthMode, authOpen, setAuthOpen, email, setEmail, password, setPassword, confirmPassword, setConfirmPassword, showPassword, setShowPassword, showConfirmPassword, setShowConfirmPassword, busy, authNotice, authError, handleAuth, handleGoogle, handleForgotPassword }) {
   const [data, setData] = useState(EMPTY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -222,7 +222,7 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     </div>
   </section>
   if (profileLoading) return <section className="myclass-shell"><div className="myclass-loading">Loading your student profile…</div></section>
-  if (!profile) return <section className="myclass-shell"><div className="myclass-empty"><GraduationCap size={34}/><h2>{profileError ? 'We could not load your profile' : 'Complete your student profile'}</h2><p>{profileError || 'We need your faculty, course, year and semester to connect you to the correct class.'}</p><a href="#/my-class">{profileError ? 'Return to account' : 'Complete student setup'}</a></div></section>
+  if (!profile) return <section className="myclass-shell"><div className="myclass-empty"><GraduationCap size={34}/><h2>{profileError ? 'We could not load your profile' : 'Complete your student profile'}</h2><p>{profileError || 'We need your faculty, course, year and semester to connect you to the correct class.'}</p>{profileError ? <button type="button" className="myclass-auth-submit" onClick={onRetryProfile}>Try again</button> : <a href="#/my-class">Complete student setup</a>}</div></section>
 
   return <section className="myclass-shell">
     <div className="myclass-topline"><div><span className="myclass-eyebrow">CHUKA COMRADES · ACADEMICS</span><h1>My Class</h1><p>Your academic space, organised around your current class.</p></div><div className="myclass-student-chip"><span>{(profile.full_name || 'S').slice(0,1).toUpperCase()}</span><div><strong>{profile.full_name}</strong><small>{profile.registration_number}</small></div></div></div>
