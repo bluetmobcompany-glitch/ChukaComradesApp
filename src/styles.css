@@ -2362,8 +2362,28 @@ html:has(.landing-auth-only), body:has(.landing-auth-only), #root:has(.landing-a
 .landing-auth-only > .lp-sidebar,
 .landing-auth-only > .lp-sidebar-toggle,
 .landing-auth-only > .lp-sidebar-backdrop,
-.landing-auth-only > .lp-header,
-.landing-auth-only > .lp-footer { display: none !important; }
+.landing-auth-only > .lp-header { display: none !important; }
+.landing-auth-only > .lp-footer {
+  position: fixed;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex !important;
+  min-height: 38px;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 12px;
+  border-top: 1px solid #e4ebe4;
+  background: rgba(250, 252, 249, .94);
+  font-size: 10px;
+}
+.landing-auth-only > .lp-footer img,
+.landing-auth-only > .lp-footer > span { display: none; }
+.landing-auth-only > .lp-footer .lp-legal-links { display: flex; align-items: center; gap: 18px; }
+.landing-auth-only > .lp-footer .lp-legal-links a { color: #356b47; font-weight: 750; text-decoration: none; }
+.landing-auth-only > main { padding-bottom: 48px; }
 .landing-auth-only > main {
   display: grid;
   width: 100%;
