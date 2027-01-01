@@ -172,16 +172,27 @@ function App() {
   }, [user])
 
   useEffect(() => {
-    if (!user || !supabaseReady || !supabase) { setProfile(null); return }
+    if (!user) {
+      setProfile(null)
+      setProfileLoading(false)
+      setProfileError('')
+      setStudent(emptyStudent)
+      return
+    }
+    if (!supabaseReady || !supabase) {
+      setProfile(null)
+      setProfileLoading(false)
+      setProfileError('Student records are temporarily unavailable because the academic database is not configured. Please contact support; your account is safe.')
+      return
+    }
     let active = true
     setProfileLoading(true)
     setProfileError('')
-    // Student identity lives in public.profiles (Firebase UID is the row id).
-    // Map the database's class_* columns into the UI's student-profile shape.
+    // Firebase UID is the primary key in public.profiles.
     supabase.from('profiles').select('*').eq('id', user.uid).maybeSingle()
       .then(({ data, error }) => {
         if (!active) return
-        if (error) { setProfileError(error.message); return }
+        if (error) throw error
         const studentProfile = data ? {
           ...data,
           full_name: data.display_name ?? '',
@@ -199,6 +210,12 @@ function App() {
           is_class_rep:Boolean(data.class_rep_requested || data.class_rep_verified)
         })
         else setStudent(current => ({ ...current, full_name:user.displayName ?? '' }))
+      })
+      .catch(error => {
+        if (active) {
+          setProfile(null)
+          setProfileError(error?.message || 'We could not load your student record. Check your connection and try again.')
+        }
       })
       .finally(() => { if (active) setProfileLoading(false) })
     return () => { active = false }
@@ -267,9 +284,18 @@ function App() {
     try {
       if (authMode === 'signup') {
         const credential = await createUserWithEmailAndPassword(auth, email.trim(), password)
-        await sendEmailVerification(credential.user)
+        let verificationSent = false
+        try {
+          await sendEmailVerification(credential.user)
+          verificationSent = true
+        } catch (verificationError) {
+          // A mail-delivery failure must not strand a successfully-created account.
+          console.warn('Email verification could not be sent:', verificationError)
+        }
         setPassword(''); setConfirmPassword(''); setAuthOpen(false)
-        setAuthNotice('Your free account has been created. A verification email has been sent.')
+        setAuthNotice(verificationSent
+          ? 'Your account has been created. Check your email for a verification link, then complete your student setup.'
+          : 'Your account has been created. You can continue with student setup; request an email verification link later from account support.')
         navigateToMyClass()
       } else {
         await signInWithEmailAndPassword(auth, email.trim(), password)
@@ -312,22 +338,27 @@ function App() {
   async function saveStudentSetup(event) {
     event.preventDefault()
     if (!supabaseReady || !supabase || !user) { setProfileError('Firebase or Supabase is not configured.'); return }
-    if (!student.full_name.trim() || !student.registration_number.trim() || !student.faculty || !student.course) {
-      setProfileError('Complete your name, registration number, faculty and course.')
+    if (!student.full_name.trim() || !student.registration_number.trim() || !student.faculty || !student.course || !student.year_of_study || !student.semester) {
+      setProfileError('Complete your name, registration number, faculty, course, year of study and semester.')
       return
     }
-    setProfileSaving(true); setProfileError('')
-    const values = {
-      id:user.uid, email:user.email || '', display_name:student.full_name.trim(),
-      registration_number:student.registration_number.trim().toUpperCase(),
-      class_faculty:student.faculty, class_course:student.course,
-      class_year:Number(student.year_of_study), class_semester:Number(student.semester),
-      phone:student.phone.trim() || null, whatsapp:student.whatsapp.trim() || null,
-      class_rep_requested:Boolean(student.is_class_rep)
+    if (!supabaseReady || !supabase || !user) {
+      setProfileError('Your account is signed in, but student setup is unavailable because the academic database is not connected. Please contact support.')
+      return
     }
-    const { data, error } = await supabase.from('profiles').upsert(values, { onConflict:'id' }).select().single()
-    if (error) setProfileError(error.message)
-    else {
+    setProfileSaving(true)
+    setProfileError('')
+    try {
+      const values = {
+        id:user.uid, email:user.email || '', display_name:student.full_name.trim(),
+        registration_number:student.registration_number.trim().toUpperCase(),
+        class_faculty:student.faculty, class_course:student.course,
+        class_year:Number(student.year_of_study), class_semester:Number(student.semester),
+        phone:student.phone.trim() || null, whatsapp:student.whatsapp.trim() || null,
+        class_rep_requested:Boolean(student.is_class_rep)
+      }
+      const { data, error } = await supabase.from('profiles').upsert(values, { onConflict:'id' }).select().single()
+      if (error) throw error
       setProfile({
         ...data,
         full_name:data.display_name ?? '',
@@ -339,8 +370,12 @@ function App() {
       })
       setEditingProfile(false)
       setProfileMenuOpen(false)
+      navigateToMyClass()
+    } catch (error) {
+      setProfileError(error?.message || 'We could not save your student details. Please try again.')
+    } finally {
+      setProfileSaving(false)
     }
-    setProfileSaving(false)
   }
 
   async function signOut() {
@@ -470,7 +505,7 @@ function App() {
           </div>}
       </header>
       <main>
-        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library' || legalRoute === '#/my-class/whole-library') ? <MyClassPage user={user} profile={profile} profileLoading={profileLoading} profileError={profileError} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : legalRoute === '#/my-class/whole-library' ? 'whole-library' : 'home'} authMode={authMode} setAuthMode={setAuthMode} authOpen={authOpen} setAuthOpen={setAuthOpen} email={email} setEmail={setEmail} password={password} setPassword={setPassword} confirmPassword={confirmPassword} setConfirmPassword={setConfirmPassword} showPassword={showPassword} setShowPassword={setShowPassword} showConfirmPassword={showConfirmPassword} setShowConfirmPassword={setShowConfirmPassword} busy={busy} authNotice={authNotice} authError={authError} handleAuth={handleAuth} handleGoogle={handleGoogle} handleForgotPassword={handleForgotPassword} /> : legalRoute === '#/chat' ? <ChukaVibePage user={user} profile={profile} supabase={supabase} /> : <>
+        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library' || legalRoute === '#/my-class/whole-library') ? <MyClassPage user={user} profile={profile} profileLoading={profileLoading} profileError={profileError} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : legalRoute === '#/my-class/whole-library' ? 'whole-library' : 'home'} accountRole={accountRole} setAccountRole={setAccountRole} authMode={authMode} setAuthMode={setAuthMode} authOpen={authOpen} setAuthOpen={setAuthOpen} email={email} setEmail={setEmail} password={password} setPassword={setPassword} confirmPassword={confirmPassword} setConfirmPassword={setConfirmPassword} showPassword={showPassword} setShowPassword={setShowPassword} showConfirmPassword={showConfirmPassword} setShowConfirmPassword={setShowConfirmPassword} busy={busy} authNotice={authNotice} authError={authError} handleAuth={handleAuth} handleGoogle={handleGoogle} handleForgotPassword={handleForgotPassword} /> : legalRoute === '#/chat' ? <ChukaVibePage user={user} profile={profile} supabase={supabase} /> : <>
         {!user && <section id="community" className="landing-chat-logo" aria-label="Chuka community apps">
           <div className="chuka-city-brand">
             <a href="#/chuka-city" aria-label="Open Chuka City game"><img src={CITY_IMAGE} alt="Chuka City"/></a>
