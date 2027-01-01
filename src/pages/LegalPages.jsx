@@ -89,6 +89,41 @@ function PrivacyPolicy() {
   </>
 }
 
+function AboutChukaComrades() {
+  return <>
+    <p className="legal-eyebrow">CHUKA COMRADES · ABOUT</p>
+    <h1>About Chuka Comrades</h1>
+    <p className="legal-lead">One connected space for student life — helping the Chuka community learn, connect, discover opportunities and get things done.</p>
+    <p className="legal-meta">Built for student life · Kenya</p>
+
+    <section><h2>Our purpose</h2>
+      <p>Chuka Comrades brings useful campus and community services together in one accessible platform. Our aim is to make student life more connected and practical, both on campus and around the wider Chuka community.</p>
+    </section>
+    <section><h2>What you can do</h2>
+      <ul>
+        <li><strong>My Class:</strong> organise class information, units, timetables, assignments, announcements and academic resources.</li>
+        <li><strong>Academic Library:</strong> discover and share learning materials that help students study and prepare.</li>
+        <li><strong>Chuka Soko:</strong> find products and services, discover local student businesses and connect with sellers.</li>
+        <li><strong>Hostel:</strong> explore accommodation and manage relevant student housing information.</li>
+        <li><strong>Community:</strong> connect with other students, discover events and clubs, and participate in campus activities.</li>
+        <li><strong>Chuka Premier League and Chuka City:</strong> explore student sports and community experiences as those services become available.</li>
+      </ul>
+    </section>
+    <section><h2>Built around the community</h2>
+      <p>Chuka Comrades is designed to be useful because students and local community members contribute to it. We want people to share knowledge responsibly, support legitimate businesses, discover opportunities and build positive connections.</p>
+    </section>
+    <section><h2>Safety and responsibility</h2>
+      <p>Use good judgement when meeting people, buying goods, booking accommodation or sharing information. Verify details before making payments, meet in public places when arranging in-person exchanges, and report suspicious activity. Read our <a href="#/terms">Terms of Service</a> and <a href="#/privacy">Privacy Policy</a> before using the platform.</p>
+    </section>
+    <section><h2>Our relationship with Chuka University</h2>
+      <p>Chuka Comrades is an independent student-community platform. Unless expressly stated otherwise, it is not an official Chuka University website or university-operated service. University names and marks remain the property of their respective owners.</p>
+    </section>
+    <section><h2>Get in touch</h2>
+      <p>For support, privacy requests or platform concerns, use the contact channel published within the app or the official Chuka Comrades support channel. We will publish verified contact details here when they are confirmed.</p>
+    </section>
+  </>
+}
+
 function TermsOfService() {
   return <>
     <p className="legal-eyebrow">CHUKA COMRADES · TERMS</p>
@@ -191,9 +226,9 @@ export default function LegalPages({ page }) {
     </header>
     <article className="legal-document">
       <div className="legal-icon">{isPrivacy ? <ShieldCheck size={24}/> : <FileText size={24}/>}</div>
-      {isPrivacy ? <PrivacyPolicy/> : <TermsOfService/>}
+      {page === 'about' ? <AboutChukaComrades/> : isPrivacy ? <PrivacyPolicy/> : <TermsOfService/>}
       <div className="legal-bottom-links">
-        <a href="#/privacy">Privacy Policy</a><a href="#/terms">Terms of Service</a>
+        <a href="#/about">About</a><a href="#/privacy">Privacy Policy</a><a href="#/terms">Terms of Service</a>
       </div>
       <p className="legal-disclaimer">These are draft platform terms and privacy disclosures. The operator details, support contact, actual data flows, retention periods and feature-specific policies must be confirmed before public launch and reviewed by a qualified Kenyan data-protection/legal professional.</p>
     </article>
