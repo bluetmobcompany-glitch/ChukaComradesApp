@@ -2341,3 +2341,209 @@ a.student-tool-card:hover { transform: translateY(-3px); border-color: #93b99a; 
 .myclass-public-2027>a>small{color:#74818a;font-size:9px;line-height:1.35}
 .myclass-public-2027>a b{color:#1a6548}
 @media(max-width:480px){.myclass-public-2027{gap:6px}.myclass-public-2027>a{padding:8px}.myclass-public-2027>a>strong{font-size:10px}.myclass-public-2027>a>small{font-size:8px}}
+
+
+/* Focused, single-screen public sign-in and registration landing page */
+html:has(.landing-auth-only), body:has(.landing-auth-only), #root:has(.landing-auth-only) {
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+}
+.landing-auth-only {
+  width: 100%;
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 15% 12%, rgba(37, 112, 68, .11), transparent 34%),
+    radial-gradient(ellipse at 88% 88%, rgba(28, 83, 53, .09), transparent 32%),
+    #f5f8f4;
+}
+.landing-auth-only > .lp-sidebar,
+.landing-auth-only > .lp-sidebar-toggle,
+.landing-auth-only > .lp-sidebar-backdrop,
+.landing-auth-only > .lp-header,
+.landing-auth-only > .lp-footer { display: none !important; }
+.landing-auth-only > main {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  place-items: center;
+  padding: clamp(14px, 3vh, 28px);
+}
+.landing-auth-only .myclass-auth-shell {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  place-items: center;
+  padding: 0;
+}
+.landing-auth-only .myclass-auth-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, .82fr);
+  width: min(100%, 980px);
+  max-height: 100%;
+  min-height: min(590px, 100%);
+  overflow: hidden;
+  gap: 0;
+  padding: 0;
+  border: 1px solid #e0e9e1;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 24px 75px rgba(25, 65, 39, .12);
+  text-align: left;
+}
+.myclass-auth-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(30px, 5vw, 62px);
+  background: linear-gradient(145deg, #174f32, #103a26);
+  color: #fff;
+}
+.myclass-auth-logo {
+  display: grid;
+  width: 92px;
+  height: 92px;
+  place-items: center;
+  margin-bottom: 30px;
+  padding: 10px;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(0,0,0,.16);
+}
+.myclass-auth-logo img { width: 100%; height: 100%; object-fit: contain; }
+.myclass-auth-brand .myclass-eyebrow {
+  color: #c4dfca;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.8px;
+}
+.myclass-auth-brand h1 {
+  margin: 13px 0 12px;
+  color: #fff;
+  font: 850 clamp(34px, 4.4vw, 52px)/1.04 'Manrope', sans-serif;
+  letter-spacing: -2px;
+}
+.myclass-auth-brand > p {
+  max-width: 390px;
+  margin: 0;
+  color: #d9e9dc;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.myclass-auth-points { display: grid; gap: 13px; margin-top: 34px; }
+.myclass-auth-points span { display: flex; align-items: center; gap: 10px; color: #f1f7f2; font-size: 12px; font-weight: 650; }
+.myclass-auth-points svg { color: #b9dfc1; flex: 0 0 auto; }
+.myclass-auth-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(26px, 4vw, 48px);
+}
+.myclass-auth-welcome { color: #27704a; font-size: 9px; font-weight: 900; letter-spacing: 1.5px; }
+.myclass-auth-content h2 { margin: 9px 0 6px; color: #183c28; font: 850 29px/1.15 'Manrope', sans-serif; letter-spacing: -1px; }
+.myclass-auth-description { margin: 0 0 22px; color: #6a786d; font-size: 13px; line-height: 1.55; }
+.myclass-auth-entry .myclass-auth-google {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+  border-radius: 11px;
+  background: #fff;
+  font-size: 13px;
+}
+.myclass-auth-divider { display: flex; align-items: center; gap: 12px; margin: 19px 0; color: #8a968d; font-size: 10px; }
+.myclass-auth-divider::before, .myclass-auth-divider::after { height: 1px; flex: 1; background: #e7ece7; content: ''; }
+.myclass-auth-actions { display: grid; gap: 10px; }
+.myclass-auth-entry .myclass-auth-toggle,
+.myclass-auth-entry .myclass-auth-submit {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #155c39;
+  border-radius: 11px;
+  background: #155c39;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.myclass-auth-entry .myclass-auth-toggle:hover,
+.myclass-auth-entry .myclass-auth-submit:hover:not(:disabled) { background: #10482d; }
+.myclass-auth-entry .myclass-auth-login {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #d8e5db;
+  border-radius: 11px;
+  background: #f7faf7;
+  color: #1a5a38;
+  font-size: 13px;
+  font-weight: 800;
+}
+.myclass-auth-entry .myclass-auth-login:hover { background: #edf5ef; }
+.myclass-auth-entry .myclass-auth-form { display: grid; gap: 11px; margin: 0; padding: 0; }
+.myclass-auth-entry .myclass-auth-form > label { display: grid; gap: 6px; color: #31483a; font-size: 11px; font-weight: 750; }
+.myclass-auth-entry .myclass-auth-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 0 12px;
+  border: 1px solid #dce6dd;
+  border-radius: 9px;
+  background: #fbfdfb;
+  color: #1b3826;
+  font: 13px 'DM Sans', sans-serif;
+}
+.myclass-auth-entry .myclass-auth-form label > span { display: flex; min-width: 0; }
+.myclass-auth-entry .myclass-auth-form label > span input { border-radius: 9px 0 0 9px; }
+.myclass-auth-entry .myclass-auth-form label > span button {
+  padding: 0 12px;
+  border: 1px solid #dce6dd;
+  border-left: 0;
+  border-radius: 0 9px 9px 0;
+  background: #f1f6f1;
+  color: #286344;
+  font-size: 11px;
+  font-weight: 750;
+}
+.myclass-auth-entry .myclass-auth-forgot { justify-self: end; padding: 0; border: 0; background: transparent; color: #17613a; font-size: 11px; font-weight: 750; }
+.myclass-auth-entry .myclass-auth-switch { margin: 3px 0 0; color: #758178; font-size: 11px; text-align: center; }
+.myclass-auth-entry .myclass-auth-switch button,
+.myclass-auth-entry .myclass-auth-back { border: 0; background: transparent; color: #17613a; font-size: 11px; font-weight: 800; cursor: pointer; }
+.myclass-auth-entry .myclass-auth-back { align-self: center; margin-top: 0; }
+.myclass-auth-entry .myclass-auth-error { margin: 7px 0 0; color: #a12c21; font-size: 11px; line-height: 1.4; }
+.myclass-auth-entry .myclass-auth-notice { margin: 7px 0 0; padding: 9px 10px; border: 1px solid #cfe5d3; border-radius: 9px; background: #eff8f0; color: #205d36; font-size: 11px; line-height: 1.4; }
+.myclass-auth-terms { margin: 20px 0 0; color: #9aa49b; font-size: 9px; line-height: 1.5; text-align: center; }
+@media(max-width:720px) {
+  .landing-auth-only > main { padding: 12px; }
+  .landing-auth-only .myclass-auth-entry { grid-template-columns: 1fr; grid-template-rows: auto 1fr; width: min(100%, 460px); min-height: 0; }
+  .myclass-auth-brand { align-items: center; padding: 15px 20px 13px; text-align: center; }
+  .myclass-auth-logo { width: 54px; height: 54px; margin-bottom: 8px; padding: 6px; border-radius: 14px; }
+  .myclass-auth-brand .myclass-eyebrow { font-size: 8px; }
+  .myclass-auth-brand h1 { margin: 5px 0 4px; font-size: 25px; letter-spacing: -.8px; }
+  .myclass-auth-brand > p { max-width: 330px; font-size: 10px; line-height: 1.35; }
+  .myclass-auth-points { display: none; }
+  .myclass-auth-content { padding: 18px 22px 20px; }
+  .myclass-auth-content h2 { font-size: 23px; }
+  .myclass-auth-description { margin-bottom: 13px; font-size: 11px; }
+  .myclass-auth-divider { margin: 12px 0; }
+  .myclass-auth-entry .myclass-auth-google,
+  .myclass-auth-entry .myclass-auth-toggle,
+  .myclass-auth-entry .myclass-auth-submit { min-height: 43px; }
+  .myclass-auth-terms { margin-top: 12px; font-size: 8px; }
+  .myclass-auth-entry .myclass-auth-form { gap: 8px; }
+  .myclass-auth-entry .myclass-auth-form input { min-height: 38px; }
+}
+@media(max-height:700px) and (min-width:721px) {
+  .landing-auth-only > main { padding-block: 10px; }
+  .landing-auth-only .myclass-auth-entry { min-height: 0; }
+  .myclass-auth-brand, .myclass-auth-content { padding-block: 24px; }
+  .myclass-auth-logo { width: 68px; height: 68px; margin-bottom: 18px; }
+  .myclass-auth-points { gap: 8px; margin-top: 20px; }
+  .myclass-auth-terms { margin-top: 10px; }
+}
