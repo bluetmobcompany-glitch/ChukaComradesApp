@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Heart, ImagePlus, MessageCircle, Search, Send, X, Users, UserCircle2, Compass } from 'lucide-react'
 import './ChukaVibe.css'
+import ChukaDatesPage from './ChukaDatesPage.jsx'
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/
 
@@ -339,7 +340,7 @@ function ChukaVibePage({ user, profile, supabase }) {
             </div>
           </>}
         </section>}
-        {tab === 'communities' && <section className="vibe-inbox-empty"><span className="vibe-empty-icon"><Users size={28}/></span><h1>Community</h1><p>Community group conversations will be available here.</p></section>}
+        {tab === 'communities' && <ChukaDatesPage user={user} supabase={supabase} />}
         {tab === 'profile' && <div className="vibe-profile-head"><span className="vibe-avatar">{(ownName || 'C').charAt(0).toUpperCase()}</span><div><span className="vibe-kicker">YOUR CHUKA VIBE ID</span><h1>@{username || 'username'}</h1><p>{ownName} · {posts.filter(p => p.author_id === user?.uid).length} messages</p><button type="button" className="vibe-community-edit" onClick={() => {setUsernameInput(username);setUsernameOpen(true)}}>Change username</button></div></div>}
         {notice && <p className="vibe-notice" role="status">{notice}</p>}
         {tab === 'vibe' && <form className="vibe-chat-composer" onSubmit={publishPost}><button type="button" className="vibe-attach-button" onClick={() => document.getElementById('vibe-chat-file')?.click()} aria-label="Attach photo or video"><ImagePlus size={20}/></button><input ref={composerRef} value={caption} onChange={e => setCaption(e.target.value)} placeholder={replyTo ? `Replying to @${replyTo.author_name}…` : "What's on your mind?"} aria-label="What's on your mind?"/><input id="vibe-chat-file" className="vibe-hidden-file" type="file" accept="image/*,video/*" onChange={e => setFile(e.target.files?.[0] || null)}/>{file && <span className="vibe-file-chip">{file.name}<button type="button" onClick={() => setFile(null)} aria-label="Remove attachment"><X size={13}/></button></span>}<button className="vibe-send-button" type="submit" disabled={posting || (!caption.trim() && !file)} aria-label="Send message">{posting ? '…' : <Send size={18}/>}</button></form>}
