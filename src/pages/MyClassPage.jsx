@@ -4,7 +4,7 @@ import ClassAssignments from './ClassAssignments'
 import ClassNotifications from './ClassNotifications'
 import AcademicLibrary from './AcademicLibrary'
 import WholeSchoolLibrary from './WholeSchoolLibrary'
-import { ArrowDownToLine, BookOpen, CalendarDays, ChevronRight, Clock3, FileText, GraduationCap, LibraryBig, Megaphone, Plus, UploadCloud, Pencil, Trash2 } from 'lucide-react'
+import { ArrowDownToLine, BookOpen, CalendarDays, ChevronRight, Clock3, FileText, GraduationCap, LibraryBig, Megaphone, Plus, UploadCloud, Pencil, Trash2, UsersRound } from 'lucide-react'
 
 const RESOURCE_CATEGORIES = ['Notes', 'Past papers', 'CATs', 'Practicals']
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
