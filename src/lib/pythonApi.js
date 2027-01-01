@@ -102,7 +102,7 @@ export const pythonApi = {
       return request('/api/v1/repository/search' + (suffix ? '?' + suffix : ''), {
         ...options,
         cache: 'no-store',
-        headers: { 'Cache-Control': 'no-cache', ...(options.headers || {}) },
+        headers: { ...(options.headers || {}) },
       })
     },
   },
