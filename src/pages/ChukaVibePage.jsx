@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Heart, ImagePlus, MessageCircle, Search, Send, X, Users, UserCircle2, Compass } from 'lucide-react'
 import './ChukaVibe.css'
 
-const KENYAN_COMMUNITIES = ['Abasuba','Aembu (Embu)','Aembu-Mbeere','Aweer (Boni)','Bajuni','Banyarwanda','Borana','Burji','Daasanach (Dasenach)','Dahalo','Duruma','Gabra','Gikuyu (Kikuyu)','Gosha','Ilchamus (Njemps)','Kalenjin','Kamba (Akamba)','Kauma','Kipsigis','Kisii (Abagusii)','Kuria','Luo','Maasai','Makonde','Maragoli','Meru','Mijikenda','Mbeere','Nandi','Nubi','Ogiek','Orma','Pokomo','Pokot','Pemba','Rendille','Sakuye','Samburu','Sengwer','Shona','Somali','Suba','Swahili','Taita','Taveta','Teso (Iteso)','Tharaka','Turkana','Waata','Walwana (Wamakotee)','Yaaku (Mukogodo)','Kenyan Arab','Kenyan Asian','Kenyan European','Other / not listed']
-const COMMUNITY_SUBGROUPS = ['Abakayo','Abanyala','Abanyole','Abatsotso','Bukusu','Idakho','Isukha','Kabras','Kisa','Marachi','Marama','Samia','Tachoni','Tiriki','Wanga','Chonyi','Digo','Giriama','Jibana','Kambe','Kauma','Rabai','Ribe','Arror','Bong’omek','Cherangany','Endo','Keiyo','Marakwet','Nandi','Sabaot','Terik','Tugen','Endorois','Other / self-describe']
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/
 
 function ChukaVibePage({ user, profile, supabase }) {
@@ -22,12 +20,6 @@ function ChukaVibePage({ user, profile, supabase }) {
   const [usernameOpen, setUsernameOpen] = useState(false)
   const [usernameSaving, setUsernameSaving] = useState(false)
   const [usernameError, setUsernameError] = useState('')
-  const [communitySetupOpen, setCommunitySetupOpen] = useState(false)
-  const [communitySaving, setCommunitySaving] = useState(false)
-  const [communityName, setCommunityName] = useState('')
-  const [subcommunityName, setSubcommunityName] = useState('')
-  const [customCommunity, setCustomCommunity] = useState('')
-  const [communityError, setCommunityError] = useState('')
   const [replyTo, setReplyTo] = useState(null)
   const [replyStyle, setReplyStyle] = useState('facebook')
   const [expandedComments, setExpandedComments] = useState(() => new Set())
@@ -65,16 +57,6 @@ function ChukaVibePage({ user, profile, supabase }) {
       } else {
         setUsernameOpen(true)
       }
-      const { data: community, error: communityLoadError } = await supabase.from('chuka_vibe_profiles').select('community_name, subcommunity_name').eq('user_id', user.uid).maybeSingle()
-      if (!active) return
-      if (communityLoadError) {
-        setCommunityError('Community setup is temporarily unavailable.')
-      } else if (community?.community_name) {
-        setCommunityName(community.community_name)
-        setSubcommunityName(community.subcommunity_name || '')
-      } else {
-        setCommunitySetupOpen(true)
-      }
     }
     loadIdentity()
     return () => { active = false }
@@ -94,19 +76,6 @@ function ChukaVibePage({ user, profile, supabase }) {
     if (saveError) setUsernameError(saveError.code === '23505' ? 'That username is already taken. Try another one.' : 'We could not save your username. Please try again.')
     else { setUsername(value); setUsernameOpen(false); setNotice('Your Chuka Vibe username is ready.') }
     setUsernameSaving(false)
-  }
-
-  async function saveCommunityProfile(event) {
-    event.preventDefault()
-    if (!user?.uid || !supabase) return
-    const selected = communityName === 'Other / not listed' ? customCommunity.trim() : communityName.trim()
-    if (!selected) { setCommunityError('Choose your community or enter its name.'); return }
-    setCommunitySaving(true)
-    setCommunityError('')
-    const { error: saveError } = await supabase.from('chuka_vibe_profiles').upsert({ user_id: user.uid, community_name: selected, subcommunity_name: subcommunityName.trim() || null, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
-    if (saveError) setCommunityError('We could not save your community. Please try again.')
-    else setCommunitySetupOpen(false)
-    setCommunitySaving(false)
   }
 
   const loadPosts = useCallback(async () => {
@@ -341,13 +310,6 @@ function ChukaVibePage({ user, profile, supabase }) {
       <label htmlFor="vibe-username">Username</label><div className="vibe-username-input"><span>@</span><input id="vibe-username" value={usernameInput} onChange={e => setUsernameInput(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} placeholder="yourname" minLength={3} maxLength={20} autoComplete="off"/></div><small className="vibe-community-privacy">3–20 characters · letters, numbers and underscores. Must be unique. You can change it later if the new name is available.</small>
       {usernameError && <p className="vibe-error" role="alert">{usernameError}</p>}<button className="vibe-publish" type="submit" disabled={usernameSaving}>{usernameSaving ? 'Saving…' : 'Save username and continue'}</button>
     </form></div>}
-    {user?.uid && communitySetupOpen && <div className="vibe-community-overlay" role="dialog" aria-modal="true" aria-labelledby="vibe-community-title"><form className="vibe-community-card" onSubmit={saveCommunityProfile}>
-      <div className="vibe-community-brand"><img src={import.meta.env.BASE_URL + 'chukavibe.jpeg'} alt=""/></div><span className="vibe-kicker">CULTURAL COMMUNITIES</span><h1 id="vibe-community-title">Find your community</h1><p>Your community selection helps us organise cultural community spaces. It stays private on your public profile.</p>
-      <label htmlFor="vibe-community-select">Your community</label><input id="vibe-community-select" list="vibe-community-options" value={communityName} onChange={e => setCommunityName(e.target.value)} placeholder="Search or choose a community"/><datalist id="vibe-community-options">{KENYAN_COMMUNITIES.map(name => <option key={name} value={name}/>)}</datalist>
-      {communityName === 'Other / not listed' && <><label htmlFor="vibe-community-custom">Community name</label><input id="vibe-community-custom" value={customCommunity} onChange={e => setCustomCommunity(e.target.value)} placeholder="Enter your community" maxLength={80}/></>}
-      <label htmlFor="vibe-community-subgroup">Sub-community (optional)</label><input id="vibe-community-subgroup" list="vibe-community-subgroups" value={subcommunityName} onChange={e => setSubcommunityName(e.target.value)} placeholder="Choose or enter a sub-community" maxLength={80}/><datalist id="vibe-community-subgroups">{COMMUNITY_SUBGROUPS.map(name => <option key={name} value={name}/>)}</datalist>
-      <small className="vibe-community-privacy">Your cultural identity is private and will not appear on public messages.</small>{communityError && <p className="vibe-error" role="alert">{communityError}</p>}<button className="vibe-publish" type="submit" disabled={communitySaving}>{communitySaving ? 'Saving…' : 'Save and continue'}</button><button className="vibe-community-skip" type="button" onClick={() => setCommunitySetupOpen(false)}>Skip for now</button>
-    </form></div>}
     <header className="vibe-header"><a className="vibe-wordmark" href="#/chat"><span className="vibe-mark"><MessageCircle size={17}/></span><span>CHUKA <b>VIBE</b></span></a><span className="vibe-campus-tag">YOUR CAMPUS. YOUR PEOPLE.</span><button className="vibe-header-profile" type="button" onClick={() => setTab(tab === "profile" ? "vibe" : "profile")} aria-label="Open my profile"><UserCircle2 size={23}/></button></header>
     <nav className="vibe-mobile-nav" aria-label="Chuka Vibe navigation">{navItems.map(({id,label,Icon}) => <button key={id} type="button" className={tab === id ? 'active' : ''} onClick={() => setTab(id)}><Icon size={19}/><span>{label}</span></button>)}</nav>
     <div className="vibe-content">
@@ -377,8 +339,8 @@ function ChukaVibePage({ user, profile, supabase }) {
             </div>
           </>}
         </section>}
-        {tab === 'communities' && <section className="vibe-inbox-empty"><span className="vibe-empty-icon"><Users size={28}/></span><span className="vibe-kicker">YOUR CULTURAL SPACES</span><h1>Communities</h1><p>Community group conversations will be separate from the public chat. Your community preference is private and will be used to organise membership.</p><button className="vibe-community-edit" onClick={() => setCommunitySetupOpen(true)}>Edit community preference</button></section>}
-        {tab === 'profile' && <div className="vibe-profile-head"><span className="vibe-avatar">{(ownName || 'C').charAt(0).toUpperCase()}</span><div><span className="vibe-kicker">YOUR CHUKA VIBE ID</span><h1>@{username || 'username'}</h1><p>{ownName} · {posts.filter(p => p.author_id === user?.uid).length} messages</p><button type="button" className="vibe-community-edit" onClick={() => {setUsernameInput(username);setUsernameOpen(true)}}>Change username</button><button type="button" className="vibe-community-edit" onClick={() => setCommunitySetupOpen(true)}>Edit community preference</button></div></div>}
+        {tab === 'communities' && <section className="vibe-inbox-empty"><span className="vibe-empty-icon"><Users size={28}/></span><h1>Community</h1><p>Community group conversations will be available here.</p></section>}
+        {tab === 'profile' && <div className="vibe-profile-head"><span className="vibe-avatar">{(ownName || 'C').charAt(0).toUpperCase()}</span><div><span className="vibe-kicker">YOUR CHUKA VIBE ID</span><h1>@{username || 'username'}</h1><p>{ownName} · {posts.filter(p => p.author_id === user?.uid).length} messages</p><button type="button" className="vibe-community-edit" onClick={() => {setUsernameInput(username);setUsernameOpen(true)}}>Change username</button></div></div>}
         {notice && <p className="vibe-notice" role="status">{notice}</p>}
         {tab === 'vibe' && <form className="vibe-chat-composer" onSubmit={publishPost}><button type="button" className="vibe-attach-button" onClick={() => document.getElementById('vibe-chat-file')?.click()} aria-label="Attach photo or video"><ImagePlus size={20}/></button><input ref={composerRef} value={caption} onChange={e => setCaption(e.target.value)} placeholder={replyTo ? `Replying to @${replyTo.author_name}…` : "What's on your mind?"} aria-label="What's on your mind?"/><input id="vibe-chat-file" className="vibe-hidden-file" type="file" accept="image/*,video/*" onChange={e => setFile(e.target.files?.[0] || null)}/>{file && <span className="vibe-file-chip">{file.name}<button type="button" onClick={() => setFile(null)} aria-label="Remove attachment"><X size={13}/></button></span>}<button className="vibe-send-button" type="submit" disabled={posting || (!caption.trim() && !file)} aria-label="Send message">{posting ? '…' : <Send size={18}/>}</button></form>}
         {(tab === 'vibe' || tab === 'profile') && <div className="vibe-chat-list">
