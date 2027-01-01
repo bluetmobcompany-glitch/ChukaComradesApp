@@ -24,7 +24,7 @@ function formatTime(value) {
   return new Date(`1970-01-01T${value}`).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 
-function MyClassPage({ user, profile, profileLoading = false, profileError = '', supabase, view = 'home', authMode, setAuthMode, authOpen, setAuthOpen, email, setEmail, password, setPassword, confirmPassword, setConfirmPassword, showPassword, setShowPassword, showConfirmPassword, setShowConfirmPassword, busy, authNotice, authError, handleAuth, handleGoogle, handleForgotPassword }) {
+function MyClassPage({ user, profile, profileLoading = false, profileError = '', supabase, view = 'home', accountRole = 'Student', setAccountRole, authMode, setAuthMode, authOpen, setAuthOpen, email, setEmail, password, setPassword, confirmPassword, setConfirmPassword, showPassword, setShowPassword, showConfirmPassword, setShowConfirmPassword, busy, authNotice, authError, handleAuth, handleGoogle, handleForgotPassword }) {
   const [data, setData] = useState(EMPTY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -41,7 +41,12 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
   const scope = useMemo(() => profile ? classScope(profile) : null, [profile])
 
   const loadClass = useCallback(async () => {
-    if (!user || !profile || !supabase) { setLoading(false); return }
+    if (!user || !profile) { setLoading(false); return }
+    if (!supabase) {
+      setError('Your class profile is saved, but the academic database is not connected. Please contact support.')
+      setLoading(false)
+      return
+    }
     setLoading(true)
     setError('')
     const base = (table) => supabase.from(table).select('*')
@@ -70,7 +75,16 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     } finally { setLoading(false) }
   }, [user, profile, supabase, scope])
 
-  useEffect(() => { loadClass() }, [loadClass])
+  useEffect(() => {
+    let active = true
+    loadClass().catch(error => {
+      if (active) {
+        setError(error?.message || 'We could not load your class. Please refresh and try again.')
+        setLoading(false)
+      }
+    })
+    return () => { active = false }
+  }, [loadClass])
 
   const filteredResources = useMemo(() => data.resources.filter(resource =>
     (selectedUnit === 'all' || resource.unit_id === selectedUnit) &&
@@ -165,6 +179,20 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
         </div>
       </div>
       <div className="myclass-auth-content">
+        <div className="myclass-account-type">
+          <label htmlFor="myclass-account-role">ACCOUNT TYPE</label>
+          <select id="myclass-account-role" value={accountRole} onChange={event => {
+            const role = event.target.value
+            setAccountRole?.(role)
+            if (role === 'Landlord') window.location.hash = '#/landlord'
+            if (role === 'Accommodation officer') window.location.hash = '#/accommodation-manager/login'
+          }}>
+            <option value="Student">Student</option>
+            <option value="Landlord">Landlord</option>
+            <option value="Lecturer">Lecturer</option>
+            <option value="Accommodation officer">Accommodation officer</option>
+          </select>
+        </div>
         <span className="myclass-auth-welcome">WELCOME TO CHUKA COMRADES</span>
         <h2>{authOpen ? (authMode === 'signup' ? 'Create your account' : 'Welcome back') : 'Get started'}</h2>
         <p className="myclass-auth-description">{authOpen ? (authMode === 'signup' ? 'Create your free account to join the community.' : 'Sign in to continue to your student space.') : 'Join the Chuka community or sign in to your account.'}</p>
