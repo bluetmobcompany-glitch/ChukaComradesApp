@@ -59,6 +59,7 @@ function App() {
   const [profile, setProfile] = useState(null)
   const [student, setStudent] = useState(emptyStudent)
   const [profileLoading, setProfileLoading] = useState(false)
+  const [profileRetry, setProfileRetry] = useState(0)
   const [profileSaving, setProfileSaving] = useState(false)
   const [profileError, setProfileError] = useState('')
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
@@ -219,7 +220,7 @@ function App() {
       })
       .finally(() => { if (active) setProfileLoading(false) })
     return () => { active = false }
-  }, [user])
+  }, [user, profileRetry])
 
   const courses = useMemo(() => (CHUKA_PROGRAMMES[student.faculty] ?? []).flatMap(group =>
     group.courses.map(course => ({ course, level:group.label }))
@@ -505,7 +506,7 @@ function App() {
           </div>}
       </header>
       <main>
-        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library' || legalRoute === '#/my-class/whole-library') ? <MyClassPage user={user} profile={profile} profileLoading={profileLoading} profileError={profileError} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : legalRoute === '#/my-class/whole-library' ? 'whole-library' : 'home'} accountRole={accountRole} setAccountRole={setAccountRole} authMode={authMode} setAuthMode={setAuthMode} authOpen={authOpen} setAuthOpen={setAuthOpen} email={email} setEmail={setEmail} password={password} setPassword={setPassword} confirmPassword={confirmPassword} setConfirmPassword={setConfirmPassword} showPassword={showPassword} setShowPassword={setShowPassword} showConfirmPassword={showConfirmPassword} setShowConfirmPassword={setShowConfirmPassword} busy={busy} authNotice={authNotice} authError={authError} handleAuth={handleAuth} handleGoogle={handleGoogle} handleForgotPassword={handleForgotPassword} /> : legalRoute === '#/chat' ? <ChukaVibePage user={user} profile={profile} supabase={supabase} /> : <>
+        {(legalRoute === '#/my-class' || legalRoute === '#/my-class/library' || legalRoute === '#/my-class/whole-library') ? <MyClassPage user={user} profile={profile} profileLoading={profileLoading} profileError={profileError} onRetryProfile={() => setProfileRetry(value => value + 1)} supabase={supabase} view={legalRoute === '#/my-class/library' ? 'library' : legalRoute === '#/my-class/whole-library' ? 'whole-library' : 'home'} accountRole={accountRole} setAccountRole={setAccountRole} authMode={authMode} setAuthMode={setAuthMode} authOpen={authOpen} setAuthOpen={setAuthOpen} email={email} setEmail={setEmail} password={password} setPassword={setPassword} confirmPassword={confirmPassword} setConfirmPassword={setConfirmPassword} showPassword={showPassword} setShowPassword={setShowPassword} showConfirmPassword={showConfirmPassword} setShowConfirmPassword={setShowConfirmPassword} busy={busy} authNotice={authNotice} authError={authError} handleAuth={handleAuth} handleGoogle={handleGoogle} handleForgotPassword={handleForgotPassword} /> : legalRoute === '#/chat' ? <ChukaVibePage user={user} profile={profile} supabase={supabase} /> : <>
         {!user && <section id="community" className="landing-chat-logo" aria-label="Chuka community apps">
           <div className="chuka-city-brand">
             <a href="#/chuka-city" aria-label="Open Chuka City game"><img src={CITY_IMAGE} alt="Chuka City"/></a>
