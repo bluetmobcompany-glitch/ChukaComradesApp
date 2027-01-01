@@ -323,7 +323,14 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
         <button className="myclass-primary-btn" type="submit" disabled={repositoryLoading}><Search size={16}/>{repositoryLoading && !repositoryItems.length ? 'Searching…' : 'Search repository'}</button>
       </form>
       <p className="academic-library-repository-note">Results are fetched live from Chuka University. Chuka Comrades does not save search results, cache repository records, or copy/download PDFs.</p>
-      {repositoryError && <p className="academic-library-discovery-error" role="alert">{repositoryError}</p>}
+      {repositoryError && <div className="academic-library-repository-error" role="alert">
+        <span className="academic-library-repository-error-icon"><BookOpen size={20}/></span>
+        <div className="academic-library-repository-error-copy">
+          <strong>We couldn’t reach the university repository</strong>
+          <p>{repositoryError.includes('temporarily unavailable') ? 'Chuka University’s repository is not responding at the moment. Your search has not been saved. Please try again in a little while.' : repositoryError}</p>
+          <button type="button" onClick={() => searchRepository()} disabled={repositoryLoading}>{repositoryLoading ? 'Trying again…' : 'Try again'}</button>
+        </div>
+      </div>}
       {repositoryItems.length > 0 && <>
         <div className="academic-library-repository-count" aria-live="polite"><strong>{repositoryTotal.toLocaleString()} records found</strong><small>Showing {repositoryItems.length} · Page {repositoryPage} of {repositoryTotalPages || 1}</small></div>
         <div className="academic-library-discovery-results">
