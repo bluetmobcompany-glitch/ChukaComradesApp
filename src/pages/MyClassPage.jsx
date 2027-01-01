@@ -151,7 +151,48 @@ function MyClassPage({ user, profile, profileLoading = false, profileError = '',
     } finally { setUploading(false) }
   }
 
-  if (!user) return <section className="myclass-shell"><div className="myclass-empty myclass-auth-entry"><GraduationCap size={34}/><span className="myclass-eyebrow">YOUR CHUKA CAMPUS SPACE</span><h2>Welcome to Chuka Comrades</h2><p>Sign in or create your free student account to access your class, campus services and community.</p><button className="myclass-auth-google" type="button" onClick={handleGoogle} disabled={busy}><svg className="myclass-google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.43 37.95 46.98 31.84 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 43.62 14.62 48 24 48Z"/></svg> Continue with Google</button>{authError && <p className="myclass-auth-error" role="alert">{authError}</p>}<button className="myclass-auth-toggle" type="button" onClick={()=>{setAuthOpen(!authOpen);setAuthMode('signup')}}>Create a free account</button><button className="myclass-auth-text" type="button" onClick={()=>{setAuthOpen(true);setAuthMode('signin')}}>Already have an account? Sign in</button>{authOpen && <form className="myclass-auth-form" onSubmit={handleAuth}><label>Email address<input type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} required/></label><label>Password<span><input type={showPassword?'text':'password'} autoComplete={authMode==='signup'?'new-password':'current-password'} minLength={8} value={password} onChange={event=>setPassword(event.target.value)} required/><button type="button" onClick={()=>setShowPassword(value=>!value)}>{showPassword?'Hide':'Show'}</button></span></label>{authMode==='signup' && <label>Confirm password<span><input type={showConfirmPassword?'text':'password'} autoComplete="new-password" minLength={8} value={confirmPassword} onChange={event=>setConfirmPassword(event.target.value)} required/><button type="button" onClick={()=>setShowConfirmPassword(value=>!value)}>{showConfirmPassword?'Hide':'Show'}</button></span></label>}{authMode==='signin' && <button className="myclass-auth-text" type="button" onClick={handleForgotPassword}>Forgot password?</button>}<button className="myclass-auth-submit" type="submit" disabled={busy}>{busy?'Please wait…':authMode==='signup'?'Create free account':'Sign in'}</button>{authError && <p role="alert">{authError}</p>}{authNotice && <p role="status">{authNotice}</p>}<p>{authMode==='signup'?'Already registered?':'New to Chuka Comrades?'} <button type="button" onClick={()=>setAuthMode(authMode==='signup'?'signin':'signup')}>{authMode==='signup'?'Sign in':'Create account'}</button></p></form>}</div></section>
+  if (!user) return <section className="myclass-shell myclass-auth-shell">
+    <div className="myclass-auth-entry">
+      <div className="myclass-auth-brand">
+        <span className="myclass-auth-logo"><img src={`${import.meta.env.BASE_URL}chukalogo.png`} alt="Chuka University crest" /></span>
+        <span className="myclass-eyebrow">YOUR CAMPUS · YOUR COMMUNITY</span>
+        <h1>Chuka Comrades</h1>
+        <p>One home for your class, campus marketplace, accommodation, events and student community.</p>
+        <div className="myclass-auth-points">
+          <span><BookOpen size={15}/> Learn and share academic resources</span>
+          <span><GraduationCap size={15}/> Stay connected with your class</span>
+          <span><UsersRound size={15}/> Discover opportunities around Chuka</span>
+        </div>
+      </div>
+      <div className="myclass-auth-content">
+        <span className="myclass-auth-welcome">WELCOME TO CHUKA COMRADES</span>
+        <h2>{authOpen ? (authMode === 'signup' ? 'Create your account' : 'Welcome back') : 'Get started'}</h2>
+        <p className="myclass-auth-description">{authOpen ? (authMode === 'signup' ? 'Create your free account to join the community.' : 'Sign in to continue to your student space.') : 'Join the Chuka community or sign in to your account.'}</p>
+        <button className="myclass-auth-google" type="button" onClick={handleGoogle} disabled={busy}>
+          <svg className="myclass-google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.43 37.95 46.98 31.84 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 43.62 14.62 48 24 48Z"/></svg>
+          Continue with Google
+        </button>
+        <div className="myclass-auth-divider"><span>or continue with email</span></div>
+        {!authOpen ? <div className="myclass-auth-actions">
+          <button className="myclass-auth-toggle" type="button" onClick={()=>{setAuthOpen(true);setAuthMode('signup')}}>Create account</button>
+          <button className="myclass-auth-text myclass-auth-login" type="button" onClick={()=>{setAuthOpen(true);setAuthMode('signin')}}>Sign in</button>
+        </div> : <form className="myclass-auth-form" onSubmit={handleAuth}>
+          <label>Email address<input type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={event=>setEmail(event.target.value)} required/></label>
+          <label>Password<span><input type={showPassword?'text':'password'} autoComplete={authMode==='signup'?'new-password':'current-password'} minLength={8} value={password} onChange={event=>setPassword(event.target.value)} required/><button type="button" onClick={()=>setShowPassword(value=>!value)}>{showPassword?'Hide':'Show'}</button></span></label>
+          {authMode==='signup' && <label>Confirm password<span><input type={showConfirmPassword?'text':'password'} autoComplete="new-password" minLength={8} value={confirmPassword} onChange={event=>setConfirmPassword(event.target.value)} required/><button type="button" onClick={()=>setShowConfirmPassword(value=>!value)}>{showConfirmPassword?'Hide':'Show'}</button></span></label>}
+          {authMode==='signin' && <button className="myclass-auth-text myclass-auth-forgot" type="button" onClick={handleForgotPassword} disabled={busy}>Forgot password?</button>}
+          <button className="myclass-auth-submit" type="submit" disabled={busy}>{busy?'Please wait…':authMode==='signup'?'Create free account':'Sign in'}</button>
+          {authError && <p className="myclass-auth-error" role="alert">{authError}</p>}
+          {authNotice && <p className="myclass-auth-notice" role="status">{authNotice}</p>}
+          <p className="myclass-auth-switch">{authMode==='signup'?'Already have an account?':'New to Chuka Comrades?'} <button type="button" onClick={()=>{setAuthMode(authMode==='signup'?'signin':'signup')}}>{authMode==='signup'?'Sign in':'Create account'}</button></p>
+          <button className="myclass-auth-back" type="button" onClick={()=>setAuthOpen(false)}>Back</button>
+        </form>}
+        {!authOpen && authError && <p className="myclass-auth-error" role="alert">{authError}</p>}
+        {!authOpen && authNotice && <p className="myclass-auth-notice" role="status">{authNotice}</p>}
+        <p className="myclass-auth-terms">By continuing, you agree to use Chuka Comrades respectfully and responsibly.</p>
+      </div>
+    </div>
+  </section>
   if (profileLoading) return <section className="myclass-shell"><div className="myclass-loading">Loading your student profile…</div></section>
   if (!profile) return <section className="myclass-shell"><div className="myclass-empty"><GraduationCap size={34}/><h2>{profileError ? 'We could not load your profile' : 'Complete your student profile'}</h2><p>{profileError || 'We need your faculty, course, year and semester to connect you to the correct class.'}</p><a href="#/my-class">{profileError ? 'Return to account' : 'Complete student setup'}</a></div></section>
 
