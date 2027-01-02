@@ -378,11 +378,11 @@ def generate_unit_study_pack(
 
     # Any signed-in student enrolled in this course may trigger generation for its shared unit catalogue.
     member_response = _supabase_rest(
-        "student_profiles",
+        "profiles",
         params={
             "id": f"eq.{student_id}",
-            "faculty": f"eq.{unit['faculty']}",
-            "course": f"eq.{unit['course']}",
+            "class_faculty": f"eq.{unit['faculty']}",
+            "class_course": f"eq.{unit['course']}",
             "select": "id",
         },
     )
