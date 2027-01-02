@@ -93,10 +93,12 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
   // Generate queued packs automatically, one unit at a time, as the course library opens.
   useEffect(() => {
     if (!user || !catalogueUnits.length || studyGenerationActive) return
-    const nextPack = studyPacks.find(pack =>
-      (pack.status === 'queued' || pack.status === 'failed') &&
-      !generationAttempted.current.has(pack.unit_id)
-    )
+    const nextPack = studyPacks.find(pack => {
+      const staleGeneration = pack.status === 'generating' && pack.last_attempt_at &&
+        Date.now() - new Date(pack.last_attempt_at).getTime() > 240000
+      return (pack.status === 'queued' || pack.status === 'failed' || staleGeneration) &&
+        !generationAttempted.current.has(pack.unit_id)
+    })
     if (!nextPack) return
     generationAttempted.current.add(nextPack.unit_id)
     setStudyGenerationActive(nextPack.unit_id)
