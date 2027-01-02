@@ -24,7 +24,7 @@ The API is available at `http://localhost:8000`:
 
 ## Discovery
 
-- `POST /api/v1/discovery/web-search` — public-web discovery through DDGS; results are unverified.
+- `POST /api/v1/discovery/web-search` — public-web discovery through DDGS; results are unverified.\n- `POST /api/v1/discovery/google-search` — Google Programmable Search when `GOOGLE_CSE_API_KEY` and `GOOGLE_CSE_CX` are configured; otherwise a clearly labelled general web-search fallback.\n- `POST /api/v1/study/ask` — authenticated Gemini-powered study explanations, worked solutions, practice questions, quizzes and revision summaries. Requires a valid Firebase ID token.
 - `POST /api/v1/discovery/chuka-library/pages` — public Chuka Library WordPress pages.
 - `POST /api/v1/discovery/chuka-repository/papers` — DSpace past-paper metadata.
 - `POST /api/v1/discovery/chuka-repository/research` — DSpace research/thesis metadata.
@@ -36,7 +36,7 @@ Discovery endpoints only retrieve metadata. They do not download repository bits
 
 `POST /api/v1/library/ingest-discovery` accepts a provider (`chuka_library_wordpress`, `chuka_university_dspace`, or `ddgs_public_web`), a search query, and up to 50 result objects. It requires the `X-Library-Ingestion-Key` header.
 
-Configure these variables in the **Python API Vercel project**, for Preview and Production as appropriate:
+Configure these variables in the **Python API Vercel project**, for Preview and Production as appropriate:\n\n- `GEMINI_API_KEY` — Gemini API key for the AI Study Assistant (server-side secret only).\n- `GEMINI_MODEL` — optional model override; defaults to `gemini-2.5-flash`.\n- `GOOGLE_CSE_API_KEY` and `GOOGLE_CSE_CX` — optional Google Programmable Search credentials. Without these, the Google Search tab uses the general web-search fallback and labels it accordingly.
 
 - `SUPABASE_URL` — project URL.
 - `SUPABASE_SERVICE_ROLE_KEY` — Supabase service-role key. Secret; backend only.
