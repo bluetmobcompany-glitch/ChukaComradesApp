@@ -201,6 +201,62 @@ export default {
       return json({ success: true, requires_payment: true, reference, fee_kes: 20, free_requests_remaining: 0, authorization_url: paystackResult.data.authorization_url });
     }
 
+    if (body?.action === "initialize_order") {
+      const orderId = typeof body.order_id === "string" ? body.order_id : "";
+      const { data: order, error: orderError } = await admin.from("soko_orders").select("id,customer_id,owner_id,total_kes,payment_method,payment_status,item_title").eq("id", orderId).eq("customer_id", userId).maybeSingle();
+      if (orderError || !order) return json({ error: "Order not found for this account" }, 404);
+      if (order.payment_method !== "paystack" || order.payment_status !== "pending") return json({ error: "This order is not awaiting Paystack payment" }, 409);
+      const amount = Math.round(Number(order.total_kes) * 100);
+      if (!Number.isSafeInteger(amount) || amount < 100) return json({ error: "The business must confirm a payable order amount before checkout. Use direct payment for price-on-request orders." }, 400);
+      const { data: profile } = await admin.from("profiles").select("email").eq("id", userId).maybeSingle();
+      const email = profile?.email || userClaims.email;
+      if (!email) return json({ error: "Your account needs an email address for Paystack checkout" }, 400);
+      const reference = `soko-order-${crypto.randomUUID().replaceAll("-", "")}`;
+      const { error: paymentInsertError } = await admin.from("soko_order_payments").insert({ order_id: order.id, customer_id: userId, owner_id: order.owner_id, reference, amount_subunits: amount, currency: "KES", status: "pending" });
+      if (paymentInsertError) return json({ error: "Could not create order payment. Please retry." }, 500);
+      const origin = req.headers.get("origin") || "https://bluetmobcompany-glitch.github.io";
+      let callbackUrl: string;
+      try {
+        const parsed = new URL(origin);
+        const allowed = parsed.hostname === "bluetmobcompany-glitch.github.io" || parsed.hostname.endsWith(".vercel.app") || parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+        if (!allowed) throw new Error("Untrusted app origin");
+        const basePath = parsed.hostname === "bluetmobcompany-glitch.github.io" ? "/ChukaComradesApp/" : "/";
+        callbackUrl = `${parsed.origin}${basePath}?soko_order_payment=1&reference=${encodeURIComponent(reference)}#/soko`;
+      } catch {
+        await admin.from("soko_order_payments").update({ status: "failed" }).eq("reference", reference);
+        return json({ error: "Unable to create a trusted checkout return URL" }, 400);
+      }
+      const checkout = await fetch("https://api.paystack.co/transaction/initialize", {
+        method: "POST", headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ email, amount, currency: "KES", reference, callback_url: callbackUrl, metadata: { purpose: "soko_customer_order", order_id: order.id, user_id: userId } }),
+      });
+      const result = await checkout.json().catch(() => null);
+      if (!checkout.ok || !result?.status || !result?.data?.authorization_url) {
+        await admin.from("soko_order_payments").update({ status: "failed" }).eq("reference", reference);
+        return json({ error: result?.message || "Paystack could not start checkout" }, 502);
+      }
+      await admin.from("soko_order_payments").update({ authorization_url: result.data.authorization_url, access_code: result.data.access_code || null }).eq("reference", reference);
+      return json({ success: true, reference, authorization_url: result.data.authorization_url });
+    }
+
+    if (body?.action === "verify_order") {
+      const reference = typeof body.reference === "string" ? body.reference.trim() : "";
+      if (!/^soko-order-[A-Za-z0-9-]{12,80}$/.test(reference)) return json({ error: "Invalid order payment reference" }, 400);
+      const { data: payment, error: paymentError } = await admin.from("soko_order_payments").select("reference,amount_subunits,currency,status").eq("reference", reference).eq("customer_id", userId).maybeSingle();
+      if (paymentError || !payment) return json({ error: "Order payment not found for this account" }, 404);
+      if (payment.status === "paid") return json({ success: true, already_completed: true });
+      if (payment.status !== "pending") return json({ error: "This order payment is no longer pending" }, 409);
+      try {
+        const transaction = await verifyPaystack(reference, secret);
+        if (transaction.status !== "success" || transaction.reference !== reference || transaction.currency !== payment.currency || Number(transaction.amount) !== Number(payment.amount_subunits)) throw new Error("Paystack payment details do not match the order");
+        const { data: completion, error: completionError } = await admin.rpc("complete_soko_order_payment", { p_reference: reference });
+        if (completionError) throw new Error("Payment was verified but order update needs a retry");
+        return json({ success: true, ...completion });
+      } catch (error) {
+        return json({ success: false, error: error instanceof Error ? error.message : "Payment is not confirmed yet" }, 402);
+      }
+    }
+
     if (body?.action === "initialize_listing") return json({ error: "Product listings are free to publish. Submit the listing directly from Chuka Soko." }, 410);
     if (body?.action !== "initialize_listing") return json({ error: "Unsupported payment action" }, 400);
 
