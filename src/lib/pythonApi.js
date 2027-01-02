@@ -111,7 +111,8 @@ export const pythonApi = {
     generateUnit: (payload, token, options = {}) => request('/api/v1/study/generate-unit', { ...options, method: 'POST', headers: { ...(options.headers || {}), Authorization: `Bearer ${token}` }, body: payload, timeoutMs: 58000 }),
   },
   discovery: {
-    googleSearch: (query, maxResults = 8, options = {}) => request('/api/v1/discovery/google-search', { ...options, method: 'POST', body: { query, max_results: maxResults } }),\n    webSearch: (query, maxResults = 8, options = {}) => request('/api/v1/discovery/web-search', {
+    googleSearch: (query, maxResults = 8, options = {}) => request('/api/v1/discovery/google-search', { ...options, method: 'POST', body: { query, max_results: maxResults } }),
+    webSearch: (query, maxResults = 8, options = {}) => request('/api/v1/discovery/web-search', {
       ...options,
       method: 'POST',
       body: { query, max_results: maxResults },
