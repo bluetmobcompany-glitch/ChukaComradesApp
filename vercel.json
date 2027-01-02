@@ -2,13 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": [
     "cpt1"
-  ],
-  "functions": {
-    "python-api/main.py": {
-      "regions": [
-        "cpt1"
-      ],
-      "maxDuration": 60
-    }
-  }
+  ]
 }
