@@ -100,7 +100,6 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     if (!nextPack) return
     generationAttempted.current.add(nextPack.unit_id)
     setStudyGenerationActive(nextPack.unit_id)
-    let cancelled = false
     ;(async () => {
       try {
         const token = await user.getIdToken()
@@ -108,15 +107,12 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       } catch (generationError) {
         // The backend keeps the unit and marks failed jobs for a later automatic retry.
       } finally {
-        if (!cancelled) {
-          setStudyGenerationActive('')
-          const { data } = await supabase.from('academic_unit_study_packs').select('*')
-            .eq('faculty', profile.faculty).eq('course', profile.course).limit(5000)
-          if (data) setStudyPacks(data)
-        }
+        setStudyGenerationActive('')
+        const { data } = await supabase.from('academic_unit_study_packs').select('*')
+          .eq('faculty', profile.faculty).eq('course', profile.course).limit(5000)
+        if (data) setStudyPacks(data)
       }
     })()
-    return () => { cancelled = true }
   }, [user, catalogueUnits, studyPacks, studyGenerationActive, supabase, profile])
 
   const groups = useMemo(() => {
