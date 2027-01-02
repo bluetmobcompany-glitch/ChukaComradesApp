@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2, Youtube, Play, ChevronDown, X } from 'lucide-react'
 import './academic-library.css'
-import pythonApi from '../lib/pythonApi'\nimport AcademicStudyAssistant from './AcademicStudyAssistant'
+import pythonApi from '../lib/pythonApi'
+import AcademicStudyAssistant from './AcademicStudyAssistant'
+import AcademicUnitStudyPack from './AcademicUnitStudyPack'
 
 const TYPES = ['Notes', 'Past papers', 'CATs', 'Examinations', 'Marking schemes', 'Revision materials', 'Practicals']
 const EMPTY = { search: '' }
