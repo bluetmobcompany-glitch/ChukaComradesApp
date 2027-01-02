@@ -25,6 +25,7 @@ The API is available at `http://localhost:8000`:
 ## Discovery
 
 - `POST /api/v1/discovery/web-search` — public-web discovery through DDGS; results are unverified.\n- `POST /api/v1/discovery/google-search` — Google Programmable Search when `GOOGLE_CSE_API_KEY` and `GOOGLE_CSE_CX` are configured; otherwise a clearly labelled general web-search fallback.\n- `POST /api/v1/study/ask` — authenticated Gemini-powered study explanations, worked solutions, practice questions, quizzes and revision summaries. Requires a valid Firebase ID token.
+- `POST /api/v1/study/generate-unit` — automatically generates and saves a complete structured study pack for a course unit (topic-by-topic notes, key terms, formulas, worked examples, CAT/exam questions, flashcards and revision checklists). Requires a valid Firebase ID token from a student enrolled in the course.
 - `POST /api/v1/discovery/chuka-library/pages` — public Chuka Library WordPress pages.
 - `POST /api/v1/discovery/chuka-repository/papers` — DSpace past-paper metadata.
 - `POST /api/v1/discovery/chuka-repository/research` — DSpace research/thesis metadata.
