@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import ClassRepStudentGroups from './ClassRepStudentGroups'
 import ClassAssignments from './ClassAssignments'
+import pythonApi from '../lib/pythonApi'
 import { CalendarPlus, Megaphone, Pencil, Plus, Trash2, BookOpen, ClipboardList } from 'lucide-react'
 
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
@@ -42,10 +43,18 @@ export default function ClassRepTools({ supabase, user, scope, units, onChanged 
     e.preventDefault(); setBusy(true); setMessage('')
     const payload={...scope,unit_code:unitForm.unit_code.trim().toUpperCase(),unit_name:unitForm.unit_name.trim(),created_by:user.uid}
     const q=unitForm.id ? supabase.from('class_units').update(payload).eq('id',unitForm.id) : supabase.from('class_units').insert(payload)
-    const {error}=await q
+    const {data:savedUnit,error}=await q.select('id').single()
     setBusy(false)
     if(error){setMessage(error.message);return}
-    setUnitForm(blankUnit);setShowUnit(false);setMessage('Unit saved.');onChanged?.()
+    setUnitForm(blankUnit);setShowUnit(false);onChanged?.()
+    setMessage('Unit saved. Chuka AI is preparing its notes, examples and revision questions automatically.')
+    try {
+      const token=await user.getIdToken()
+      const result=await pythonApi.study.generateUnit({unit_id:savedUnit.id},token)
+      setMessage(result.status==='ready'?'Unit saved. Its AI study pack is ready in the Academic Library.':'Unit saved. Its AI study pack is being prepared in the background.')
+    } catch (generationError) {
+      setMessage('Unit saved successfully. AI materials remain queued and will be generated when the Academic Library is opened.')
+    }
   }
   async function saveTimetable(e){
     e.preventDefault();setBusy(true);setMessage('')
