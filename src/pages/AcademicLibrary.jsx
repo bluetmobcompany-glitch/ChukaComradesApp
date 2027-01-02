@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2, Youtube, Play, ChevronDown, X } from 'lucide-react'
 import './academic-library.css'
-import pythonApi from '../lib/pythonApi'
+import pythonApi from '../lib/pythonApi'\nimport AcademicStudyAssistant from './AcademicStudyAssistant'
 
 const TYPES = ['Notes', 'Past papers', 'CATs', 'Examinations', 'Marking schemes', 'Revision materials', 'Practicals']
 const EMPTY = { search: '' }
@@ -222,7 +222,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       else if (discoveryType === 'papers') result = await pythonApi.discovery.chukaPastPapers(query, 30)
       else if (discoveryType === 'research') result = await pythonApi.discovery.chukaResearch(query, 30)
       else if (discoveryType === 'units') result = await pythonApi.discovery.chukaUnits(query, 50)
-      else result = await pythonApi.discovery.webSearch(query, 10)
+      else result = await pythonApi.discovery.googleSearch(query, 10)
       const items = Array.isArray(result?.items) ? result.items : []
       setDiscoveryItems(items)
       const usedIndexedFallback = items.some(item => item.discovery_method === 'search_engine_index')
@@ -348,7 +348,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
     </section>
     <section className="academic-library-discovery" aria-labelledby="academic-library-discovery-title">
       <div className="academic-library-discovery-heading">
-        <div><span>RESEARCH BEYOND UPLOADED FILES</span><h3 id="academic-library-discovery-title">Discover academic sources</h3><p>Search Chuka University's Library, past papers, research repository and the wider web.</p></div>
+        <div><span>RESEARCH BEYOND UPLOADED FILES</span><h3 id="academic-library-discovery-title">Discover academic sources</h3><p>Search Chuka University's Library, past papers, research repository and Google Search.</p></div>
         <span className="academic-library-discovery-mark">DISCOVERY</span>
       </div>
       <form className="academic-library-discovery-form" onSubmit={searchOfficialSources}>
@@ -358,7 +358,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
             <option value="research">Chuka research & theses</option>
             <option value="library">Chuka Library pages</option>
             <option value="units">Discover unit codes</option>
-            <option value="web">Wider web search</option>
+            <option value="web">Google Search</option>
           </select>
         </label>
         <label className="academic-library-discovery-query">Search topic or unit
