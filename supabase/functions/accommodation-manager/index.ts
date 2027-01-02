@@ -73,13 +73,42 @@ Deno.serve(async (req: Request) => {
         .select("id,reporter_id,reporter_email,hostel_id,category,title,description,status,staff_response,responded_by,created_at,updated_at,landlord_hostels(name)")
         .order("created_at",{ascending:false}).limit(200);
       if (supportError) throw supportError;
+      const {data:chukaDateReports,error:datesError}=await admin.from("chuka_date_reports")
+        .select("id,reporter_id,reported_id,reason,status,created_at,reviewer_notes,reviewed_by,reviewed_at")
+        .order("created_at",{ascending:false}).limit(300);
+      if(datesError)throw datesError;
+      const reportedIds=[...new Set((chukaDateReports||[]).map(r=>r.reported_id))];
+      const {data:reportedProfiles,error:reportedProfilesError}=reportedIds.length
+        ? await admin.from("chuka_date_profiles").select("user_id,display_name,age,is_active").in("user_id",reportedIds)
+        : {data:[],error:null};
+      if(reportedProfilesError)throw reportedProfilesError;
+      const datesWithProfiles=(chukaDateReports||[]).map(report=>({...report,reported_profile:(reportedProfiles||[]).find(p=>p.user_id===report.reported_id)||null}));
       return json({ staff:{email:staff.email,role:staff.role},
         counts:{...Object.fromEntries(statusCounts),total:total||0,pending:statusCounts.find(([s])=>s==="pending_review")?.[1]||0},
-        applications:rows,activity:activity||[],supportReports:supportReports||[] });
+        applications:rows,activity:activity||[],supportReports:supportReports||[],chukaDateReports:datesWithProfiles });
     }
 
     if (req.method === "POST") {
       const body = await req.json();
+      if (body.action === "chuka_dates_report_update") {
+        const reportId=typeof body.reportId==="string"?body.reportId:"";
+        const status=typeof body.status==="string"?body.status:"";
+        const reviewerNotes=typeof body.reviewerNotes==="string"?body.reviewerNotes.trim().slice(0,3000):"";
+        const suspendProfile=body.suspendProfile===true;
+        if(!reportId||!["open","reviewing","resolved","dismissed"].includes(status))return json({error:"Choose a valid Chuka Dates report and status."},400);
+        if(suspendProfile&&!reviewerNotes)return json({error:"Add a moderation note before suspending a dating profile."},400);
+        const {data:existing,error:readError}=await admin.from("chuka_date_reports").select("id,reported_id,status").eq("id",reportId).maybeSingle();
+        if(readError)throw readError;
+        if(!existing)return json({error:"The Chuka Dates report could not be found."},404);
+        const reviewedAt=new Date().toISOString();
+        const {data:updated,error:updateError}=await admin.from("chuka_date_reports").update({status,reviewer_notes:reviewerNotes||null,reviewed_by:email,reviewed_at:reviewedAt}).eq("id",reportId).select("id,status,reviewer_notes,reviewed_by,reviewed_at").single();
+        if(updateError)throw updateError;
+        let profileSuspended=false;
+        if(suspendProfile){const {error:suspendError}=await admin.from("chuka_date_profiles").update({is_active:false,updated_at:reviewedAt}).eq("user_id",existing.reported_id);if(suspendError)throw suspendError;profileSuspended=true;}
+        const {error:auditError}=await admin.from("chuka_date_moderation_activity").insert({report_id:reportId,staff_email:email,action:suspendProfile?"profile_suspended":"report_"+status,reported_user_id:existing.reported_id,details:{status,reviewer_notes:reviewerNotes||null}});
+        if(auditError)throw auditError;
+        return json({success:true,profileSuspended,report:{...updated,reported_profile:{is_active:!profileSuspended}}});
+      }
       if (body.action === "support_report_update") {
         const reportId = typeof body.reportId === "string" ? body.reportId : "";
         const status = typeof body.status === "string" ? body.status : "";
