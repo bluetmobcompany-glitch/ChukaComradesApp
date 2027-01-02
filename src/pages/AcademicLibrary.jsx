@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDownToLine, BookOpen, FileText, Plus, Search, UploadCloud, Trash2, Youtube, Play, ChevronDown, X } from 'lucide-react'
 import './academic-library.css'
 import pythonApi from '../lib/pythonApi'\nimport AcademicStudyAssistant from './AcademicStudyAssistant'
@@ -23,6 +23,9 @@ function formatVideoViews(value) {
 export default function AcademicLibrary({ supabase, user, profile, units = [], isRep = false }) {
   const [catalogueUnits, setCatalogueUnits] = useState([])
   const [resources, setResources] = useState([])
+  const [studyPacks, setStudyPacks] = useState([])
+  const [studyGenerationActive, setStudyGenerationActive] = useState('')
+  const generationAttempted = useRef(new Set())
   const [savedLinks, setSavedLinks] = useState([])
   const [savingDiscoveryKey, setSavingDiscoveryKey] = useState('')
   const [selectedUnitByDiscovery, setSelectedUnitByDiscovery] = useState({})
@@ -65,21 +68,54 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
       let unitQuery = supabase.from('class_units').select('*').eq('faculty', profile.faculty).eq('course', profile.course).order('year_of_study').order('semester').order('unit_code').limit(5000)
       let resourceQuery = supabase.from('academic_library_resources').select('*').eq('faculty', profile.faculty).eq('course', profile.course).order('created_at', { ascending: false }).limit(5000)
       let savedLinkQuery = supabase.from('academic_library_saved_links').select('*').eq('faculty', profile.faculty).eq('course', profile.course).order('created_at', { ascending: false }).limit(5000)
-      const [unitResult, resourceResult, savedLinkResult] = await Promise.all([
+      let studyPackQuery = supabase.from('academic_unit_study_packs').select('*').eq('faculty', profile.faculty).eq('course', profile.course).limit(5000)
+      const [unitResult, resourceResult, savedLinkResult, studyPackResult] = await Promise.all([
         unitQuery,
         resourceQuery,
         savedLinkQuery,
+        studyPackQuery,
       ])
       if (unitResult.error) throw unitResult.error
       if (resourceResult.error) throw resourceResult.error
       if (savedLinkResult.error && savedLinkResult.error.code !== '42P01') throw savedLinkResult.error
+      if (studyPackResult.error) throw studyPackResult.error
       setCatalogueUnits(unitResult.data || [])
       setResources([...(resourceResult.data || []), ...(savedLinkResult.data || []).map(item => ({ ...item, id: 'saved-' + item.id, is_saved_link: true, file_name: '', storage_path: null, uploaded_by: item.saved_by }))])
       setSavedLinks(savedLinkResult.data || [])
+      setStudyPacks(studyPackResult.data || [])
     } catch (err) { setError(err?.message || 'Could not load the academic catalogue.') }
     finally { setLoading(false) }
   }, [supabase, user, profile])
   useEffect(() => { load() }, [load])
+
+  // Generate queued packs automatically, one unit at a time, as the course library opens.
+  useEffect(() => {
+    if (!user || !catalogueUnits.length || studyGenerationActive) return
+    const nextPack = studyPacks.find(pack =>
+      (pack.status === 'queued' || pack.status === 'failed') &&
+      !generationAttempted.current.has(pack.unit_id)
+    )
+    if (!nextPack) return
+    generationAttempted.current.add(nextPack.unit_id)
+    setStudyGenerationActive(nextPack.unit_id)
+    let cancelled = false
+    ;(async () => {
+      try {
+        const token = await user.getIdToken()
+        await pythonApi.study.generateUnit({ unit_id: nextPack.unit_id }, token)
+      } catch (generationError) {
+        // The backend keeps the unit and marks failed jobs for a later automatic retry.
+      } finally {
+        if (!cancelled) {
+          setStudyGenerationActive('')
+          const { data } = await supabase.from('academic_unit_study_packs').select('*')
+            .eq('faculty', profile.faculty).eq('course', profile.course).limit(5000)
+          if (data) setStudyPacks(data)
+        }
+      }
+    })()
+    return () => { cancelled = true }
+  }, [user, catalogueUnits, studyPacks, studyGenerationActive, supabase, profile])
 
   const groups = useMemo(() => {
     const map = new Map()
@@ -416,6 +452,7 @@ export default function AcademicLibrary({ supabase, user, profile, units = [], i
         <button type="button" className="academic-library-back" onClick={() => { setSelectedUnit(null); setActiveVideo(null) }}>← Back to all units</button>
         <header className="academic-library-unit-hero"><span className="academic-library-unit-code">{unit.unit_code}</span><div><h2>{unit.unit_name}</h2><p>{unit.course} · Year {unit.year_of_study} · Semester {unit.semester}</p><small>{unit.faculty}</small></div></header>
         <nav className="academic-library-unit-tabs" aria-label="Unit materials">{['Notes', 'Videos', 'CATs', 'Examinations'].map(tab => <button type="button" key={tab} className={activeUnitTab === tab ? 'is-active' : ''} aria-current={activeUnitTab === tab ? 'page' : undefined} onClick={() => setActiveUnitTab(tab)}>{tab}</button>)}</nav>
+         {activeUnitTab === 'Notes' && <AcademicUnitStudyPack pack={studyPacks.find(item => item.unit_id === unit.id)} unit={unit}/>}
         {activeUnitTab === 'Videos' ? <div className="academic-library-unit-section">
           <div className="academic-library-unit-section-heading"><div><h3>Learning videos</h3><p>Search lessons and watch them inside Chuka Comrades.</p></div></div>
           <form className="academic-library-video-search" onSubmit={event => { event.preventDefault(); searchUnitVideos(unit) }}><input aria-label={`Search videos for ${unit.unit_name}`} value={videoTopics[key] || ''} onChange={event => setVideoTopics(current => ({ ...current, [key]: event.target.value }))} placeholder="Search a topic, e.g. transformer calculations"/><button type="submit" disabled={videoLoadingUnit === key}><Search size={15}/>{videoLoadingUnit === key ? 'Searching…' : 'Search videos'}</button></form>
