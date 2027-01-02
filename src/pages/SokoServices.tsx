@@ -3,6 +3,7 @@ import type { User } from 'firebase/auth'
 import { MapPin, MessageCircle, Plus, Search, Store, X, ImagePlus, Trash2, Pause, Play, Navigation, Pencil } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './SokoServices.css'
+import SokoBusinessWorkspace from './SokoBusinessWorkspace'
 
 type Provider = {
   id: string; owner_id: string; provider_type: 'business' | 'individual'; display_name: string
@@ -254,5 +255,6 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
     </form></section></div>}
 
     {selectedProvider&&<div className="soko-service-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelectedProvider(null)}}><section className="soko-service-modal soko-store-detail" role="dialog" aria-modal="true"><button className="soko-service-close" type="button" onClick={()=>setSelectedProvider(null)}><X size={19}/></button><div className="soko-store-detail-head">{selectedProvider.logo_url?<img src={selectedProvider.logo_url} alt=""/>:<Store size={28}/>}<div><span className="soko-eyebrow">{selectedProvider.provider_type==='business'?'BUSINESS STOREFRONT':'INDIVIDUAL PROVIDER'}</span><h2>{selectedProvider.display_name}</h2></div></div><p>{selectedProvider.description||'This provider has not added a store description yet.'}</p><div className="soko-service-meta"><span><MapPin size={14}/>{selectedProvider.location}</span><span>{selectedProvider.category}</span></div><h3>Services and listings</h3><div className="soko-store-service-list">{services.filter(x=>x.provider_id===selectedProvider.id&&x.status==='active').map(x=><div key={x.id}><strong>{x.title}</strong><small>{x.category} · Contact provider</small></div>)}</div><div className="soko-service-safety-note">Meet in a public place where practical. Agree on the service and price clearly before proceeding. Never share PINs or OTP codes.</div><a className="soko-store-whatsapp" href={'https://wa.me/'+selectedProvider.whatsapp+'?text='+encodeURIComponent('Hello '+selectedProvider.display_name+', I found your store on Chuka Soko and would like to enquire about your services.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Enquire on WhatsApp</a></section></div>}
+    <SokoBusinessWorkspace user={user}/>
   </section>
 }
