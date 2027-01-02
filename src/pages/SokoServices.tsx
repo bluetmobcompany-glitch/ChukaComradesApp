@@ -83,6 +83,7 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
   const [serviceDescription, setServiceDescription] = useState('')
   const [serviceCategory, setServiceCategory] = useState('Laundry & Cleaning')
   const [serviceLocation, setServiceLocation] = useState('Chuka')
+  const [servicePrice, setServicePrice] = useState('')
   const [serviceKeywords, setServiceKeywords] = useState('')
   const [serviceImage, setServiceImage] = useState<File|null>(null)
   const [selectedProvider, setSelectedProvider] = useState<Provider|null>(null)
@@ -167,7 +168,7 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
       }
       const values={
         provider_id:myProvider.id,owner_id:user.uid,title:serviceTitle.trim(),description:serviceDescription.trim(),
-        category:serviceCategory,price_type:'quote',location:serviceLocation.trim()||myProvider.location,
+        category:serviceCategory,price_type:servicePrice.trim()?'fixed':'quote',price_kes:servicePrice.trim()?Number(servicePrice):null,min_price_kes:null,max_price_kes:null,location:serviceLocation.trim()||myProvider.location,
         image_url:imageUrl,keywords:serviceKeywords.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),
         latitude:myProvider.latitude,longitude:myProvider.longitude,status:editingService?.status==='paused'?'paused':'active'
       }
@@ -184,7 +185,7 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
 
   function startEditService(item:ServiceWithProvider) {
     setEditingService(item);setServiceTitle(item.title);setServiceDescription(item.description);setServiceCategory(item.category);
-    setServiceLocation(item.location);setServiceKeywords(item.keywords.join(', '));setServiceImage(null);setShowServiceForm(true);setError('')
+    setServiceLocation(item.location);setServicePrice(item.price_type==='fixed'&&item.price_kes!=null?String(item.price_kes):'');setServiceKeywords(item.keywords.join(', '));setServiceImage(null);setShowServiceForm(true);setError('')
   }
   async function changeServiceStatus(item: ServiceWithProvider,status:'active'|'paused') {
     if(!supabase)return
@@ -217,7 +218,7 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
   const waLink=(item:ServiceWithProvider)=>'https://wa.me/'+item.provider.whatsapp+'?text='+encodeURIComponent(messageFor(item))
 
   return <section className="soko-services-wrap" id="soko-services">
-    <div className="soko-services-head"><div><span className="soko-eyebrow">CHUKA SOKO · SERVICES & STORES</span><h2>Find a service. Discover a business.</h2><p>Describe what you need and discover local businesses and independent providers around Chuka.</p></div><div className="soko-services-head-actions"><button type="button" className="soko-service-outline" onClick={()=>{setShowProfileForm(true);setError('')}}>{myProvider?'Manage my store':'Open a store'}</button><button type="button" className="soko-service-primary" onClick={()=>{if(!myProvider){setShowProfileForm(true);setError('Create your store profile first.')}else{setEditingService(null);setServiceTitle('');setServiceDescription('');setServiceCategory('Laundry & Cleaning');setServiceLocation(myProvider.location);setServiceKeywords('');setServiceImage(null);setShowServiceForm(true)}}}><Plus size={16}/> Add a service</button></div></div>
+    <div className="soko-services-head"><div><span className="soko-eyebrow">CHUKA SOKO · SERVICES & STORES</span><h2>Find a service. Discover a business.</h2><p>Describe what you need and discover local businesses and independent providers around Chuka.</p></div><div className="soko-services-head-actions"><button type="button" className="soko-service-outline" onClick={()=>{setShowProfileForm(true);setError('')}}>{myProvider?'Manage my store':'Open a store'}</button><button type="button" className="soko-service-primary" onClick={()=>{if(!myProvider){setShowProfileForm(true);setError('Create your store profile first.')}else{setEditingService(null);setServiceTitle('');setServiceDescription('');setServiceCategory('Laundry & Cleaning');setServiceLocation(myProvider.location);setServicePrice('');setServiceKeywords('');setServiceImage(null);setShowServiceForm(true)}}}><Plus size={16}/> Add a service</button></div></div>
     <div className="soko-service-search">
       <div className="soko-service-search-input"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Describe what you need… e.g. wash my duvet and collect it"/></div>
       <div className="soko-service-area"><MapPin size={16}/><input value={area} onChange={e=>setArea(e.target.value)} placeholder="Your area (e.g. Ndagani, Marine)"/><button type="button" onClick={()=>captureLocation('student')} disabled={locating}><Navigation size={15}/>{locating?'Locating…':'Use my location'}</button></div>
@@ -247,7 +248,7 @@ export default function SokoServices({ user, phone, whatsapp, searchQuery = '' }
       <label>Service name<input value={serviceTitle} onChange={e=>setServiceTitle(e.target.value)} minLength={3} maxLength={120} required placeholder="e.g. Duvet washing and collection"/></label>
       <label>Category<select value={serviceCategory} onChange={e=>setServiceCategory(e.target.value)}>{SERVICE_CATEGORIES.map(x=><option key={x}>{x}</option>)}</select></label>
       <label>Description<textarea value={serviceDescription} onChange={e=>setServiceDescription(e.target.value)} maxLength={3000} rows={4} placeholder="Explain the work, what is included, collection arrangements, and areas served."/></label>
-      <label>Search keywords<input value={serviceKeywords} onChange={e=>setServiceKeywords(e.target.value)} placeholder="e.g. duvet, bedsheets, pickup, ironing"/></label>
+      <label>Fixed price in KSh (optional)<input type="number" min="1" step="1" value={servicePrice} onChange={e=>setServicePrice(e.target.value)} placeholder="Leave blank if price is agreed with customer"/></label><label>Search keywords<input value={serviceKeywords} onChange={e=>setServiceKeywords(e.target.value)} placeholder="e.g. duvet, bedsheets, pickup, ironing"/></label>
       <label>Service location<input value={serviceLocation} onChange={e=>setServiceLocation(e.target.value)} maxLength={120} placeholder="e.g. Marine, Ndagani"/></label>
       <label className="soko-service-file"><ImagePlus size={17}/> Add a photo (optional)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setServiceImage(e.target.files?.[0]||null)}/></label>
       <div className="soko-service-quote-note">Listing only · Students contact you directly on WhatsApp</div>
