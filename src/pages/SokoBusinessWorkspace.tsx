@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { User } from 'firebase/auth'
 import { MessageCircle, ShoppingBag, Store, Send, CheckCircle2, Clock3, ExternalLink } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import './SokoBusinessWorkspace.css'
 
 type Provider={id:string;owner_id:string;display_name:string;description:string;category:string;location:string;logo_url:string|null;website_slug:string|null;whatsapp:string;phone:string|null}
 type Service={id:string;provider_id:string;owner_id:string;title:string;description:string;category:string;price_type:string;price_kes:number|null;image_url:string|null;status:string}
