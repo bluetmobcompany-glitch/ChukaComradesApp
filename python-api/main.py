@@ -307,6 +307,223 @@ def ask_study_assistant(
         raise HTTPException(status_code=502, detail="The AI tutor is temporarily unavailable. Please retry.") from exc
 
 
+class GenerateUnitStudyPackRequest(BaseModel):
+    unit_id: str = Field(min_length=36, max_length=36)
+
+
+def _supabase_rest(path: str, method: str = "GET", *, params: dict[str, Any] | None = None,
+                   payload: dict[str, Any] | None = None) -> requests.Response:
+    supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
+    service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not supabase_url or not service_key:
+        raise HTTPException(status_code=503, detail="The academic content database is not configured.")
+    try:
+        response = requests.request(
+            method,
+            f"{supabase_url}/rest/v1/{path.lstrip('/')}",
+            headers={
+                "apikey": service_key,
+                "Authorization": f"Bearer {service_key}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "Prefer": "return=representation",
+            },
+            params=params,
+            json=payload,
+            timeout=(5, 20),
+        )
+        return response
+    except requests.RequestException as exc:
+        raise HTTPException(status_code=502, detail="The academic content database is temporarily unavailable.") from exc
+
+
+def _mark_unit_pack_failed(unit_id: str, message: str) -> None:
+    try:
+        _supabase_rest(
+            "academic_unit_study_packs",
+            "PATCH",
+            params={"unit_id": f"eq.{unit_id}"},
+            payload={
+                "status": "failed",
+                "last_error": message[:1000],
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).warning("Could not mark academic unit pack as failed.")
+
+
+@app.post("/api/v1/study/generate-unit")
+def generate_unit_study_pack(
+    payload: GenerateUnitStudyPackRequest,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    """Automatically create and persist a complete AI study pack for a course unit."""
+    claims = _verify_firebase_student(authorization)
+    student_id = str(claims.get("sub") or "")
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise HTTPException(status_code=503, detail="AI study pack generation is not configured.")
+
+    unit_response = _supabase_rest(
+        "class_units",
+        params={"id": f"eq.{payload.unit_id}", "select": "id,faculty,course,year_of_study,semester,unit_code,unit_name"},
+    )
+    if not unit_response.ok:
+        raise HTTPException(status_code=502, detail="Could not load the course unit.")
+    units = unit_response.json()
+    if not units:
+        raise HTTPException(status_code=404, detail="The requested course unit does not exist.")
+    unit = units[0]
+
+    # Any signed-in student enrolled in this course may trigger generation for its shared unit catalogue.
+    member_response = _supabase_rest(
+        "student_profiles",
+        params={
+            "id": f"eq.{student_id}",
+            "faculty": f"eq.{unit['faculty']}",
+            "course": f"eq.{unit['course']}",
+            "select": "id",
+        },
+    )
+    if not member_response.ok or not member_response.json():
+        raise HTTPException(status_code=403, detail="Only students enrolled in this course can generate its shared study materials.")
+
+    pack_response = _supabase_rest(
+        "academic_unit_study_packs",
+        params={"unit_id": f"eq.{payload.unit_id}", "select": "status,content,last_attempt_at,generation_attempts"},
+    )
+    if not pack_response.ok:
+        raise HTTPException(status_code=502, detail="Could not load the unit's study-pack status.")
+    packs = pack_response.json()
+    if not packs:
+        raise HTTPException(status_code=409, detail="The unit's automatic study-pack job has not been queued.")
+    existing = packs[0]
+    if existing.get("status") == "ready":
+        return {"status": "ready", "unit_id": payload.unit_id, "content": existing.get("content") or {}, "already_generated": True}
+    if existing.get("status") == "generating" and existing.get("last_attempt_at"):
+        try:
+            last_attempt = datetime.fromisoformat(existing["last_attempt_at"].replace("Z", "+00:00"))
+            if (datetime.now(timezone.utc) - last_attempt).total_seconds() < 240:
+                return {"status": "generating", "unit_id": payload.unit_id, "message": "Study materials are already being generated."}
+        except (TypeError, ValueError):
+            pass
+
+    now = datetime.now(timezone.utc).isoformat()
+    claim_response = _supabase_rest(
+        "academic_unit_study_packs",
+        "PATCH",
+        params={"unit_id": f"eq.{payload.unit_id}"},
+        payload={
+            "status": "generating",
+            "generation_attempts": int(existing.get("generation_attempts") or 0) + 1,
+            "last_attempt_at": now,
+            "last_error": "",
+            "updated_at": now,
+        },
+    )
+    if not claim_response.ok:
+        raise HTTPException(status_code=502, detail="Could not start AI study-pack generation.")
+
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    prompt = f"""
+Create a complete, high-quality university study pack for this course unit.
+
+Course: {unit['course']}
+Faculty: {unit['faculty']}
+Year of study: {unit['year_of_study']}
+Semester: {unit['semester']}
+Unit code: {unit['unit_code']}
+Unit name: {unit['unit_name']}
+
+Build a useful teaching resource from first principles. Infer a sensible, commonly taught topic structure from the unit name and code, but do not claim that it is Chuka University's official syllabus or that it matches a lecturer's exact scheme of work. Clearly tell students to compare topic coverage with their current lecturer's outline. Avoid fabricated references, institutional claims, or unsupported facts. Explain concepts carefully, include equations where appropriate, and provide fully worked examples for quantitative subjects. For non-quantitative subjects, provide practical examples and case applications.
+
+Return valid JSON only, using exactly this structure:
+{{
+  "overview": "A concise but useful unit introduction",
+  "syllabus_note": "A short note that this is an AI-generated guide, not an official syllabus",
+  "learning_outcomes": ["..."],
+  "topic_notes": [{{"title":"...","explanation":"Detailed lesson notes in clear paragraphs","key_points":["..."]}}],
+  "key_terms": [{{"term":"...","definition":"..."}}],
+  "formulas": [{{"name":"...","formula":"...","symbols":"...","when_to_use":"..."}}],
+  "worked_examples": [{{"title":"...","problem":"...","solution_steps":["..."],"final_answer":"..."}}],
+  "practice_questions": [{{"question":"...","difficulty":"Easy|Medium|Hard","answer":"...","explanation":"..."}}],
+  "cat_exam_questions": [{{"question":"...","marks":10,"answer_outline":["..."]}}],
+  "flashcards": [{{"front":"...","back":"..."}}],
+  "revision_checklist": ["..."],
+  "common_mistakes": ["..."],
+  "further_reading_searches": ["Useful search phrases for finding authoritative textbooks or university resources"]
+}}
+
+Quality requirements:
+- Provide 6 to 10 coherent topic notes, 10 to 18 key terms, 3 to 8 formulas only when the subject genuinely uses formulas, 3 worked examples where appropriate, at least 8 practice questions, 5 CAT/exam questions, 10 flashcards, and a practical revision checklist.
+- Do not invent book titles, authors, page numbers, citations, or Chuka-specific course requirements.
+- Keep the language appropriate for a university student and explain unfamiliar terms.
+"""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    try:
+        response = requests.post(
+            url,
+            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+            json={
+                "systemInstruction": {"parts": [{"text": "You are an expert university lecturer and instructional designer. Produce accurate, clear, student-friendly teaching materials. Never invent official syllabus details or citations."}]},
+                "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                "generationConfig": {
+                    "temperature": 0.25,
+                    "maxOutputTokens": 6500,
+                    "responseMimeType": "application/json",
+                },
+            },
+            timeout=(8, 45),
+        )
+        if response.status_code in (401, 403):
+            _mark_unit_pack_failed(payload.unit_id, "Gemini API key rejected.")
+            raise HTTPException(status_code=503, detail="The AI provider rejected its API key. Please check the server configuration.")
+        response.raise_for_status()
+        result = response.json()
+        raw = "".join(
+            part.get("text", "") for candidate in result.get("candidates", [])
+            for part in candidate.get("content", {}).get("parts", []) if part.get("text")
+        ).strip()
+        if not raw:
+            raise ValueError("The AI returned an empty study pack.")
+        try:
+            content = json.loads(raw)
+        except json.JSONDecodeError:
+            start, end = raw.find("{"), raw.rfind("}")
+            if start < 0 or end <= start:
+                raise ValueError("The AI returned an unreadable study pack.")
+            content = json.loads(raw[start:end + 1])
+        if not isinstance(content, dict) or not content.get("topic_notes"):
+            raise ValueError("The AI study pack was incomplete.")
+        complete = _supabase_rest(
+            "academic_unit_study_packs",
+            "PATCH",
+            params={"unit_id": f"eq.{payload.unit_id}"},
+            payload={
+                "status": "ready",
+                "content": content,
+                "model": model,
+                "last_error": "",
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            },
+        )
+        if not complete.ok:
+            logging.getLogger(__name__).error("Could not persist AI study pack: status=%s", complete.status_code)
+            raise HTTPException(status_code=502, detail="AI materials were generated but could not be saved. They will be retried.")
+        return {"status": "ready", "unit_id": payload.unit_id, "content": content, "model": model}
+    except HTTPException:
+        raise
+    except requests.Timeout as exc:
+        _mark_unit_pack_failed(payload.unit_id, "AI generation timed out; it can be retried automatically.")
+        raise HTTPException(status_code=504, detail="AI study-pack generation timed out. The unit remains saved and can be retried.") from exc
+    except (requests.RequestException, ValueError, json.JSONDecodeError) as exc:
+        _mark_unit_pack_failed(payload.unit_id, str(exc) or "AI generation failed.")
+        logging.getLogger(__name__).warning("Academic study-pack generation failed: %s", type(exc).__name__)
+        raise HTTPException(status_code=502, detail="AI study-pack generation failed temporarily. The unit remains saved and can be retried.") from exc
+
+
 class GoogleSearchRequest(BaseModel):
     query: str = Field(min_length=2, max_length=240)
     max_results: int = Field(default=8, ge=1, le=10)
