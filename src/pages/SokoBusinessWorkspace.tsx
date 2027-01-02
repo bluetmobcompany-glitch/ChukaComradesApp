@@ -83,7 +83,7 @@ export default function SokoBusinessWorkspace({user}:{user:User}){
   if(!supabase)return
   setBusy(true);setError('')
   const {data,error:e}=await supabase.from('soko_support_threads').upsert({provider_id:provider.id,owner_id:provider.owner_id,customer_id:user.uid,customer_name:user.displayName||user.email||'Chuka customer',subject:'Customer enquiry'},{onConflict:'provider_id,customer_id'}).select('*').single()
-  if(e)setError(e.message);else{setSelectedThread(data as Thread);setTab('support');await loadMessages(data.id)}
+  if(e)setError(e.message);else{if(window.location.hash.startsWith('#/soko/store/'))window.location.hash='#/soko';setSelectedThread(data as Thread);setTab('support');await loadMessages(data.id)}
   setBusy(false)
  }
  async function loadMessages(id:string){
