@@ -5,7 +5,7 @@ import { hostelSupabase as supabase, hostelSupabaseReady as supabaseReady } from
 import AccommodationDirectoryPage from './AccommodationDirectoryPage.jsx'
 import AccommodationSemestersPage from './AccommodationSemestersPage.jsx'
 import './accommodation-manager.css'
-import { Activity, AlertCircle, BadgeCheck, Building2, ChevronRight, ClipboardCheck, FileCheck2, House, LayoutDashboard, LogOut, Menu, MessageSquareWarning, ShieldCheck, Users, X, ExternalLink, Search, RefreshCw, Clock3, UserRound, KeyRound, Mail, CheckCircle2, CalendarDays } from 'lucide-react'
+import { Activity, AlertCircle, BadgeCheck, Building2, ChevronRight, ClipboardCheck, FileCheck2, House, LayoutDashboard, LogOut, Menu, MessageSquareWarning, ShieldCheck, Users, X, ExternalLink, Heart, Search, RefreshCw, Clock3, UserRound, KeyRound, Mail, CheckCircle2, CalendarDays } from 'lucide-react'
 
 const OFFICER_EMAIL = 'naobst88@gmail.com'
 const BASE = import.meta.env.BASE_URL
@@ -39,6 +39,7 @@ export default function AccommodationManagerPage() {
   const [applications, setApplications] = useState([])
   const [activity, setActivity] = useState([])
   const [supportReports, setSupportReports] = useState([])
+  const [chukaDateReports, setChukaDateReports] = useState([])
   const [savingSupportReport, setSavingSupportReport] = useState('')
   const [counts, setCounts] = useState({total:0,pending:0,approved:0,rejected:0,needs_changes:0})
   const [loadingData, setLoadingData] = useState(false)
@@ -71,6 +72,7 @@ export default function AccommodationManagerPage() {
       setApplications(data.applications || [])
       setActivity(data.activity || [])
       setSupportReports(data.supportReports || [])
+      setChukaDateReports(data.chukaDateReports || [])
       setCounts(data.counts || {total:0,pending:0,approved:0,rejected:0,needs_changes:0})
     } catch (e) {
       setDataError(e?.context?.message || e?.message || 'Could not load accommodation records. Please refresh.')
@@ -122,6 +124,16 @@ export default function AccommodationManagerPage() {
     } finally { setSavingReview(false) }
   }
 
+  async function updateChukaDateReport(report,status,reviewerNotes='',suspendProfile=false){
+    setSavingSupportReport('dates-'+report.id);setDataError('')
+    try{
+      const {data,error}=await supabase.functions.invoke('accommodation-manager',{method:'POST',body:{action:'chuka_dates_report_update',reportId:report.id,status,reviewerNotes,suspendProfile}})
+      if(error){let detail=error.message;if(error.context instanceof Response){try{const body=await error.context.clone().json();detail=body.error||body.message||detail}catch{}}throw new Error(detail)}
+      if(data?.error)throw new Error(data.error)
+      setChukaDateReports(current=>current.map(item=>item.id===report.id?{...item,...data.report}:item))
+    }catch(e){setDataError(e.message||'Could not update the Chuka Dates report.')}
+    finally{setSavingSupportReport('')}
+  }
   async function updateSupportReport(report,status){
     setSavingSupportReport(report.id);setDataError('')
     try{
