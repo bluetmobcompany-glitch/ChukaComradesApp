@@ -41,14 +41,37 @@ export default function SokoBusinessWorkspace({user}:{user:User}){
   setOrders((o.data||[]) as Order[]);setThreads((t.data||[]) as Thread[])
  }
  useEffect(()=>{void load()},[user.uid])
+ useEffect(()=>{
+  const params=new URLSearchParams(window.location.search)
+  const reference=params.get('reference')||params.get('trxref')
+  if(params.get('soko_order_payment')!=='1'||!reference||!supabase)return
+  let active=true
+  ;(async()=>{
+   setBusy(true)
+   const {data,error:e}=await supabase.functions.invoke('soko-paystack',{body:{action:'verify_order',reference}})
+   if(!active)return
+   if(e||!data?.success)setError(data?.error||e?.message||'We could not verify this payment yet. Do not pay again; contact the business.')
+   else setNotice('Paystack payment confirmed. Your order is marked as paid.')
+   window.history.replaceState({},document.title,window.location.pathname+'#/soko')
+   await load();setBusy(false)
+  })()
+  return()=>{active=false}
+ },[user.uid])
  async function placeOrder(){
   if(!supabase||!orderItem)return
   const provider=providers.find(p=>p.id===orderItem.provider_id)
   if(!provider)return
   setBusy(true);setError('')
   const total=orderItem.price_type==='fixed'&&orderItem.price_kes!=null?Number(orderItem.price_kes)*quantity:null
-  const {error:e}=await supabase.from('soko_orders').insert({provider_id:provider.id,owner_id:provider.owner_id,customer_id:user.uid,customer_name:user.displayName||user.email||'Chuka customer',customer_phone:null,item_id:orderItem.id,item_title:orderItem.title,quantity,unit_price_kes:orderItem.price_kes,total_kes:total,customer_note:note,fulfilment:'service',payment_method:payment,payment_status:payment==='paystack'?'pending':'unpaid'})
-  if(e)setError(e.message);else{setNotice(payment==='paystack'?'Order request saved. The business will confirm the order and send its Paystack checkout details.':'Order request sent. The business will contact you to confirm payment and fulfilment.');setOrderItem(null);setNote('');await load()}
+  const {data:created,error:e}=await supabase.from('soko_orders').insert({provider_id:provider.id,owner_id:provider.owner_id,customer_id:user.uid,customer_name:user.displayName||user.email||'Chuka customer',customer_phone:null,item_id:orderItem.id,item_title:orderItem.title,quantity,unit_price_kes:orderItem.price_kes,total_kes:total,customer_note:note,fulfilment:'service',payment_method:payment,payment_status:payment==='paystack'?'pending':'unpaid'}).select('id').single()
+  if(e){setError(e.message);setBusy(false);return}
+  setOrderItem(null);setNote('');await load()
+  if(payment==='paystack'){
+   const {data:checkout,error:checkoutError}=await supabase.functions.invoke('soko-paystack',{body:{action:'initialize_order',order_id:created.id}})
+   if(checkoutError||!checkout?.authorization_url){setError(checkout?.error||checkoutError?.message||'Could not start Paystack checkout. Your order is saved; choose direct payment or retry.');setBusy(false);return}
+   window.location.assign(checkout.authorization_url);return
+  }
+  setNotice('Order request sent. The business will contact you to confirm payment and fulfilment.')
   setBusy(false)
  }
  async function changeOrder(order:Order,status:Order['status']){
